@@ -593,6 +593,7 @@ class Move:
         return None
 
     @property
+    @property
     def self_destruct(self) -> Optional[str]:
         """
         :return: Move's self destruct consequences.
