@@ -409,13 +409,9 @@ class Pokemon:
                 self.end_effect(effect.name)
 
     def faint(self):
-        self._current_hp = 0
+        """TODO: Implement this function"""
         self._status = Status.FNT
-        self.temporary_ability = None
-        self._temporary_base_stats = None
-        self._moves._transform_moves = None
-        self._moves.mimic_move = None
-        self._clear_effects()
+        self._current_hp = 0
 
     def forme_change(self, species: str):
         species = species.split(",")[0]
