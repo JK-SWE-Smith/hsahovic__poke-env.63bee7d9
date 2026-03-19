@@ -524,7 +524,6 @@ class Pokemon:
 
         if " " in hp_status:
             hp, status = hp_status.split(" ")
-            self._status = Status[status.upper()]
 
             # Handle silent effect ending
             if self._status == Status.SLP and Effect.YAWN in self.effects:
