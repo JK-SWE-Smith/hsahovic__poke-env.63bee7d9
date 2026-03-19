@@ -1563,7 +1563,9 @@ class AbstractBattle(ABC):
         return self._player_role
 
     @player_role.setter
+    @player_role.setter
     def player_role(self, value: Optional[str]):
+        """TODO: Implement this function"""
         self._player_role = value
 
     @property
