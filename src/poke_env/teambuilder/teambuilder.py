@@ -40,11 +40,6 @@ class Teambuilder(ABC):
         """
         mons = []
 
-        for ps_mon in team.split("\n\n"):
-            if ps_mon == "":
-                continue
-            mons.append(TeambuilderPokemon.from_showdown(ps_mon))
-
         return mons
 
     @staticmethod
