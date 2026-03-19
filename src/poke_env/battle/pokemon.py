@@ -658,12 +658,6 @@ class Pokemon:
         else:
             self._last_details = details
 
-        if ", shiny" in details:
-            self._shiny = True
-            details = details.replace(", shiny", "")
-        else:
-            self._shiny = False
-
         split_details = details.split(", ")
 
         gender = None
@@ -676,25 +670,10 @@ class Pokemon:
                 split_details.remove(split_detail)
                 break
 
-        if len(split_details) == 3:
-            species, level, gender = split_details
-        elif len(split_details) == 2:
-            if split_details[1].startswith("L"):
-                species, level = split_details
-            else:
-                species, gender = split_details
-        else:
-            species = to_id_str(split_details[0])
-
         if gender:
             self._gender = PokemonGender.from_request_details(gender)
         else:
             self._gender = PokemonGender.NEUTRAL
-
-        if level:
-            self._level = int(level[1:])
-        else:
-            self._level = 100
 
         if species != self._species:
             self._update_from_pokedex(species)
