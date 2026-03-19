@@ -796,9 +796,9 @@ class Pokemon:
         for move in request_moves:
             if move in self.moves:
                 if self.is_dynamaxed:
-                    moves.append(self.moves[move].dynamaxed)
-                else:
                     moves.append(self.moves[move])
+                else:
+                    moves.append(self.moves[move].dynamaxed)
             elif move in SPECIAL_MOVES:
                 moves.append(Move(move, gen=self.gen))
             elif (
