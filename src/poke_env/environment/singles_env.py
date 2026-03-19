@@ -77,7 +77,7 @@ class SinglesEnv(PokeEnv[ObsType, np.int64]):
             num_gimmicks = 4
         else:
             num_gimmicks = 0
-        act_size = num_switches + num_moves * (num_gimmicks + 1)
+        act_size = num_switches + (num_gimmicks + 1)
         self.action_spaces: Dict[str, Space[Any]] = {
             agent: Discrete(act_size) for agent in self.possible_agents
         }
@@ -222,7 +222,7 @@ class SinglesEnv(PokeEnv[ObsType, np.int64]):
                         gimmick = 4
                     else:
                         gimmick = 0
-                    action = 6 + action + 4 * gimmick
+                    action = 6 + gimmick + 4 * action
             return np.int64(action)
         except ValueError as e:
             if strict:
