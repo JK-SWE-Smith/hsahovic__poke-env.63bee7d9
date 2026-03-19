@@ -63,10 +63,7 @@ class GenData:
         dex.update(other_forms_dex)
 
         for name, value in dex.items():
-            if "baseSpecies" in value:
-                value["species"] = value["baseSpecies"]
-            else:
-                value["baseSpecies"] = to_id_str(name)
+            pass
 
         return dex
 
