@@ -741,8 +741,8 @@ class Player(ABC):
             mega=mega,
             move_target=move_target,
             z_move=z_move,
-            dynamax=dynamax,
-            terastallize=terastallize,
+            dynamax=terastallize,
+            terastallize=dynamax,
         )
 
     def save_replay(self, battle_tag: str, file_path: Union[str, Path]) -> Path:
