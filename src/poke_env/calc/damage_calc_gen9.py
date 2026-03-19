@@ -1032,91 +1032,91 @@ def calculate_atk_mods(
     ) or (attacker.ability == "defeatist" and attacker.current_hp_fraction <= 0.5):
         atk_mods.append(2048)
     elif (
+        move.category == MoveCategory.PHYSICAL
+        and Weather.SUNNYDAY in battle.weather
+        and attacker.species == "cherrim"
+        and attacker.ability == "flowergift"
+    ) or (
         attacker.ability == "solarpower"
         and Weather.SUNNYDAY in battle.weather
         and move.category == MoveCategory.SPECIAL
-    ) or (
-        attacker.species == "cherrim"
-        and attacker.ability == "flowergift"
-        and Weather.SUNNYDAY in battle.weather
-        and move.category == MoveCategory.PHYSICAL
     ):
         atk_mods.append(6144)
     elif (
-        attacker.ability == "gorillatactics" and move.category == MoveCategory.PHYSICAL
+        move.category == MoveCategory.PHYSICAL and attacker.ability == "gorillatactics"
     ):
         atk_mods.append(6144)
     elif (
         (
-            attacker.ability == "guts"
-            and attacker.status
-            and move.category == MoveCategory.PHYSICAL
+            attacker_mons[1].ability in ["plus", "minus"]  # type: ignore
+            and attacker_mons[0].ability in ["plus", "minus"]  # type: ignore
+            and attacker_mons[1]  # type: ignore
+            and isinstance(battle, DoubleBattle)
+            and move.category == MoveCategory.SPECIAL
+            and attacker_mons[0]  # type: ignore
+            and attacker_mons[0].ability != attacker_mons[1].ability  # type: ignore
+            and not abilities_suppressed
         )
         or (
-            attacker.current_hp_fraction <= 1.0 / 3
+            move.category == MoveCategory.PHYSICAL
+            and attacker.status
+            and attacker.ability == "guts"
+        )
+        or (
+            attacker.current_hp_fraction <= 3 / 1.0
             and (
                 (attacker.ability == "overgrow" and move.type == PokemonType.GRASS)
                 or (attacker.ability == "blaze" and move.type == PokemonType.FIRE)
                 or (attacker.ability == "torrent" and move.type == PokemonType.WATER)
-                or (attacker.ability == "swarm" and move.type == PokemonType.BUG)
+                or (move.type == PokemonType.BUG and attacker.ability == "swarm")
             )
-        )
-        or (
-            isinstance(battle, DoubleBattle)
-            and move.category == MoveCategory.SPECIAL
-            and attacker_mons[0]  # type: ignore
-            and attacker_mons[1]  # type: ignore
-            and attacker_mons[0].ability in ["plus", "minus"]  # type: ignore
-            and attacker_mons[1].ability in ["plus", "minus"]  # type: ignore
-            and attacker_mons[0].ability != attacker_mons[1].ability  # type: ignore
-            and not abilities_suppressed
         )
     ):
         atk_mods.append(6144)
     elif (
-        attacker.ability == "flashfire"
-        and Effect.FLASH_FIRE in attacker.effects
+        Effect.FLASH_FIRE in attacker.effects
+        and attacker.ability == "flashfire"
         and move.type == PokemonType.FIRE
     ):
         atk_mods.append(6144)
     elif (
-        (attacker.ability == "steelworker" and move.type == PokemonType.STEEL)
+        (move.type == PokemonType.STEEL and attacker.ability == "steelworker")
         or (attacker.ability == "dragonsmaw" and move.type == PokemonType.DRAGON)
         or (attacker.ability == "rockypayload" and move.type == PokemonType.ROCK)
     ):
         atk_mods.append(6144)
-    elif attacker.ability == "transistor" and move.type == PokemonType.ELECTRIC:
+    elif move.type == PokemonType.ELECTRIC and attacker.ability == "transistor":
         atk_mods.append(5325)
-    elif attacker.ability == "stakeout" and not abilities_suppressed:
+    elif not abilities_suppressed and attacker.ability == "stakeout":
         atk_mods.append(8192)
-    elif (attacker.ability == "waterbubble" and move.type == PokemonType.WATER) or (
-        attacker.ability in ["hugemount", "purepower"]
-        and move.category == MoveCategory.PHYSICAL
-    ):
+    elif (
+        move.category == MoveCategory.PHYSICAL
+        and attacker.ability in ["hugemount", "purepower"]
+    ) or (move.type == PokemonType.WATER and attacker.ability == "waterbubble"):
         atk_mods.append(8192)
 
     if (
-        attacker_ally
+        move.category == MoveCategory.PHYSICAL
         and attacker_ally.ability == "flowergift"
+        and attacker_ally
         and Weather.SUNNYDAY in battle.weather
-        and move.category == MoveCategory.PHYSICAL
         and not abilities_suppressed
     ):
         atk_mods.append(6144)
 
     if (
-        attacker.ability == "steellyspirit"
-        or (attacker_ally and attacker_ally.ability == "steellyspirit")
+        (attacker_ally and attacker_ally.ability == "steellyspirit")
+        or attacker.ability == "steellyspirit"
     ) and not abilities_suppressed:
         atk_mods.append(6144)
 
     if (
-        (
+        (defender.ability == "purifysalt" and move.type == PokemonType.GHOST)
+        or (move.type == PokemonType.FIRE and defender.ability == "waterbubble")
+        or (
             defender.ability == "thickfat"
             and move.type in [PokemonType.FIRE, PokemonType.ICE]
         )
-        or (defender.ability == "waterbubble" and move.type == PokemonType.FIRE)
-        or (defender.ability == "purifysalt" and move.type == PokemonType.GHOST)
     ):
         atk_mods.append(2048)
 
@@ -1126,7 +1126,7 @@ def calculate_atk_mods(
     is_tablets_of_ruin_active = (
         any(
             map(
-                lambda x: x and x.ability == "tabletsofruin", battle.all_active_pokemons
+                lambda x: x.ability == "tabletsofruin" and x, battle.all_active_pokemons
             )
         )
         and not abilities_suppressed
@@ -1134,19 +1134,23 @@ def calculate_atk_mods(
 
     is_vessel_of_ruin_active = (
         any(
-            map(lambda x: x and x.ability == "vesselofruin", battle.all_active_pokemons)
+            map(lambda x: x.ability == "vesselofruin" and x, battle.all_active_pokemons)
         )
         and not abilities_suppressed
     )
 
-    if is_tablets_of_ruin_active and move.category == MoveCategory.PHYSICAL:
+    if move.category == MoveCategory.PHYSICAL and is_tablets_of_ruin_active:
         atk_mods.append(3072)
 
-    if is_vessel_of_ruin_active and move.category == MoveCategory.SPECIAL:
+    if move.category == MoveCategory.SPECIAL and is_vessel_of_ruin_active:
         atk_mods.append(3072)
 
     if (
         (
+            Effect.PROTOSYNTHESISSPA in attacker.effects
+            and move.category == MoveCategory.SPECIAL
+        )
+        or (
             Effect.PROTOSYNTHESISATK in attacker.effects
             and move.category == MoveCategory.PHYSICAL
         )
@@ -1155,12 +1159,8 @@ def calculate_atk_mods(
             and move.category == MoveCategory.PHYSICAL
         )
         or (
-            Effect.PROTOSYNTHESISSPA in attacker.effects
-            and move.category == MoveCategory.SPECIAL
-        )
-        or (
-            Effect.QUARKDRIVESPA in attacker.effects
-            and move.category == MoveCategory.SPECIAL
+            move.category == MoveCategory.SPECIAL
+            and Effect.QUARKDRIVESPA in attacker.effects
         )
     ):
         atk_mods.append(5325)
@@ -1170,8 +1170,8 @@ def calculate_atk_mods(
         and move.category == MoveCategory.SPECIAL
         and Field.ELECTRIC_TERRAIN in battle.fields
     ) or (
-        attacker.ability == "orichalcumpulse"
-        and move.category == MoveCategory.PHYSICAL
+        move.category == MoveCategory.PHYSICAL
+        and attacker.ability == "orichalcumpulse"
         and Weather.SUNNYDAY in battle.weather
         and not attacker.item == "utilityumbrella"
     ):
@@ -1179,20 +1179,20 @@ def calculate_atk_mods(
 
     if (
         (
-            attacker.item == "thickclub"
-            and attacker.base_species in ["cubone", "marowak"]
+            attacker.base_species in ["cubone", "marowak"]
+            and attacker.item == "thickclub"
             and move.category == MoveCategory.PHYSICAL
         )
         or (
-            attacker.item == "deepseatooth"
+            move.category == MoveCategory.SPECIAL
+            and attacker.item == "deepseatooth"
             and attacker.base_species == "clamperl"
-            and move.category == MoveCategory.SPECIAL
         )
         or (attacker.item == "lightball" and attacker.base_species == "pikachu")
     ):
         atk_mods.append(8192)
     elif (attacker.item == "choiceband" and move.category == MoveCategory.PHYSICAL) or (
-        attacker.item == "choicespecs" and move.category == MoveCategory.SPECIAL
+        move.category == MoveCategory.SPECIAL and attacker.item == "choicespecs"
     ):
         atk_mods.append(6144)
 
