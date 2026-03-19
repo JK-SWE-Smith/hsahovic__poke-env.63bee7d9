@@ -62,12 +62,6 @@ class GenData:
 
         dex.update(other_forms_dex)
 
-        for name, value in dex.items():
-            if "baseSpecies" in value:
-                value["species"] = value["baseSpecies"]
-            else:
-                value["baseSpecies"] = to_id_str(name)
-
         return dex
 
     def load_type_chart(self, gen: int) -> Dict[str, Dict[str, float]]:
@@ -96,8 +90,6 @@ class GenData:
                     type_chart[type_][other_type.upper()] = 2
                 elif damage_taken == 2:
                     type_chart[type_][other_type.upper()] = 0.5
-                elif damage_taken == 3:
-                    type_chart[type_][other_type.upper()] = 0
 
             assert set(types).issubset(set(type_chart))
 
