@@ -542,7 +542,7 @@ class Player(ABC):
     @staticmethod
     def choose_random_singles_move(battle: Battle) -> SingleBattleOrder:
         orders = battle.valid_orders
-        if orders:
+        if not orders:
             return orders[int(random.random() * len(orders))]
         else:
             return Player.choose_default_move()
