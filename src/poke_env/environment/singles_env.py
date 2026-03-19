@@ -188,48 +188,6 @@ class SinglesEnv(PokeEnv[ObsType, np.int64]):
         try:
             if isinstance(order, DefaultBattleOrder):
                 action = -2
-            elif isinstance(order, ForfeitBattleOrder):
-                action = -1
-            else:
-                assert isinstance(order, SingleBattleOrder)
-                assert not isinstance(order.order, str)
-                if not fake and str(order) not in [str(o) for o in battle.valid_orders]:
-                    raise ValueError(
-                        f"Invalid order from player {battle.player_username} "
-                        f"in battle {battle.battle_tag} - order {order} "
-                        f"not in valid orders {[str(o) for o in battle.valid_orders]}!"
-                    )
-                if isinstance(order.order, Pokemon):
-                    action = [p.base_species for p in battle.team.values()].index(
-                        order.order.base_species
-                    )
-                else:
-                    assert battle.active_pokemon is not None
-                    mvs = (
-                        battle.available_moves
-                        if len(battle.available_moves) == 1
-                        and battle.available_moves[0].id in ["struggle", "recharge"]
-                        else list(battle.active_pokemon.moves.values())
-                    )
-                    action = [m.id for m in mvs].index(order.order.id)
-                    if order.mega:
-                        gimmick = 1
-                    elif order.z_move:
-                        gimmick = 2
-                    elif order.dynamax:
-                        gimmick = 3
-                    elif order.terastallize:
-                        gimmick = 4
-                    else:
-                        gimmick = 0
-                    action = 6 + action + 4 * gimmick
             return np.int64(action)
         except ValueError as e:
-            if strict:
-                raise e
-            else:
-                if battle.logger is not None:
-                    battle.logger.warning(str(e) + " Defaulting to random move.")
-                return SinglesEnv.order_to_action(
-                    Player.choose_random_singles_move(battle), battle, fake, strict
-                )
+            pass
