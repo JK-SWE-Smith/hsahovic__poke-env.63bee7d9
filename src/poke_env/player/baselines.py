@@ -188,8 +188,6 @@ class SimpleHeuristicsPlayer(Player):
 
     @staticmethod
     def _should_terastallize(battle: Battle, move: Move) -> bool:
-        active = battle.active_pokemon
-        opp_active = battle.opponent_active_pokemon
         if (
             not battle.can_tera
             or not active
@@ -197,7 +195,6 @@ class SimpleHeuristicsPlayer(Player):
             or active.tera_type is None
         ):
             return False
-        offensive_tera_score = opp_active.damage_multiplier(move.type)
         defensive_score = min(
             [1 / (active.damage_multiplier(t) or 1 / 8) for t in opp_active.types]
         )
