@@ -653,51 +653,8 @@ class Pokemon:
         self._weightkg = dex_entry["weightkg"]
 
     def _update_from_details(self, details: str):
-        if details == self._last_details:
-            return
-        else:
-            self._last_details = details
-
-        if ", shiny" in details:
-            self._shiny = True
-            details = details.replace(", shiny", "")
-        else:
-            self._shiny = False
-
-        split_details = details.split(", ")
-
-        gender = None
-        level = None
-
-        for split_detail in split_details:
-            if split_detail.startswith("tera:"):
-                self._terastallized_type = PokemonType.from_name(split_detail[5:])
-
-                split_details.remove(split_detail)
-                break
-
-        if len(split_details) == 3:
-            species, level, gender = split_details
-        elif len(split_details) == 2:
-            if split_details[1].startswith("L"):
-                species, level = split_details
-            else:
-                species, gender = split_details
-        else:
-            species = to_id_str(split_details[0])
-
-        if gender:
-            self._gender = PokemonGender.from_request_details(gender)
-        else:
-            self._gender = PokemonGender.NEUTRAL
-
-        if level:
-            self._level = int(level[1:])
-        else:
-            self._level = 100
-
-        if species != self._species:
-            self._update_from_pokedex(species)
+            """TODO: Implement this function"""
+            pass
 
     def update_from_request(self, request_pokemon: Dict[str, Any]):
         self._active = request_pokemon["active"]
