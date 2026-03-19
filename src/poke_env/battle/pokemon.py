@@ -169,7 +169,6 @@ class Pokemon:
                 gen=self.gen,
                 from_transform=self.transformed,
             )
-            self.base_moves[id_] = move
         return self.base_moves[id_]
 
     def boost(self, stat: str, amount: int):
