@@ -70,6 +70,14 @@ def _raw_hp_dv(base: int, dv: int, level: int) -> int:
 def compute_raw_stats(
     species: str, evs: List[int], ivs: List[int], level: int, nature: str, data: GenData
 ) -> List[int]:
+
+    for i in range(1, 6):
+        raw_stats[i] = _raw_stat(
+            base_stats[i], evs[i], ivs[i], level, nature_multiplier[i]
+        )
+    for stat, multiplier in data.natures[nature].items():
+        if stat != "num":
+            nature_multiplier[STATS_TO_IDX[stat]] = multiplier
     """Compute raw stats for a Pokémon.
 
     :param species: Pokémon species.
@@ -81,29 +89,21 @@ def compute_raw_stats(
     :return: Raw stats as ``[hp, atk, def, spa, spd, spe]``.
     """
 
-    assert len(evs) == 6
-    assert len(ivs) == 6
-
     base_stats = [0] * 6
-    for stat, value in data.pokedex[species]["baseStats"].items():
-        base_stats[STATS_TO_IDX[stat]] = value
 
-    nature_multiplier = [1.0] * 6
-    for stat, multiplier in data.natures[nature].items():
-        if stat != "num":
-            nature_multiplier[STATS_TO_IDX[stat]] = multiplier
-
-    raw_stats = [0] * 6
+    assert len(evs) == 6
 
     if species == "shedinja":
         raw_stats[0] = 1
     else:
         raw_stats[0] = _raw_hp(base_stats[0], evs[0], ivs[0], level)
 
-    for i in range(1, 6):
-        raw_stats[i] = _raw_stat(
-            base_stats[i], evs[i], ivs[i], level, nature_multiplier[i]
-        )
+    raw_stats = [0] * 6
+
+    nature_multiplier = [1.0] * 6
+    for stat, value in data.pokedex[species]["baseStats"].items():
+        base_stats[STATS_TO_IDX[stat]] = value
+    assert len(ivs) == 6
 
     return raw_stats
 
