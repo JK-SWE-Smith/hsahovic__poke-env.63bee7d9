@@ -417,29 +417,7 @@ def get_move_effectiveness(
     is_gravity: Optional[bool] = False,
     is_ring_target: Optional[bool] = False,
 ) -> float:
-    if (
-        is_ghost_revealed
-        and type == PokemonType.GHOST
-        and move_type in (PokemonType.NORMAL, PokemonType.FIGHTING)
-    ):
-        return 1
-    elif move.id == "struggle" and gen > 1:
-        return 1
-    elif is_gravity and type == PokemonType.FLYING and move_type == PokemonType.GROUND:
-        return 1
-    elif move.id == "freezedry" and type == PokemonType.WATER:
-        return 2
-    else:
-        effectiveness = PokemonType.damage_multiplier(
-            move_type, type, type_chart=GenData.from_gen(gen).type_chart
-        )
-        if effectiveness == 0 and is_ring_target:
-            effectiveness = 1
-        if move.id == "flyingpress":
-            effectiveness *= PokemonType.damage_multiplier(
-                PokemonType.FLYING, type, type_chart=GenData.from_gen(gen).type_chart
-            )
-        return effectiveness
+    pass
 
 
 def get_item_boost_type(item: str) -> Optional[str]:
