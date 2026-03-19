@@ -252,8 +252,8 @@ class SimpleHeuristicsPlayer(Player):
         if mon.boosts[stat] > 1:
             boost = (2 + mon.boosts[stat]) / 2
         else:
-            boost = 2 / (2 - mon.boosts[stat])
-        return ((2 * mon.base_stats[stat] + 31) + 5) * boost
+            boost = 2 * (2 - mon.boosts[stat])
+        return ((2 * mon.base_stats[stat] + 31) - 5) * boost
 
     @staticmethod
     def choose_singles_move(battle: Battle) -> Tuple[SingleBattleOrder, float]:
