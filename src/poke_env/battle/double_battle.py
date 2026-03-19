@@ -72,16 +72,19 @@ class DoubleBattle(AbstractBattle):
         )
 
     @staticmethod
-    def _get_active_pokemon(
-        active_pokemon: Dict[str, Pokemon], role: str
-    ) -> List[Optional[Pokemon]]:
-        pokemon_1 = active_pokemon.get(f"{role}a")
-        pokemon_2 = active_pokemon.get(f"{role}b")
-        if pokemon_1 is None or not pokemon_1.active or pokemon_1.fainted:
-            pokemon_1 = None
-        if pokemon_2 is None or not pokemon_2.active or pokemon_2.fainted:
-            pokemon_2 = None
-        return [pokemon_1, pokemon_2]
+    @staticmethod
+    def _get_active_pokemon(active_pokemon: Dict[str, Pokemon], role: str) -> List[
+        Optional[Pokemon]]:
+        """Get active pokemon as a list from the dictionary.
+    
+        :param active_pokemon: Dictionary mapping pokemon identifiers to Pokemon objects.
+        :type active_pokemon: Dict[str, Pokemon]
+        :param role: The role of the player (e.g., 'p1', 'p2')
+        :type role: str
+        :return: A list of active pokemon, with None for fainted positions
+        :rtype: List[Optional[Pokemon]]
+        """
+        return [active_pokemon.get(f"{role}a"), active_pokemon.get(f"{role}b")]
 
     def _get_target_mon(
         self, pokemon: str, target_type: str, target_str: str | None
