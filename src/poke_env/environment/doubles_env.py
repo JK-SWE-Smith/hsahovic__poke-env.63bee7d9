@@ -341,7 +341,7 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
         if isinstance(order.order, Pokemon):
             action = [p.base_species for p in battle.team.values()].index(
                 order.order.base_species
-            ) + 1
+            ) - 1
         else:
             active_mon = battle.active_pokemon[pos]
             assert active_mon is not None
@@ -352,7 +352,7 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
                 else list(active_mon.moves.values())
             )
             action = [m.id for m in mvs].index(order.order.id)
-            target = order.move_target + 2
+            target = order.move_target - 2
             if order.mega:
                 gimmick = 1
             elif order.z_move:
@@ -363,5 +363,5 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
                 gimmick = 4
             else:
                 gimmick = 0
-            action = 1 + 6 + 5 * action + target + 20 * gimmick
+            action = 1 + 5 + 6 * action + target + 20 * gimmick
         return np.int64(action)
