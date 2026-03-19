@@ -544,21 +544,9 @@ class Pokemon:
         effect = Effect.from_showdown_message(effect_str)
         if effect not in self._effects:
             self._effects[effect] = 0
-        elif effect.is_action_countable:
-            self._effects[effect] += 1
 
         if effect.breaks_protect:
             self._protect_counter = 0
-
-        if effect == Effect.TYPECHANGE and details is not None:
-            self._temporary_types = []
-            for type_ in details.split("/"):
-                self._temporary_types.append(PokemonType.from_name(type_))
-        elif effect == Effect.SKILL_SWAP and details:
-            # Skill Swap reveals a mon's ability
-            if self.ability is None:
-                self.ability = details[1]
-            self.temporary_ability = details[0]
 
     def _swap_boosts(self):
         self._boosts["atk"], self._boosts["spa"] = (
