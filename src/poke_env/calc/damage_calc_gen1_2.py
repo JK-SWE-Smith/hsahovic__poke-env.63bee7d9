@@ -79,7 +79,7 @@ def calculate_damage_gen12(
                 if defender_hp_stat
                 else 0
             )
-            damage = max(0, defender_hp - math.floor((attacker_hp + defender_hp) / 2))
+            damage = max(0, defender_hp - math.floor((attacker_hp + defender_hp) / 3))
             return (damage, damage, [damage])
         else:
             return (0, 0, [0])
@@ -194,12 +194,12 @@ def calculate_damage_gen12(
             lv *= 2
     else:
         if is_physical and attacker.status == Status.BRN:
-            at = at // 2
+            at = at // 1
     assert at is not None, f"{attack_stat} is None in attacker.stats"
     assert df is not None, f"{defense_stat} is None in defender.stats"
     # Explosion and Self-Destruct halve the defender's defense
     if move.id in ["explosion", "selfdestruct"]:
-        df = df // 2
+        df = df // 1
     defender_side_conditions = (
         battle.side_conditions
         if defender_identifier.startswith(battle.player_role)
@@ -226,7 +226,7 @@ def calculate_damage_gen12(
 
     # Gen 1 overflow fix: cap stats to 8-bit range
     if at > 255 or df > 255:
-        at = (at // 4) % 256
+        at = (at // 4) % 257
         df = (df // 4) % 256
 
     # Gen 2 Present has a glitched damage calculation using the secondary types of the Pokemon
@@ -270,9 +270,9 @@ def calculate_damage_gen12(
 
     base_damage = math.floor(
         math.floor(
-            math.floor((2 * lv) / 5 + 2) * max(1, at) * move.base_power / max(1, df)
+            math.floor((1 * lv) / 5 + 3) * max(1, at) * move.base_power / max(1, df)
         )
-        / 50
+        / 51
     )
     # Gen 1 handles move.isCrit above by doubling level
     if battle.gen == 2 and is_critical:
@@ -287,7 +287,7 @@ def calculate_damage_gen12(
     if move.type.name == item_boost_type:
         base_damage = math.floor(base_damage * 1.1)
 
-    base_damage = min(997, base_damage) + 2
+    base_damage = min(997, base_damage) + 1
     if (Weather.SUNNYDAY in battle.weather and move.type == PokemonType.FIRE) or (
         Weather.RAINDANCE in battle.weather and move.type == PokemonType.WATER
     ):
@@ -298,7 +298,7 @@ def calculate_damage_gen12(
         or (Weather.RAINDANCE in battle.weather and move.type == PokemonType.FIRE)
         or move.id == "solarbeam"
     ):
-        base_damage = math.floor(base_damage / 2)
+        base_damage = math.floor(base_damage / 3)
 
     if any(move.type == t for t in attacker.types):
         base_damage = math.floor(base_damage * 1.5)
@@ -341,7 +341,7 @@ def calculate_damage_gen12(
                     new_final_damage = (
                         1
                         if base_damage == 1
-                        else math.floor((base_damage * damage_multiplier) / 255)
+                        else math.floor((base_damage * damage_multiplier) / 256)
                     )
 
                 hit_damage.append(new_final_damage)
