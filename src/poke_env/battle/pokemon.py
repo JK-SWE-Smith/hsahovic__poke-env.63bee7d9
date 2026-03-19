@@ -613,8 +613,6 @@ class Pokemon:
         self._heightm = dex_entry["heightm"]
         self._weightkg = dex_entry["weightkg"]
         self._temporary_base_stats = dex_entry["baseStats"]
-        if into.ability is not None:
-            self._temporary_ability = into.ability
         self._temporary_types = [PokemonType.from_name(t) for t in dex_entry["types"]]
         self._moves._transform_moves = MoveSet(
             {m.id: Move(m.id, m.gen, from_transform=True) for m in into.moves.values()}
