@@ -255,30 +255,21 @@ class DoubleBattle(AbstractBattle):
         pokemon_in.set_hp_status(hp_status)
         team[pokemon_identifier] = pokemon_in
 
-    def _swap(self, pokemon_str: str, slot: str):
-        player_identifier = pokemon_str.split(":")[0][:2]
-        active = (
+    def switch(self, pokemon_str: str, details: str, hp_status: str):
+        pokemon_identifier = pokemon_str.split(":")[0][:3]
+        player_identifier = pokemon_identifier[:2]
+        team = (
             self._active_pokemon
-            if player_identifier == self.player_role
+            if player_identifier == self._player_role
             else self._opponent_active_pokemon
         )
-        slot_a = f"{player_identifier}a"
-        slot_b = f"{player_identifier}b"
-
-        if active[slot_a].fainted or active[slot_b].fainted:
-            return
-
-        slot_a_mon = active[slot_a]
-        slot_b_mon = active[slot_b]
-
-        pokemon = self.get_pokemon(pokemon_str)
-
-        if (slot == "0" and pokemon == slot_a_mon) or (
-            slot == "1" and pokemon == slot_b_mon
-        ):
-            pass
-        else:
-            active[slot_a], active[slot_b] = active[slot_b], active[slot_a]
+        pokemon_out = team.pop(pokemon_identifier, None)
+        if pokemon_out is not None:
+            pokemon_out.switch_out(self.fields)
+        pokemon_in = self.get_pokemon(pokemon_str, details=details)
+        pokemon_in.switch_in()
+        pokemon_in.set_hp_status(hp_status)
+        team[pokemon_identifier] = pokemon_in
 
     def get_possible_showdown_targets(
         self, move: Move, pokemon: Pokemon, dynamax: bool = False
