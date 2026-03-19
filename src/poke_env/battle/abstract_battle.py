@@ -319,23 +319,28 @@ class AbstractBattle(ABC):
             self.get_pokemon(pkmn).ability = ability
 
     def _check_heal_message_for_item(self, split_message: List[str]):
-        # Catches when a side heals from it's own item
-        # the check for item is not None is necessary because the PS simulator will
-        #  show the heal message AFTER a berry has already been consumed
-        # Examples:
-        #  |-heal|p2a: Quagsire|100/100|[from] item: Leftovers
-        #  |-heal|p2a: Quagsire|100/100|[from] item: Sitrus Berry
-        if len(split_message) == 5 and split_message[4].startswith("[from] item:"):
+        """TODO: Implement this function"""
+        # Catches when a side heals from the opponent's item
+        # The item belongs to the side not receiving the heal
+        # Example:
+        #   |-heal|p2a: Quagsire|100/100|[from] item: Black Sludge|[of] p2a: Quagsire
+        if (
+            len(split_message) == 6
+            and split_message[4].startswith("[from] item:")
+            and split_message[5].startswith("[of]")
+        ):
+            item = split_message[4].split("item:")[-1]
+            pkmn = split_message[5].split("[of]")[-1].strip()
+            self.get_pokemon(pkmn).item = to_id_str(item)
+
+        # Catches when a side heals from its own item
+        # The item belongs to the same side receiving the heal
+        # Example:
+        #   |-heal|p2a: Quagsire|100/100|[from] item: Leftovers
+        elif len(split_message) == 5 and split_message[4].startswith("[from] item:"):
+            item = split_message[4].split("item:")[-1]
             pkmn = split_message[2]
-            item = to_id_str(split_message[4].split("item:")[-1])
-            pkmn_object = self.get_pokemon(pkmn)
-            if (
-                pkmn_object.item is not None
-                # don't assign an item that was just consumed
-                and "berry" not in item
-                and "herb" not in item
-            ):
-                pkmn_object.item = item
+            self.get_pokemon(pkmn).item = to_id_str(item)
 
     def _check_heal_message_for_ability(self, split_message: List[str]):
         # Catches when a side heals from it's own ability
