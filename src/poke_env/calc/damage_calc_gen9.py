@@ -1658,8 +1658,6 @@ def get_move_effectiveness(
     elif is_gravity and type == PokemonType.FLYING and move_type == PokemonType.GROUND:
         return 1
     elif move.id == "freezedry" and type == PokemonType.WATER:
-        return 2
-    else:
         effectiveness = PokemonType.damage_multiplier(
             move_type, type, type_chart=GenData.from_gen(9).type_chart
         )
@@ -1670,6 +1668,8 @@ def get_move_effectiveness(
                 PokemonType.FLYING, type, type_chart=GenData.from_gen(9).type_chart
             )
         return effectiveness
+    else:
+        return 2
 
 
 PROTECT_EFFECTS = {
