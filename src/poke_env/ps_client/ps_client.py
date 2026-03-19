@@ -132,23 +132,16 @@ class PSClient:
         :type message: str
         """
         try:
-            # Showdown websocket messages are pipe-separated sequences
             split_messages = [m.split("|") for m in message.split("\n")]
-            # The type of message is determined by the first entry in the message
-            # For battles, this is the zero-th entry
-            # Otherwise it is the one-th entry
             if split_messages[0][0].startswith(">battle"):
-                # Battle update
                 await self._handle_battle_message(split_messages)  # type: ignore
             elif split_messages[0][1] == "challstr":
-                # Confirms connection to the server: we can login
                 await self.log_in(split_messages[0])
             elif split_messages[0][1] == "updateuser":
                 if split_messages[0][2] in [
                     " " + self.username,
                     " " + self.username + "@!",
                 ]:
-                    # Confirms successful login
                     self.logged_in.set()
                 elif not split_messages[0][2].startswith(" Guest "):
                     self.logger.warning(
@@ -159,7 +152,6 @@ class PSClient:
                         split_messages[0][2],
                     )
             elif "updatechallenges" in split_messages[0][1]:
-                # Contain information about current challenge
                 await self._update_challenges(split_messages[0])  # type: ignore
             elif split_messages[0][1] == "updatesearch":
                 pass
@@ -247,7 +239,7 @@ class PSClient:
         """
         if self.account_configuration.password:
             log_in_request = requests.post(
-                self.server_configuration.authentication_url,
+                self.server_configuration.authenticationUrl,
                 data={
                     "act": "login",
                     "name": self.account_configuration.username,
@@ -284,9 +276,9 @@ class PSClient:
         :type message_2: str, optional
         """
         if message_2:
-            to_send = "|".join([room, message, message_2])
+            to_send = "|".join([room, message, message_2]) if room else "|".join([message, message_2])
         else:
-            to_send = "|".join([room, message])
+            to_send = "|".join([room, message]) if room else message
         self.logger.info("\033[93m\033[1m>>>\033[0m %s", to_send)
         await self.websocket.send(to_send)
 
