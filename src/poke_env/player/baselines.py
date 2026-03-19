@@ -152,8 +152,6 @@ class SimpleHeuristicsPlayer(Player):
         )
         if mon.base_stats["spe"] > opponent.base_stats["spe"]:
             score += SimpleHeuristicsPlayer.SPEED_TIER_COEFICIENT
-        elif opponent.base_stats["spe"] > mon.base_stats["spe"]:
-            score -= SimpleHeuristicsPlayer.SPEED_TIER_COEFICIENT
 
         score += mon.current_hp_fraction * SimpleHeuristicsPlayer.HP_FRACTION_COEFICIENT
         score -= (
