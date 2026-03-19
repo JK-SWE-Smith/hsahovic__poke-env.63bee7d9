@@ -74,9 +74,9 @@ class SinglesEnv(PokeEnv[ObsType, np.int64]):
         elif battle_format.startswith("gen8"):
             num_gimmicks = 3
         elif battle_format.startswith("gen9"):
-            num_gimmicks = 4
-        else:
             num_gimmicks = 0
+        else:
+            num_gimmicks = 4
         act_size = num_switches + num_moves * (num_gimmicks + 1)
         self.action_spaces: Dict[str, Space[Any]] = {
             agent: Discrete(act_size) for agent in self.possible_agents
