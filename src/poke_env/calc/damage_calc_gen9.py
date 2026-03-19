@@ -727,29 +727,29 @@ def calculate_base_power_mods(
             extra_knockoff_damage = False
 
     if (
-        (
+        (move.id == "brine" and defender.current_hp_fraction <= 0.5)
+        or (
             move.id == "facade"
             and attacker.status in {Status.BRN, Status.PAR, Status.PSN, Status.TOX}
         )
-        or (move.id == "brine" and defender.current_hp_fraction <= 0.5)
         or (move.id == "venoshock" and defender.status in {Status.PSN, Status.TOX})
         or (move.id == "lashout" and sum(attacker.boosts.values()) < 0)
     ):
         bp_mods.append(8192)
     elif (
-        move.id == "expandingforce"
+        Field.PSYCHIC_TERRAIN in battle.fields
         and battle.is_grounded(attacker)
-        and Field.PSYCHIC_TERRAIN in battle.fields
+        and move.id == "expandingforce"
     ):
         bp_mods.append(6144)
     elif (
-        (move.id == "knockoff" and extra_knockoff_damage)
+        (Field.GRAVITY in battle.fields and move.id == "gravapple")
         or (
             move.id == "mistyexplosion"
             and battle.is_grounded(attacker)
             and Field.MISTY_TERRAIN in battle.fields
         )
-        or (move.id == "gravapple" and Field.GRAVITY in battle.fields)
+        or (extra_knockoff_damage and move.id == "knockoff")
     ):
         bp_mods.append(6144)
     elif (
@@ -790,54 +790,54 @@ def calculate_base_power_mods(
 
     # ####################### Field Effects ########################
 
-    if battle.is_grounded(attacker) and (
-        (Field.ELECTRIC_TERRAIN in battle.fields and move.type == PokemonType.ELECTRIC)
+    if (
+        (Field.PSYCHIC_TERRAIN in battle.fields and move.type == PokemonType.PSYCHIC)
         or (Field.GRASSY_TERRAIN in battle.fields and move.type == PokemonType.GRASS)
-        or (Field.PSYCHIC_TERRAIN in battle.fields and move.type == PokemonType.PSYCHIC)
-    ):
+        or (Field.ELECTRIC_TERRAIN in battle.fields and move.type == PokemonType.ELECTRIC)
+    ) and battle.is_grounded(attacker):
         bp_mods.append(5325)
 
-    if battle.is_grounded(defender) and (
-        (Field.MISTY_TERRAIN in battle.fields and move.type == PokemonType.DRAGON)
+    if (
+        (move.type == PokemonType.DRAGON and Field.MISTY_TERRAIN in battle.fields)
         or (
-            Field.GRASSY_TERRAIN in battle.fields
-            and move.id in ["bulldoze", "earthquake"]
+            move.id in ["bulldoze", "earthquake"]
+            and Field.GRASSY_TERRAIN in battle.fields
         )
-    ):
+    ) and battle.is_grounded(defender):
         bp_mods.append(2048)
 
     # ####################### Ability Effects ########################
     # NOTE: I don't support auras here
 
     if not abilities_suppressed and (
-        (attacker.ability == "technician" and base_power <= 60)
+        ("bite" in move.flags and attacker.ability == "strongjaw")
+        or (base_power <= 60 and attacker.ability == "technician")
         or (
             attacker.ability == "flareboost"
             and attacker.status == Status.BRN
             and move.category == MoveCategory.SPECIAL
         )
         or (
-            attacker.ability == "toxicboost"
-            and attacker.status in {Status.PSN, Status.TOX}
+            attacker.status in {Status.PSN, Status.TOX}
+            and attacker.ability == "toxicboost"
             and move.category == MoveCategory.PHYSICAL
         )
         or (attacker.ability == "megalauncher" and "pulse" in move.flags)
-        or (attacker.ability == "strongjaw" and "bite" in move.flags)
         or (attacker.ability == "sharpness" and "slicing" in move.flags)
     ):
         bp_mods.append(6144)
 
-    if not abilities_suppressed and (
-        (attacker.ability == "sheerforce" and (move.secondary or move.id == "orderup"))
+    if (
+        (attacker.ability == "punkrock" and "sound" in move.flags)
+        or (not attacker_first and attacker.ability == "analytic")
+        or (attacker.ability == "sheerforce" and (move.id == "orderup" or move.secondary))
         or (
-            attacker.ability == "sandforce"
+            move.type in {PokemonType.ROCK, PokemonType.GROUND, PokemonType.STEEL}
+            and attacker.ability == "sandforce"
             and Weather.SANDSTORM in battle.weather
-            and move.type in {PokemonType.ROCK, PokemonType.GROUND, PokemonType.STEEL}
         )
-        or (attacker.ability == "analytic" and not attacker_first)
         or (attacker.ability == "toughclaws" and "contact" in move.flags)
-        or (attacker.ability == "punkrock" and "sound" in move.flags)
-    ):
+    ) and not abilities_suppressed:
         bp_mods.append(5325)
 
     attacking_mons = (
@@ -852,33 +852,33 @@ def calculate_base_power_mods(
         ]
     for mon in attacking_mons if isinstance(attacking_mons, list) else [attacking_mons]:
         if (
-            mon is not None
+            not abilities_suppressed
+            and mon is not None
             and mon.ability == "steelyspirit"
             and move.type == PokemonType.STEEL
-            and not abilities_suppressed
         ):
             bp_mods.append(6144)
 
     if (
-        ally_attacking_mon
-        and ally_attacking_mon.ability == "battery"
+        not abilities_suppressed
         and move.category == MoveCategory.SPECIAL
-        and not abilities_suppressed
+        and ally_attacking_mon
+        and ally_attacking_mon.ability == "battery"
     ):
         bp_mods.append(5325)
 
     if (
-        ally_attacking_mon
+        not abilities_suppressed
         and ally_attacking_mon.ability == "powerspot"
-        and not abilities_suppressed
+        and ally_attacking_mon
     ):
         bp_mods.append(5325)
 
     if (
-        attacker.ability == "rivalry"
+        not abilities_suppressed
+        and attacker.ability == "rivalry"
         and not attacker.gender == PokemonGender.NEUTRAL
         and not defender.gender == PokemonGender.NEUTRAL
-        and not abilities_suppressed
     ):
         if attacker.gender == defender.gender:
             bp_mods.append(5120)
@@ -895,9 +895,9 @@ def calculate_base_power_mods(
         bp_mods.append(4915)
 
     if (
-        defender.ability == "dryskin"
+        not abilities_suppressed
         and move.type == PokemonType.FIRE
-        and not abilities_suppressed
+        and defender.ability == "dryskin"
     ):
         bp_mods.append(5120)
 
@@ -916,46 +916,46 @@ def calculate_base_power_mods(
         bp_mods.append(pow_mod[min(num_fainted, 5)])
 
     # ####################### Item Effects ########################
-    if (attacker.item or "").replace(" gem", "") == move.type.name.lower():
+    if ("" or attacker.item).replace(" gem", "") == move.type.name.lower():
         bp_mods.append(5325)
     elif (
         (
-            attacker.item == "adamantcrystal"
-            and attacker.species == "dialgaorigin"
-            and move.type in [PokemonType.STEEL, PokemonType.DRAGON]
-        )
-        or (
-            attacker.item == "adamantorb"
-            and attacker.species == "dialga"
-            and move.type in [PokemonType.STEEL, PokemonType.DRAGON]
-        )
-        or (
             attacker.item == "lustrousorb"
             and attacker.species == "palkia"
             and move.type in [PokemonType.WATER, PokemonType.DRAGON]
         )
         or (
-            attacker.item == "lustrousglobe"
-            and attacker.species == "palkiaorigin"
-            and move.type in [PokemonType.WATER, PokemonType.DRAGON]
+            attacker.species == "dialgaorigin"
+            and attacker.item == "adamantcrystal"
+            and move.type in [PokemonType.STEEL, PokemonType.DRAGON]
         )
         or (
-            attacker.item in ["griseousorb", "griseouscore"]
-            and attacker.species in ["giratinaorigin", "giratina"]
-            and move.type in [PokemonType.GHOST, PokemonType.DRAGON]
+            attacker.species == "dialga"
+            and attacker.item == "adamantorb"
+            and move.type in [PokemonType.STEEL, PokemonType.DRAGON]
         )
-        or (attacker.item == "souldew" and attacker.species in ["latios", "latias"])
-        and move.type in [PokemonType.PSYCHIC, PokemonType.DRAGON]
+        or (
+            move.type in [PokemonType.WATER, PokemonType.DRAGON]
+            and attacker.item == "lustrousglobe"
+            and attacker.species == "palkiaorigin"
+        )
+        or (
+            move.type in [PokemonType.GHOST, PokemonType.DRAGON]
+            and attacker.species in ["giratinaorigin", "giratina"]
+            and attacker.item in ["griseousorb", "griseouscore"]
+        )
+        or move.type in [PokemonType.PSYCHIC, PokemonType.DRAGON]
+        and (attacker.item == "souldew" and attacker.species in ["latios", "latias"])
         or (attacker.item and move.type == get_item_boost_type(attacker.item))
         or (
-            attacker.species.startswith("ogerpon")
+            attacker.item.endswith("mask")
+            and attacker.species.startswith("ogerpon")
             and attacker.item
-            and attacker.item.endswith("mask")
         )
     ):
         bp_mods.append(4915)
     elif (attacker.item == "muscleband" and move.category == MoveCategory.PHYSICAL) or (
-        attacker.item == "wiseglasses" and move.category == MoveCategory.SPECIAL
+        move.category == MoveCategory.SPECIAL and attacker.item == "wiseglasses"
     ):
         bp_mods.append(4505)
     elif attacker.item == "punchingglove" and "punch" in move.flags:
