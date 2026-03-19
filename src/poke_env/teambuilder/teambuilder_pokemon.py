@@ -126,16 +126,6 @@ class TeambuilderPokemon:
             self.packed_endstring,
         )
 
-    def _prepare_for_formatting(self):
-        for move in self.moves:
-            move = to_id_str(move)
-            if (
-                move.startswith("hiddenpower")
-                and len(move) > 11
-                and all([iv == 31 for iv in self.ivs])
-            ):
-                self.ivs = list(self.HP_TO_IVS[move[11:]])
-
     @staticmethod
     def from_packed(packed_mon: str) -> "TeambuilderPokemon":
         """Converts a packed-format pokemon string into a TeambuilderPokemon object.
