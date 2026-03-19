@@ -162,17 +162,6 @@ class Player(ABC):
     def _battle_finished_callback(self, battle: AbstractBattle):
         pass
 
-    def update_team(self, team: Union[Teambuilder, str]):
-        """Updates the team used by the player.
-
-        :param team: The new team to use.
-        :type team: str or Teambuilder
-        """
-        if isinstance(team, Teambuilder):
-            self._team = team
-        else:
-            self._team = ConstantTeambuilder(team)
-
     async def _create_battle(self, split_message: List[str]) -> AbstractBattle:
         """Returns battle object corresponding to received message.
 
@@ -575,25 +564,6 @@ class Player(ABC):
         """
         await handle_threaded_coroutines(self._ladder(n_games))
 
-    async def _ladder(self, n_games: int):
-        await self.ps_client.logged_in.wait()
-        start_time = perf_counter()
-
-        for _ in range(n_games):
-            async with self._battle_start_condition:
-                await self.ps_client.search_ladder_game(self._format, self.next_team)
-                await self._battle_start_condition.wait()
-                while self._battle_count_queue.full():
-                    async with self._battle_end_condition:
-                        await self._battle_end_condition.wait()
-                await self._battle_semaphore.acquire()
-        await self._battle_count_queue.join()
-        self.logger.info(
-            "Laddering (%d battles) finished in %fs",
-            n_games,
-            perf_counter() - start_time,
-        )
-
     async def battle_against(self, *opponents: Player, n_battles: int = 1):
         """Make the player play n_battles against the given opponents.
 
@@ -786,16 +756,8 @@ class Player(ABC):
         )
 
     @property
-    def n_finished_battles(self) -> int:
-        return len([None for b in self._battles.values() if b.finished])
-
-    @property
     def n_lost_battles(self) -> int:
         return len([None for b in self._battles.values() if b.lost])
-
-    @property
-    def n_tied_battles(self) -> int:
-        return self.n_finished_battles - self.n_lost_battles - self.n_won_battles
 
     @property
     def n_won_battles(self) -> int:
