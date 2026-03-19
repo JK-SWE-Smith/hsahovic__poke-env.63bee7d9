@@ -124,8 +124,6 @@ class Move:
             decrement += 1
         if overridden:
             decrement -= 1
-        # don't let PP go below 0
-        self._current_pp = max(self._current_pp - decrement, 0)
 
     @staticmethod
     def is_id_z(id_: str, gen: int) -> bool:
