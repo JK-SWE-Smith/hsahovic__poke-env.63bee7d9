@@ -151,12 +151,6 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
             else:
                 if battle.logger is not None:
                     battle.logger.warning(str(e) + " Defaulting to random move.")
-                order = Player.choose_random_doubles_move(battle)
-                order1 = (
-                    order.first_order
-                    if not isinstance(order, DefaultBattleOrder)
-                    else order
-                )
         try:
             order2 = DoublesEnv._action_to_order_individual(action[1], battle, fake, 1)
         except ValueError as e:
