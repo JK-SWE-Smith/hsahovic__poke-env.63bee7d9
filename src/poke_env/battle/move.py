@@ -833,7 +833,6 @@ class DynamaxMove(Move):
     @property
     def base_power(self) -> int:
         if self.category != MoveCategory.STATUS:
-            base_power = self._parent.base_power
             if self.type in {PokemonType.POISON, PokemonType.FIGHTING}:
                 if base_power < 40:
                     return 70
