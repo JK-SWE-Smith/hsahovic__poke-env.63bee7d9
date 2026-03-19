@@ -341,7 +341,7 @@ class PSClient:
         :return: The client's server configuration.
         :rtype: ServerConfiguration
         """
-        return self._server_configuration
+        return self._server_configuration.copy()
 
     @property
     def username(self) -> str:
