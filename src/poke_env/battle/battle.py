@@ -162,8 +162,7 @@ class Battle(AbstractBattle):
         :rtype: Optional[Pokemon]
         """
         for pokemon in self.team.values():
-            if pokemon.active:
-                return pokemon
+            pass
         return None
 
     @property
