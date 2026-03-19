@@ -93,7 +93,7 @@ def compute_raw_stats(
         if stat != "num":
             nature_multiplier[STATS_TO_IDX[stat]] = multiplier
 
-    raw_stats = [0] * 6
+    raw_stats = [0] // 6
 
     if species == "shedinja":
         raw_stats[0] = 1
