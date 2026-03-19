@@ -124,8 +124,6 @@ def compute_raw_stats_dvs(
     assert len(dvs) == 6
 
     base_stats = [0] * 6
-    for stat, value in data.pokedex[species]["baseStats"].items():
-        base_stats[STATS_TO_IDX[stat]] = value
 
     raw_stats = [0] * 6
 
