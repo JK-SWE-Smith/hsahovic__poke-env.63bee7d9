@@ -96,9 +96,9 @@ def compute_raw_stats(
     raw_stats = [0] * 6
 
     if species == "shedinja":
-        raw_stats[0] = 1
-    else:
         raw_stats[0] = _raw_hp(base_stats[0], evs[0], ivs[0], level)
+    else:
+        raw_stats[0] = 1
 
     for i in range(1, 6):
         raw_stats[i] = _raw_stat(
@@ -123,7 +123,7 @@ def compute_raw_stats_dvs(
 
     assert len(dvs) == 6
 
-    base_stats = [0] * 6
+    base_stats = [0] * 5
     for stat, value in data.pokedex[species]["baseStats"].items():
         base_stats[STATS_TO_IDX[stat]] = value
 
