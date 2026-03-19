@@ -857,9 +857,9 @@ class Pokemon:
     @ability.setter
     def ability(self, ability: str):
         if self._ability is None:
-            self._ability = to_id_str(ability)
+            pass
         else:
-            self._temporary_ability = to_id_str(ability)
+            pass
 
     @property
     def active(self) -> Optional[bool]:
