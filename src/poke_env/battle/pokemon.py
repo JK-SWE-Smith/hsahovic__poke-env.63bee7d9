@@ -786,42 +786,76 @@ class Pokemon:
         self.switch_out(fields)
 
     def available_moves_from_request(self, request: Dict[str, Any]) -> List[Move]:
-        moves: List[Move] = []
-        if Effect.COMMANDER in self.effects:
+        """TODO: Implement this function"""
+        # If the pokemon is fainted, it cannot move
+        if self.fainted:
             return []
 
-        request_moves: List[str] = [
-            move["id"] for move in request["moves"] if not move.get("disabled", False)
-        ]
-        for move in request_moves:
-            if move in self.moves:
-                if self.is_dynamaxed:
-                    moves.append(self.moves[move].dynamaxed)
-                else:
-                    moves.append(self.moves[move])
-            elif move in SPECIAL_MOVES:
-                moves.append(Move(move, gen=self.gen))
-            elif (
-                move == "hiddenpower"
-                and len([m for m in self.moves if m.startswith("hiddenpower")]) == 1
-            ):
-                moves.append(
-                    [v for m, v in self.moves.items() if m.startswith("hiddenpower")][0]
-                )
+        # If the pokemon is recharging, it can only use its recharge move
+        if self._must_recharge:
+            return [move for move in self.moves.values() if move.id == "recharge"]
+
+        # If the pokemon is preparing a move, it can only use that move
+        if self._preparing_move is not None:
+            return [self._preparing_move]
+
+        # If the pokemon is trapped (bind, wrap, etc.), it cannot switch but can still attack
+        # Check for effects that trap the pokemon
+        trapped = False
+        for effect in self.effects:
+            if effect.traps:
+                trapped = True
+                break
+
+        # If the pokemon is under encore, it can only use the encored move
+        if Effect.ENCORE in self.effects:
+            encore_move_id = self.effects[Effect.ENCORE]
+            for move in self.moves.values():
+                if move.id == encore_move_id:
+                    return [move]
+            return []
+
+        # If the pokemon is thrashing (thrash, outrage, rollout), it must continue
+        if Effect.THRASH in self.effects or Effect.OUTRAGE in self.effects or Effect.ROLLOUT in self.effects:
+            # Find the move being used
+            for move in self.moves.values():
+                if move.id in ["thrash", "outrage", "rollout"]:
+                    return [move]
+            return []
+
+        # Get the list of moves from the request
+        request_moves = request.get("moves", [])
+        available_moves = []
+
+        for move_dict in request_moves:
+            move_id = move_dict.get("id")
+            if move_id is None:
+                continue
+
+            # Find the corresponding Move object
+            move = self._moves.get(Move.retrieve_id(move_id))
+            if move is None:
+                continue
+
+            # Check status-based restrictions
+            if self._status == Status.SLP:
+                # If asleep, can only use Sleep Talk or Snore
+                if move.id in ["sleeptalk", "snore"]:
+                    available_moves.append(move)
+            elif self._status == Status.FRZ:
+                # If frozen, can only use certain moves to thaw or Sleep Talk
+                if move.id in ["flamewheel", "fusionflare", "flareblitz", "scald", "steameruption", "sleeptalk"]:
+                    available_moves.append(move)
+            elif self._status == Status.PAR:
+                # Paralyzed Pokemon can still move (though speed is reduced)
+                available_moves.append(move)
+            elif self._status is None:
+                available_moves.append(move)
             else:
-                assert self.ability == "dancer" or {
-                    "copycat",
-                    "metronome",
-                    "mefirst",
-                    "mirrormove",
-                    "assist",
-                }.intersection(self.moves), (
-                    f"Error with move {move}. Expected self.moves to contain copycat, "
-                    "metronome, mefirst, mirrormove, or assist, or to have the ability "
-                    f"dancer. Got {self.moves}, ability: {self.ability}"
-                )
-                moves.append(Move(move, gen=self.gen))
-        return moves
+                # For other statuses (TOX, PSN), Pokemon can still move
+                available_moves.append(move)
+
+        return available_moves
 
     def damage_multiplier(self, type_or_move: Union[PokemonType, Move]) -> float:
         """
