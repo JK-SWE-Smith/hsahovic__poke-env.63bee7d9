@@ -40,10 +40,11 @@ class Field(Enum):
         """
         message = message.replace("ability: ", "")
         message = message.replace("move: ", "")
-        message = message.replace(" ", "_")
 
         if message.endswith("terrain") and not message.endswith("_terrain"):
             message = message.replace("terrain", "_terrain")
+
+        message = message.replace(" ", "_")
 
         try:
             return Field[message.upper()]
