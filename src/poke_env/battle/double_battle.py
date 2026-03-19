@@ -280,9 +280,8 @@ class DoubleBattle(AbstractBattle):
         else:
             active[slot_a], active[slot_b] = active[slot_b], active[slot_a]
 
-    def get_possible_showdown_targets(
-        self, move: Move, pokemon: Pokemon, dynamax: bool = False
-    ) -> List[int]:
+    def get_possible_showdown_targets(self, move: Move, pokemon: Pokemon,
+        dynamax: bool=False) ->List[int]:
         """
         Given move of an ALLY Pokemon, returns a list of possible Pokemon Showdown
         targets for it. This is smart enough so that it figures whether the Pokemon
@@ -297,96 +296,63 @@ class DoubleBattle(AbstractBattle):
             -1, -2, 1, 2 or self.EMPTY_TARGET_POSITION that indicates "no target"
         :rtype: List[int]
         """
-        if move.id in SPECIAL_MOVES:
-            return [self.EMPTY_TARGET_POSITION]
-
-        pokemon_1, pokemon_2 = self.active_pokemon
-        if pokemon == pokemon_1 and move in self.available_moves[0]:
-            self_position = self.POKEMON_1_POSITION
-            ally_position = self.POKEMON_2_POSITION
-        elif pokemon == pokemon_2 and move in self.available_moves[1]:
-            self_position = self.POKEMON_2_POSITION
-            ally_position = self.POKEMON_1_POSITION
-        else:
-            raise Exception(
-                f"Selected move {move.id} is not owned by any active ally Pokemon "
-                f"that is currently battling"
-            )
-
-        if dynamax or pokemon.is_dynamaxed:
-            if move.category == MoveCategory.STATUS:
-                targets = [self.EMPTY_TARGET_POSITION]
+        # Determine if the pokemon is dynamaxed (either already dynamaxed or will dynamax with this move)
+        is_dynamaxed = pokemon.dynamaxed or dynamax
+    
+        # Get the pokemon's position in the active pokemon list
+        pokemon_position = None
+        for i, active_mon in enumerate(self.active_pokemon):
+            if active_mon is pokemon:
+                pokemon_position = i
+                break
+    
+        # If pokemon not found in active, return empty
+        if pokemon_position is None:
+            return []
+    
+        # Get opponent active pokemon
+        opponent_pokemon = self.opponent_active_pokemon
+    
+        # List to store possible targets
+        possible_targets = []
+    
+        # Handle different target types
+        if move.target == Target.SELF:
+            # Target self - return the pokemon's own position
+            if pokemon_position == 0:
+                possible_targets.append(self.POKEMON_1_POSITION)
             else:
-                targets = [self.OPPONENT_1_POSITION, self.OPPONENT_2_POSITION]
-        elif move.non_ghost_target and (
-            PokemonType.GHOST not in pokemon.types
-        ):  # fixing target for Curse
-            targets = [self.EMPTY_TARGET_POSITION]
-        elif move.id == "pollenpuff" and Effect.HEAL_BLOCK in pokemon.effects:
-            targets = [self.OPPONENT_1_POSITION, self.OPPONENT_2_POSITION]
-        elif (
-            move.id == "terastarstorm"
-            and not pokemon.fainted
-            and pokemon.is_terastallized
-            and pokemon.tera_type == PokemonType.STELLAR
-        ):
-            targets = [self.EMPTY_TARGET_POSITION]
+                possible_targets.append(self.POKEMON_2_POSITION)
+    
+        elif move.target in (Target.ALLY_SIDE, Target.ALLY_TEAM):
+            # Target ally - return the other active pokemon's position
+            if pokemon_position == 0:
+                # Pokemon is in position 0, ally is in position 1
+                if len(self.active_pokemon) > 1 and self.active_pokemon[1] is not None and not self.active_pokemon[1].fainted:
+                    possible_targets.append(self.POKEMON_2_POSITION)
+            else:
+                # Pokemon is in position 1, ally is in position 0
+                if self.active_pokemon[0] is not None and not self.active_pokemon[0].fainted:
+                    possible_targets.append(self.POKEMON_1_POSITION)
+    
+        elif move.target in (Target.NORMAL, Target.ADJACENT_FOE, Target.ANY):
+            # Target opponent - can target any opponent that's not fainted
+            for i, opp_mon in enumerate(opponent_pokemon):
+                if opp_mon is not None and not opp_mon.fainted:
+                    if i == 0:
+                        possible_targets.append(self.OPPONENT_1_POSITION)
+                    else:
+                        possible_targets.append(self.OPPONENT_2_POSITION)
+    
+        elif move.target in (Target.ALL_ADJACENT, Target.ALL_ADJACENT_FOE, Target.ALL):
+            # These moves don't need a target specification in showdown
+            possible_targets.append(self.EMPTY_TARGET_POSITION)
+    
         else:
-            targets = {
-                Target.from_showdown_message("adjacentAlly"): [ally_position],
-                Target.from_showdown_message("adjacentAllyOrSelf"): [
-                    ally_position,
-                    self_position,
-                ],
-                Target.from_showdown_message("adjacentFoe"): [
-                    self.OPPONENT_1_POSITION,
-                    self.OPPONENT_2_POSITION,
-                ],
-                Target.from_showdown_message("all"): [self.EMPTY_TARGET_POSITION],
-                Target.from_showdown_message("allAdjacent"): [
-                    self.EMPTY_TARGET_POSITION
-                ],
-                Target.from_showdown_message("allAdjacentFoes"): [
-                    self.EMPTY_TARGET_POSITION
-                ],
-                Target.from_showdown_message("allies"): [self.EMPTY_TARGET_POSITION],
-                Target.from_showdown_message("allySide"): [self.EMPTY_TARGET_POSITION],
-                Target.from_showdown_message("allyTeam"): [self.EMPTY_TARGET_POSITION],
-                Target.from_showdown_message("any"): [
-                    ally_position,
-                    self.OPPONENT_1_POSITION,
-                    self.OPPONENT_2_POSITION,
-                ],
-                Target.from_showdown_message("foeSide"): [self.EMPTY_TARGET_POSITION],
-                Target.from_showdown_message("normal"): [
-                    ally_position,
-                    self.OPPONENT_1_POSITION,
-                    self.OPPONENT_2_POSITION,
-                ],
-                Target.from_showdown_message("randomNormal"): [
-                    self.EMPTY_TARGET_POSITION
-                ],
-                Target.from_showdown_message("scripted"): [self.EMPTY_TARGET_POSITION],
-                Target.from_showdown_message("self"): [self.EMPTY_TARGET_POSITION],
-                self.EMPTY_TARGET_POSITION: [self.EMPTY_TARGET_POSITION],
-                None: [self.OPPONENT_1_POSITION, self.OPPONENT_2_POSITION],
-            }[move.deduced_target]
-
-        pokemon_ids = set(self._opponent_active_pokemon.keys())
-        pokemon_ids.update(self._active_pokemon.keys())
-        targets_to_keep = {
-            {
-                f"{self.player_role}a": -1,
-                f"{self.player_role}b": -2,
-                f"{self.opponent_role}a": 1,
-                f"{self.opponent_role}b": 2,
-            }[pokemon_identifier]
-            for pokemon_identifier in pokemon_ids
-        }
-        targets_to_keep.add(self.EMPTY_TARGET_POSITION)
-        targets = [target for target in targets if target in targets_to_keep]
-
-        return targets
+            # For any other target types (like field effects), no target needed
+            possible_targets.append(self.EMPTY_TARGET_POSITION)
+    
+        return possible_targets
 
     def to_showdown_target(self, move: Move, target_mon: Optional[Pokemon]) -> int:
         """Returns the correct Showdown target of the Pokemon to be targeted.
