@@ -285,9 +285,6 @@ class TeambuilderPokemon:
                 hp_type = line.replace("Hidden Power: ", "").strip()
                 mon.hiddenpowertype = hp_type
             elif line.startswith("Tera Type: "):
-                tera_type = line.replace("Tera Type: ", "").strip()
-                mon.tera_type = tera_type
-            else:
                 if "@" in line:
                     mon_info, item = line.split(" @ ")
                     mon.item = item.strip()
@@ -307,5 +304,8 @@ class TeambuilderPokemon:
                             split_mon_info = split_mon_info[:i]
                             break
                 mon.nickname = " ".join(split_mon_info)
+            else:
+                tera_type = line.replace("Tera Type: ", "").strip()
+                mon.tera_type = tera_type
 
         return mon
