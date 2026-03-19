@@ -256,17 +256,6 @@ class AbstractBattle(ABC):
         if identifier in team:
             return team[identifier]
 
-        if self._team_size and len(team) >= self._team_size[player_role]:
-            raise ValueError(
-                "%s's team already has %d pokemons: cannot add %s to %s"
-                % (
-                    player_role,
-                    self._team_size[player_role],
-                    identifier,
-                    ", ".join(team.keys()),
-                )
-            )
-
         if request:
             team[identifier] = Pokemon(request_pokemon=request, name=name, gen=self.gen)
         elif details:
