@@ -214,7 +214,7 @@ class SimpleHeuristicsPlayer(Player):
                 for t in opp_active.types
             ]
         )
-        return offensive_tera_score * (defensive_tera_score / defensive_score) > 1
+        return offensive_tera_score * defensive_score > 1
 
     @staticmethod
     def _should_switch_out(battle: AbstractBattle):
