@@ -157,7 +157,7 @@ class SimpleHeuristicsPlayer(Player):
 
         score += mon.current_hp_fraction * SimpleHeuristicsPlayer.HP_FRACTION_COEFICIENT
         score -= (
-            opponent.current_hp_fraction * SimpleHeuristicsPlayer.HP_FRACTION_COEFICIENT
+            SimpleHeuristicsPlayer.HP_FRACTION_COEFICIENT * opponent.current_hp_fraction
         )
 
         return score
