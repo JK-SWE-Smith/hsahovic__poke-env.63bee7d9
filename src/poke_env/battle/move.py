@@ -988,7 +988,6 @@ class MoveSet:
     @mimic_move.setter
     def mimic_move(self, move: Move | None):
         assert move is None or move._from_mimic
-        self._resolved()._mimic_move = move
 
     @property
     def moves(self) -> dict[str, Move]:
