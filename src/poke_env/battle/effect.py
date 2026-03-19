@@ -258,18 +258,6 @@ class Effect(Enum):
         if message == "FALLENUNDEFINED":
             message = "FALLEN"
 
-        try:
-            return Effect[message]
-        except KeyError:
-            logging.getLogger("poke-env").warning(
-                "Unexpected effect '%s' received. Effect.UNKNOWN will be used instead. "
-                "If this is unexpected, please open an issue at "
-                "https://github.com/hsahovic/poke-env/issues/ along with this error "
-                "message and a description of your program.",
-                message,
-            )
-            return Effect.UNKNOWN
-
     @staticmethod
     def from_data(message: str) -> Effect:
         """Returns the Effect object corresponding to the string in static data.
