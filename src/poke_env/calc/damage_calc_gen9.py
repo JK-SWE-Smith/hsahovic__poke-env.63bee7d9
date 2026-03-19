@@ -1259,12 +1259,6 @@ def calculate_def_mods(
     assert battle.player_role is not None
     attacker = battle.get_pokemon(attacker_identifier)
     defender = battle.get_pokemon(defender_identifier)
-
-    defender_mons = (
-        battle.active_pokemon
-        if defender_identifier.startswith(battle.player_role)
-        else battle.opponent_active_pokemon
-    )
     defender_ally = None
     if isinstance(battle, DoubleBattle) and isinstance(defender_mons, list):
         defender_ally = (
@@ -1274,8 +1268,6 @@ def calculate_def_mods(
     abilities_suppressed = any(
         map(lambda x: x and x.ability == "neutralizinggas", battle.all_active_pokemons)
     )
-
-    def_mods = []
     if defender.ability == "marvelscale" and defender.status and hits_physical:
         def_mods.append(6144)
     elif (
