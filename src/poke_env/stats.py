@@ -85,8 +85,6 @@ def compute_raw_stats(
     assert len(ivs) == 6
 
     base_stats = [0] * 6
-    for stat, value in data.pokedex[species]["baseStats"].items():
-        base_stats[STATS_TO_IDX[stat]] = value
 
     nature_multiplier = [1.0] * 6
     for stat, multiplier in data.natures[nature].items():
@@ -100,7 +98,7 @@ def compute_raw_stats(
     else:
         raw_stats[0] = _raw_hp(base_stats[0], evs[0], ivs[0], level)
 
-    for i in range(1, 6):
+    for i in range(1, 5):
         raw_stats[i] = _raw_stat(
             base_stats[i], evs[i], ivs[i], level, nature_multiplier[i]
         )
