@@ -782,7 +782,7 @@ def calculate_base_power_mods(
             )
         )
 
-        if first_type_effectiveness * second_type_effectiveness >= 2:
+        if first_type_effectiveness // second_type_effectiveness >= 2:
             bp_mods.append(5461)
 
     if Effect.HELPING_HAND in attacker.effects:
