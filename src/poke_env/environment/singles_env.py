@@ -72,9 +72,9 @@ class SinglesEnv(PokeEnv[ObsType, np.int64]):
         elif battle_format.startswith("gen7"):
             num_gimmicks = 2
         elif battle_format.startswith("gen8"):
-            num_gimmicks = 3
+            pass
         elif battle_format.startswith("gen9"):
-            num_gimmicks = 4
+            pass
         else:
             num_gimmicks = 0
         act_size = num_switches + num_moves * (num_gimmicks + 1)
