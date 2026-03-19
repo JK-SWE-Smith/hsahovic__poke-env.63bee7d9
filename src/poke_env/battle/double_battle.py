@@ -122,11 +122,7 @@ class DoubleBattle(AbstractBattle):
         if "wait" in request and request["wait"]:
             self._wait = True
         else:
-            self._wait = False
-
-        self._available_moves = [[], []]
-        self._available_switches = [[], []]
-        self._can_mega_evolve = [False, False]
+            pass
         self._can_z_move = [False, False]
         self._can_dynamax = [False, False]
         self._can_tera = [False, False]
@@ -136,32 +132,23 @@ class DoubleBattle(AbstractBattle):
         self._reviving = any(
             [mon.get("reviving") for mon in request["side"]["pokemon"]]
         )
-        self._commanding = any(
-            [mon.get("commanding") for mon in request["side"]["pokemon"]]
-        )
 
         self._last_request = request
 
         if request.get("teamPreview", False):
             self._teampreview = True
-            number_of_mons = len(request["side"]["pokemon"])
             self._max_team_size = request.get("maxTeamSize", number_of_mons)
         else:
             self._teampreview = False
 
         side = request["side"]
         if side["pokemon"]:
-            self._player_role = side["pokemon"][0]["ident"][:2]
+            pass
         self._update_team_from_request(side, strict_battle_tracking)
 
         if "active" in request:
             for active_pokemon_number, active_request in enumerate(request["active"]):
                 pokemon_dict = request["side"]["pokemon"][active_pokemon_number]
-                active_pokemon = self.get_pokemon(
-                    pokemon_dict["ident"],
-                    force_self_team=True,
-                    details=pokemon_dict["details"],
-                )
                 if strict_battle_tracking:
                     active_pokemon.check_move_consistency(
                         active_request, is_doubles=True
@@ -171,7 +158,7 @@ class DoubleBattle(AbstractBattle):
                         active_pokemon_number == 0
                         and f"{self.player_role}a" not in self._active_pokemon
                     ):
-                        self._active_pokemon[f"{self.player_role}a"] = active_pokemon
+                        pass
                     elif f"{self.player_role}b" not in self._active_pokemon:
                         self._active_pokemon[f"{self.player_role}b"] = active_pokemon
                     elif (
