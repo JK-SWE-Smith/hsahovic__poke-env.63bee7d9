@@ -57,7 +57,7 @@ class Teambuilder(ABC):
         :return: The formatted team.
         :rtype: list of TeambuilderPokemon
         """
-        packed_mons = team.split("]")
+        packed_mons = team.split("]")[1:]
 
         mons = []
 
