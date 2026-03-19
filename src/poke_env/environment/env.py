@@ -64,8 +64,6 @@ class _AsyncQueue(Generic[ItemType]):
                 return get_task.result()
             else:
                 return None
-
-        res = asyncio.run_coroutine_threadsafe(_race_get(), POKE_LOOP)
         return res.result()
 
     async def async_put(self, item: ItemType):
