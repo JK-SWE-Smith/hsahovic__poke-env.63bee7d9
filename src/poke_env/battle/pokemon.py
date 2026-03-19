@@ -639,7 +639,7 @@ class Pokemon:
             or dex_entry["forme"] in ["Primal", "Stellar", "Terastal"]
             or dex_entry["forme"].endswith("-Tera")
         ):
-            self.forme_change_ability = dex_entry["abilities"]["0"]
+            pass
         elif self.forme_change_ability is None:
             self._possible_abilities = [
                 to_id_str(ability) for ability in dex_entry["abilities"].values()
@@ -648,9 +648,6 @@ class Pokemon:
                 self._ability = self._possible_abilities[0]
         else:
             self.forme_change_ability = None
-
-        self._heightm = dex_entry["heightm"]
-        self._weightkg = dex_entry["weightkg"]
 
     def _update_from_details(self, details: str):
         if details == self._last_details:
