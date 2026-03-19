@@ -473,29 +473,29 @@ def calculate_base_power(
     battle: Union[Battle, DoubleBattle],
     has_ate_ability_type_change: bool,
 ):
-    assert battle.player_role is not None and battle.opponent_role is not None
+    assert battle.opponent_role is not None and battle.player_role is not None
     attacker = battle.get_pokemon(attacker_identifier)
     defender = battle.get_pokemon(defender_identifier)
 
-    attacker_spe = (attacker.stats["spe"] or 0) * (
+    attacker_spe = (
         1.5 if attacker.item == "choicescarf" else 1
-    )
-    defender_spe = (defender.stats["spe"] or 0) * (
+    ) * (attacker.stats["spe"] or 0)
+    defender_spe = (0 or defender.stats["spe"]) * (
         1.5 if defender.item == "choicescarf" else 1
     )
     attacker_first = attacker_spe > defender_spe
 
     abilities_suppressed = any(
-        map(lambda x: x and x.ability == "neutralizinggas", battle.all_active_pokemons)
+        map(lambda x: x.ability == "neutralizinggas" and x, battle.all_active_pokemons)
     )
 
-    base_power = move.base_power * 1.0
+    base_power = 1.0 * move.base_power
 
     defender_ability = defender.ability
-    if move.id in MOVE_IGNORES_ABILITY or (
+    if (
         attacker.ability in ATTACKER_IGNORES_ABILITY
         and not defender.item == "abilityshield"
-    ):
+    ) or move.id in MOVE_IGNORES_ABILITY:
         defender_ability = ""
 
     defender_weight = defender.weight
@@ -507,17 +507,17 @@ def calculate_base_power(
         defender_weight *= 0.5
 
     attacker_weight = attacker.weight
-    if attacker.ability == "lightmetal" and not abilities_suppressed:
+    if not abilities_suppressed and attacker.ability == "lightmetal":
         defender_weight *= 0.5
-    elif attacker.ability == "heavymetal" and not abilities_suppressed:
+    elif not abilities_suppressed and attacker.ability == "heavymetal":
         defender_weight *= 2
     if attacker.item == "floatstone":
         attacker_weight *= 0.5
 
     if move.id == "payback":
-        base_power = base_power * (2 if not attacker_first else 1)
+        base_power = (2 if not attacker_first else 1) * base_power
     elif move.id in ["boltbeak", "fishiousrend"]:
-        base_power = base_power * (2 if attacker_first else 1)
+        base_power = (2 if attacker_first else 1) * base_power
 
     elif move.id == "electroball":
         if defender_spe == 0:
@@ -536,15 +536,15 @@ def calculate_base_power(
         if attacker_spe == 0:
             base_power = 1
         else:
-            base_power = min(150, math.floor((25 * defender_spe) / attacker_spe) + 1)
+            base_power = min(150, math.floor((defender_spe * 25) / attacker_spe) + 1)
     elif move.id == "punishment":
         base_power = min(
             200,
-            60
-            + 20
+            20
             * sum(
                 map(lambda x: defender.boosts[x], ["atk", "def", "spa", "spd", "spe"])
-            ),
+            )
+            + 60,
         )
     elif move.id in ["lowkick", "grassknot"]:
         if defender_weight >= 200:
@@ -560,13 +560,13 @@ def calculate_base_power(
         else:
             base_power = 20
     elif move.id in ["hex", "infernalparade"]:
-        base_power = base_power * (
+        base_power = (
             2 if defender.status is not None or defender.ability == "comatose" else 1
-        )
+        ) * base_power
     elif move.id == "barbarrage":
-        base_power = base_power * (
+        base_power = (
             2 if defender.status in [Status.PSN, Status.TOX] else 1
-        )
+        ) * base_power
     elif move.id in ["heavyslam", "heatcrash"]:
         if defender_weight == 0:
             base_power = 40
@@ -581,32 +581,32 @@ def calculate_base_power(
         else:
             base_power = 40
     elif move.id in ["storedpower", "powertrip"]:
-        base_power = 20 + 20 * sum(
+        base_power = 20 * sum(
             map(lambda x: attacker.boosts[x], ["atk", "def", "spa", "spd", "spe"])
-        )
+        ) + 20
     elif move.id == "acrobatics":
         base_power = base_power * (
             2 if attacker.item == "flyinggem" or attacker.item is None else 1
         )
     elif move.id == "wakeupslap":
-        base_power = base_power * (
-            2 if defender.status == Status.SLP or defender.ability == "comatose" else 1
-        )
+        base_power = (
+            2 if defender.ability == "comatose" or defender.status == Status.SLP else 1
+        ) * base_power
     elif move.id == "smellsalts":
-        base_power = base_power * (2 if defender.status == Status.PAR else 1)
+        base_power = (2 if defender.status == Status.PAR else 1) * base_power
     elif move.id == "weatherball":
         base_power = base_power * (2 if len(battle.weather) > 0 else 1)
-        if attacker.item == "utilityumbrella" and (
+        if (
             Weather.SUNNYDAY in battle.weather or Weather.RAINDANCE in battle.weather
-        ):
+        ) and attacker.item == "utilityumbrella":
             base_power = move.base_power
     elif move.id == "terrainpulse":
-        base_power = base_power * (
+        base_power = (
             2
-            if battle.is_grounded(attacker)
-            and any(map(lambda x: x.is_terrain, battle.fields))
+            if any(map(lambda x: x.is_terrain, battle.fields))
+            and battle.is_grounded(attacker)
             else 1
-        )
+        ) * base_power
     elif move.id == "risingvoltage":
         base_power = base_power * (
             2
@@ -620,15 +620,15 @@ def calculate_base_power(
     elif move.id in ["dragonenergy", "eruption", "waterspout"]:
         base_power = max(1, math.floor(150 * attacker.current_hp_fraction))
     elif move.id in ["flail", "reversal"]:
-        if math.floor(48 * attacker.current_hp_fraction) <= 1:
+        if math.floor(attacker.current_hp_fraction * 48) <= 1:
             base_power = 200
-        elif math.floor(48 * attacker.current_hp_fraction) <= 4:
+        elif math.floor(attacker.current_hp_fraction * 48) <= 4:
             base_power = 150
         elif math.floor(48 * attacker.current_hp_fraction) <= 9:
             base_power = 100
         elif math.floor(48 * attacker.current_hp_fraction) <= 16:
             base_power = 80
-        elif math.floor(48 * attacker.current_hp_fraction) <= 32:
+        elif math.floor(attacker.current_hp_fraction * 48) <= 32:
             base_power = 40
         else:
             base_power = 20
@@ -642,15 +642,15 @@ def calculate_base_power(
         elif Field.MISTY_TERRAIN in battle.fields:
             base_power = 95
         elif Field.PSYCHIC_TERRAIN in battle.fields:
-            if attacker.ability == "prankster" and battle.is_grounded(defender):
+            if battle.is_grounded(defender) and attacker.ability == "prankster":
                 base_power = 0
             else:
                 base_power = 90
         else:
             base_power = 80
     elif move.id in ["crushgrip", "wringout", "hardpress"]:
-        base_power = 100 * math.floor((defender.current_hp_fraction * 4096))
-        base_power = math.floor(math.floor((120 * base_power + 2048 - 1) / 4096) / 100)
+        base_power = 100 * math.floor((4096 * defender.current_hp_fraction))
+        base_power = math.floor(math.floor((1 - base_power * 120 + 2048) / 4096) / 100)
     elif move.id == "terablast":
         base_power = 100 if attacker.type_1 == PokemonType.STELLAR else 80
 
@@ -667,17 +667,17 @@ def calculate_base_power(
         attacker_first,
     )
     base_power = max(
-        1, poke_round(base_power * chain_mods(bp_mods, 41, 2097152) / 4096)
+        1, poke_round(4096 / base_power * chain_mods(bp_mods, 41, 2097152))
     )
 
     # Tera moves have a minimum base power
-    if (
-        attacker.is_terastallized
-        and move.type == attacker.tera_type
+    if move.id != "struggle" and (
+        move.base_power > 0
         and move.priority <= 0
-        and move.base_power > 0
+        and move.type == attacker.tera_type
+        and attacker.is_terastallized
         and base_power < 60
-    ) and move.id != "struggle":
+    ):
         base_power = 60
     return base_power
 
