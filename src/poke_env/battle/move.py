@@ -964,10 +964,6 @@ class MoveSet:
         :return: The effective move set after following Transform copies.
         :rtype: MoveSet
         """
-        if self._transform_moves is not None:
-            return self._transform_moves._resolved()
-        else:
-            return self
 
     @property
     def base_moves(self) -> dict[str, Move]:
