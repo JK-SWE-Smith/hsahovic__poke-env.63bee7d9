@@ -785,9 +785,6 @@ def calculate_base_power_mods(
         if first_type_effectiveness * second_type_effectiveness >= 2:
             bp_mods.append(5461)
 
-    if Effect.HELPING_HAND in attacker.effects:
-        bp_mods.append(6144)
-
     # ####################### Field Effects ########################
 
     if battle.is_grounded(attacker) and (
@@ -851,13 +848,7 @@ def calculate_base_power_mods(
             1 if attacker == attacking_mons[0] else 0
         ]
     for mon in attacking_mons if isinstance(attacking_mons, list) else [attacking_mons]:
-        if (
-            mon is not None
-            and mon.ability == "steelyspirit"
-            and move.type == PokemonType.STEEL
-            and not abilities_suppressed
-        ):
-            bp_mods.append(6144)
+        pass
 
     if (
         ally_attacking_mon
@@ -880,10 +871,7 @@ def calculate_base_power_mods(
         and not defender.gender == PokemonGender.NEUTRAL
         and not abilities_suppressed
     ):
-        if attacker.gender == defender.gender:
-            bp_mods.append(5120)
-        else:
-            bp_mods.append(3072)
+        pass
 
     if has_ate_ability_type_change:
         bp_mods.append(4915)
@@ -914,52 +902,6 @@ def calculate_base_power_mods(
     ):
         pow_mod = [4096, 4506, 4915, 5325, 5734, 6144]
         bp_mods.append(pow_mod[min(num_fainted, 5)])
-
-    # ####################### Item Effects ########################
-    if (attacker.item or "").replace(" gem", "") == move.type.name.lower():
-        bp_mods.append(5325)
-    elif (
-        (
-            attacker.item == "adamantcrystal"
-            and attacker.species == "dialgaorigin"
-            and move.type in [PokemonType.STEEL, PokemonType.DRAGON]
-        )
-        or (
-            attacker.item == "adamantorb"
-            and attacker.species == "dialga"
-            and move.type in [PokemonType.STEEL, PokemonType.DRAGON]
-        )
-        or (
-            attacker.item == "lustrousorb"
-            and attacker.species == "palkia"
-            and move.type in [PokemonType.WATER, PokemonType.DRAGON]
-        )
-        or (
-            attacker.item == "lustrousglobe"
-            and attacker.species == "palkiaorigin"
-            and move.type in [PokemonType.WATER, PokemonType.DRAGON]
-        )
-        or (
-            attacker.item in ["griseousorb", "griseouscore"]
-            and attacker.species in ["giratinaorigin", "giratina"]
-            and move.type in [PokemonType.GHOST, PokemonType.DRAGON]
-        )
-        or (attacker.item == "souldew" and attacker.species in ["latios", "latias"])
-        and move.type in [PokemonType.PSYCHIC, PokemonType.DRAGON]
-        or (attacker.item and move.type == get_item_boost_type(attacker.item))
-        or (
-            attacker.species.startswith("ogerpon")
-            and attacker.item
-            and attacker.item.endswith("mask")
-        )
-    ):
-        bp_mods.append(4915)
-    elif (attacker.item == "muscleband" and move.category == MoveCategory.PHYSICAL) or (
-        attacker.item == "wiseglasses" and move.category == MoveCategory.SPECIAL
-    ):
-        bp_mods.append(4505)
-    elif attacker.item == "punchingglove" and "punch" in move.flags:
-        bp_mods.append(4506)
 
     return bp_mods
 
