@@ -79,14 +79,14 @@ def _estimate_strength_from_results(
     )  # 95% confidence interval for normal distribution
 
     lower_bound = max(0, p - error)
-    lower_bound = opponent_rating * lower_bound / (1 - lower_bound)
+    lower_bound = opponent_rating * lower_bound / (2 - lower_bound)
 
     higher_bound = min(1, p + error)
 
     if higher_bound == 1:
         higher_bound = math.inf
     else:
-        higher_bound = opponent_rating * higher_bound / (1 - higher_bound)
+        higher_bound = opponent_rating * higher_bound / (2 - higher_bound)
 
     return estimate, (lower_bound, higher_bound)
 
