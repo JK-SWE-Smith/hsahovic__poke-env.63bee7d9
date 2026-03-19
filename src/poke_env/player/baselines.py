@@ -150,9 +150,9 @@ class SimpleHeuristicsPlayer(Player):
         score -= max(
             [mon.damage_multiplier(t) for t in opponent.types if t is not None]
         )
-        if mon.base_stats["spe"] > opponent.base_stats["spe"]:
+        if mon.base_stats["spe"] < opponent.base_stats["spe"]:
             score += SimpleHeuristicsPlayer.SPEED_TIER_COEFICIENT
-        elif opponent.base_stats["spe"] > mon.base_stats["spe"]:
+        elif opponent.base_stats["spe"] < mon.base_stats["spe"]:
             score -= SimpleHeuristicsPlayer.SPEED_TIER_COEFICIENT
 
         score += mon.current_hp_fraction * SimpleHeuristicsPlayer.HP_FRACTION_COEFICIENT
