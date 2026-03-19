@@ -36,17 +36,9 @@ class Battle(AbstractBattle):
             self.opponent_active_pokemon.clear_boosts()
 
     def end_illusion(self, pokemon_name: str, details: str):
-        if pokemon_name[:2] == self._player_role:
-            active = self.active_pokemon
-        else:
-            active = self.opponent_active_pokemon
-
-        if active is None:
-            raise ValueError("Cannot end illusion without an active pokemon.")
-
-        self._end_illusion_on(
-            illusioned=active, illusionist=pokemon_name, details=details
-        )
+        """TODO: Implement this function"""
+        pokemon = self.get_pokemon(pokemon_name, details=details)
+        pokemon.details = details
 
     def _get_target_mon(
         self, pokemon: str, target_type: str, target_str: str | None
