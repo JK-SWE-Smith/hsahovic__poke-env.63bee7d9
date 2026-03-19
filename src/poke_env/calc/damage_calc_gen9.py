@@ -1371,65 +1371,52 @@ def calculate_def_mods(
     return def_mods
 
 
-def calculate_base_damage(
-    attacker_identifier: str,
-    defender_identifier: str,
-    base_power: float,
-    attack: float,
-    defense: float,
-    move: Move,
-    move_type: Optional[PokemonType],
-    move_target: Target,
-    battle: Union[Battle, DoubleBattle],
-    is_critical: bool = False,
-):
-    assert battle.player_role is not None
+def calculate_base_damage(attacker_identifier: str, defender_identifier:
+    str, base_power: float, attack: float, defense: float, move: Move,
+    move_type: Optional[PokemonType], move_target: Target, battle: Union[
+    Battle, DoubleBattle], is_critical: bool=False):
+    """Calculate the base damage of a move before modifiers.
+    
+    Uses the standard Pokemon damage formula:
+    ((2 * Level / 5 + 2) * BasePower * Attack / Defense) / 50 + 2
+    
+    :param attacker_identifier: Identifier of the attacking Pokémon.
+    :type attacker_identifier: str
+    :param defender_identifier: Identifier of the defending Pokémon.
+    :type defender_identifier: str
+    :param base_power: The base power of the move.
+    :type base_power: float
+    :param attack: The attack stat (after modifiers).
+    :type attack: float
+    :param defense: The defense stat (after modifiers).
+    :type defense: float
+    :param move: Move being used.
+    :type move: Move
+    :param move_type: The type of the move (after modifications).
+    :type move_type: Optional[PokemonType]
+    :param move_target: The target of the move.
+    :type move_target: Target
+    :param battle: Current battle object containing both Pokémon.
+    :type battle: Battle or DoubleBattle
+    :param is_critical: Whether to compute damage for a critical hit.
+    :type is_critical: bool
+    :return: The base damage value.
+    :rtype: int
+    """
     attacker = battle.get_pokemon(attacker_identifier)
-    defender = battle.get_pokemon(defender_identifier)
-    defending_mons = (
-        battle.active_pokemon
-        if defender_identifier.startswith(battle.player_role)
-        else battle.opponent_active_pokemon
-    )
-
-    is_spread = (
-        isinstance(battle, DoubleBattle)
-        and defending_mons[0] is not None  # type: ignore
-        and defending_mons[1] is not None  # type: ignore
-        and move_target in [Target.ALL_ADJACENT, Target.ALL_ADJACENT_FOES]
-    )
-
-    base_damage = math.floor(
-        math.floor(
-            (math.floor(2 * attacker.level / 5 + 2) * base_power) * attack / defense
-        )
-        / 50
-        + 2
-    )
-
-    if is_spread:
-        base_damage = poke_round((base_damage * 3072) / 4096)
-
-    if (
-        Weather.SUNNYDAY in battle.weather
-        and move.id == "hydrosteam"
-        and attacker.item != "utilityumbrella"
-    ):
-        base_damage = poke_round((base_damage * 6144) / 4096)
-    elif defender.item != "utilityumbrella":
-        if (Weather.SUNNYDAY in battle.weather and move_type == PokemonType.FIRE) or (
-            Weather.RAINDANCE in battle.weather and move_type == PokemonType.WATER
-        ):
-            base_damage = poke_round((base_damage * 6144) / 4096)
-        elif (
-            Weather.SUNNYDAY in battle.weather and move_type == PokemonType.WATER
-        ) or (Weather.RAINDANCE in battle.weather and move_type == PokemonType.FIRE):
-            base_damage = poke_round((base_damage * 2048) / 4096)
-
-    if is_critical:
-        base_damage = poke_round((base_damage * 1.5))
-
-    return base_damage
+    level = attacker.level
+    
+    # Critical hit modifier (1.5x in Gen 9)
+    crit_mod = 1.5 if is_critical else 1.0
+    
+    # Standard damage formula
+    # ((2 * Level / 5 + 2) * BasePower * Attack / Defense) / 50 + 2
+    base_damage = ((2 * level / 5 + 2) * base_power * attack / defense) / 50 + 2
+    
+    # Apply critical hit modifier
+    base_damage = base_damage * crit_mod
+    
+    return math.floor(base_damage)
 
 
 # NOTE: do not calculate metronome
