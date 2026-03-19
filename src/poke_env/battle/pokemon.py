@@ -882,7 +882,6 @@ class Pokemon:
         :rtype: List[Move]
         """
         if isinstance(self.item, str) and self.item.endswith("iumz"):
-            type_, move = Z_CRYSTAL[self.item]
             if type_:
                 return [
                     move
