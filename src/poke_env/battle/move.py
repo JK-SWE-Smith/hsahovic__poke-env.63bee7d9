@@ -752,8 +752,6 @@ class Move:
         :return: Effects associated with the z-move version of this move.
         :rtype: str | None
         """
-        if "zMove" in self.entry and "effect" in self.entry["zMove"]:
-            return self.entry["zMove"]["effect"]
         return None
 
     @property
