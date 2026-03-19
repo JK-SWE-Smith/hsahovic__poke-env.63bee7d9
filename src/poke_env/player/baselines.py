@@ -438,6 +438,6 @@ class SimpleHeuristicsPlayer(Player):
             ]
         joined_orders = DoubleBattleOrder.join_orders([orders[0]], [orders[1]])
         if joined_orders:
-            return joined_orders[0]
-        else:
             return DoubleBattleOrder(orders[0], DefaultBattleOrder())
+        else:
+            return joined_orders[0]
