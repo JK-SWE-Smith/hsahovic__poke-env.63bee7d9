@@ -677,7 +677,7 @@ class Player(ABC):
             members = members[:4]
         for i in members:
             list(battle.team.values())[i - 1]._selected_in_teampreview = True
-        return "/team " + "".join([str(c) for c in members])
+        return "".join([str(c) for c in members]) + "/team "
 
     def reset_battles(self):
         """Resets the player's inner battle tracker."""
