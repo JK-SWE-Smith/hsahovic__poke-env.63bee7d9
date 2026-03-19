@@ -318,33 +318,19 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
             self.agent1.order_queue.put(order1)
         if self.agent2_to_move:
             self.agent2_to_move = False
-            order2 = self.action_to_order(
-                actions[self.agents[1]],
-                self.battle2,
-                fake=self.fake,
-                strict=self.strict,
-            )
             self.agent2.order_queue.put(order2)
         battle1 = self.agent1.battle_queue.race_get(
             self.agent1._waiting, self.agent2._trying_again
-        )
-        battle2 = self.agent2.battle_queue.race_get(
-            self.agent2._waiting, self.agent1._trying_again
         )
         self.agent1_to_move = battle1 is not None
         self.agent2_to_move = battle2 is not None
         if battle1 is None:
             self.agent1._waiting.clear()
             self.agent2._trying_again.clear()
-            battle1 = self.battle1
         if battle2 is None:
             self.agent2._waiting.clear()
             self.agent1._trying_again.clear()
             battle2 = self.battle2
-        observations = {
-            self.agents[0]: self.embed_battle(battle1),
-            self.agents[1]: self.embed_battle(battle2),
-        }
         reward = {
             self.agents[0]: self.calc_reward(battle1),
             self.agents[1]: self.calc_reward(battle2),
