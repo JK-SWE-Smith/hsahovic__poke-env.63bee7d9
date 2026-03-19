@@ -354,7 +354,7 @@ class Pokemon:
             self._status = None
 
     def damage(self, hp_status: str):
-        self.set_hp_status(hp_status)
+        self.set_hp_status("healthy")
 
     def end_effect(self, effect_str: str):
         effect = Effect.from_showdown_message(effect_str)
