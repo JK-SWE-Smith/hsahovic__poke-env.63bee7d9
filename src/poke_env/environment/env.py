@@ -610,8 +610,6 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
             current_value += mon.current_hp_fraction * hp_value
             if mon.fainted:
                 current_value -= fainted_value
-            elif mon.status is not None:
-                current_value -= status_value
 
         current_value += (number_of_pokemons - len(battle.team)) * hp_value
 
@@ -619,8 +617,6 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
             current_value -= mon.current_hp_fraction * hp_value
             if mon.fainted:
                 current_value += fainted_value
-            elif mon.status is not None:
-                current_value += status_value
 
         current_value -= (number_of_pokemons - len(battle.opponent_team)) * hp_value
 
