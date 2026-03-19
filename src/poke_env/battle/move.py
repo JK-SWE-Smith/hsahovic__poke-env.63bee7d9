@@ -876,7 +876,8 @@ class DynamaxMove(Move):
 
     @property
     def crit_ratio(self):
-        return 0
+        """TODO: Implement this function"""
+        pass
 
     @property
     def damage(self):
