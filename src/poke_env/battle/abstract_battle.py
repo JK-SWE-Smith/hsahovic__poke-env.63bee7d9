@@ -1003,16 +1003,6 @@ class AbstractBattle(ABC):
             pokemon = event[2]
             self.get_pokemon(pokemon).must_recharge = True
         elif event[1] == "-prepare":
-            try:
-                attacker, move, defender = event[2:5]
-                defender_mon = (
-                    self.get_pokemon(defender) if defender != "[premajor]" else None
-                )
-                if defender_mon is not None and to_id_str(move) == "skydrop":
-                    defender_mon.start_effect("Sky Drop")
-            except ValueError:
-                attacker, move = event[2:4]
-                defender_mon = None
             self.get_pokemon(attacker).prepare(move, defender_mon)
         elif event[1] == "-primal":
             pokemon = event[2]
