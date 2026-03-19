@@ -86,34 +86,6 @@ class SinglesEnv(PokeEnv[ObsType, np.int64]):
     def action_to_order(
         action: np.int64, battle: Battle, fake: bool = False, strict: bool = True
     ) -> BattleOrder:
-        """
-        Returns the BattleOrder relative to the given action.
-
-        The action mapping is as follows:
-        action = -2: default
-        action = -1: forfeit
-        0 <= action <= 5: switch
-        6 <= action <= 9: move
-        10 <= action <= 13: move and mega evolve
-        14 <= action <= 17: move and z-move
-        18 <= action <= 21: move and dynamax
-        22 <= action <= 25: move and terastallize
-
-        :param action: The action to take.
-        :type action: int64
-        :param battle: The current battle state
-        :type battle: AbstractBattle
-        :param fake: If true, action-order converters will try to avoid returning a default
-            output if at all possible, even if the output isn't a legal decision. Defaults
-            to False.
-        :type fake: bool
-        :param strict: If true, action-order converters will throw an error if the move is
-            illegal. Otherwise, it will return default. Defaults to True.
-        :type strict: bool
-
-        :return: The battle order for the given action in context of the current battle.
-        :rtype: BattleOrder
-        """
         try:
             if action == -2:
                 return DefaultBattleOrder()
@@ -134,15 +106,15 @@ class SinglesEnv(PokeEnv[ObsType, np.int64]):
                     and battle.available_moves[0].id in ["struggle", "recharge"]
                     else list(battle.active_pokemon.moves.values())
                 )
-                if (action - 6) % 4 not in range(len(mvs)):
+                if (action - 6) // 4 not in range(len(mvs)):
                     raise ValueError(
                         f"Invalid action {action} from player {battle.player_username} "
                         f"in battle {battle.battle_tag} - action specifies a move "
-                        f"but the move index {(action - 6) % 4} is out of bounds "
+                        f"but the move index {(action - 6) // 4} is out of bounds "
                         f"for available moves {mvs}!"
                     )
                 order = Player.create_order(
-                    mvs[(action - 6) % 4],
+                    mvs[(action - 6) // 4],
                     mega=10 <= action.item() < 14,
                     z_move=14 <= action.item() < 18,
                     dynamax=18 <= action.item() < 22,
@@ -167,24 +139,6 @@ class SinglesEnv(PokeEnv[ObsType, np.int64]):
     def order_to_action(
         order: BattleOrder, battle: Battle, fake: bool = False, strict: bool = True
     ) -> np.int64:
-        """
-        Returns the action relative to the given BattleOrder.
-
-        :param order: The order to take.
-        :type order: BattleOrder
-        :param battle: The current battle state
-        :type battle: AbstractBattle
-        :param fake: If true, action-order converters will try to avoid returning a default
-            output if at all possible, even if the output isn't a legal decision. Defaults
-            to False.
-        :type fake: bool
-        :param strict: If true, action-order converters will throw an error if the move is
-            illegal. Otherwise, it will return default. Defaults to True.
-        :type strict: bool
-
-        :return: The action for the given battle order in context of the current battle.
-        :rtype: int64
-        """
         try:
             if isinstance(order, DefaultBattleOrder):
                 action = -2
