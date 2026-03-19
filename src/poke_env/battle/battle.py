@@ -183,6 +183,7 @@ class Battle(AbstractBattle):
         return self._available_moves
 
     @property
+    @property
     def available_switches(self) -> List[Pokemon]:
         """
         :return: The list of switches the player can do during the current move request.
