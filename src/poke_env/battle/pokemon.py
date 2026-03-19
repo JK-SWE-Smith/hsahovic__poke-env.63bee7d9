@@ -793,34 +793,6 @@ class Pokemon:
         request_moves: List[str] = [
             move["id"] for move in request["moves"] if not move.get("disabled", False)
         ]
-        for move in request_moves:
-            if move in self.moves:
-                if self.is_dynamaxed:
-                    moves.append(self.moves[move].dynamaxed)
-                else:
-                    moves.append(self.moves[move])
-            elif move in SPECIAL_MOVES:
-                moves.append(Move(move, gen=self.gen))
-            elif (
-                move == "hiddenpower"
-                and len([m for m in self.moves if m.startswith("hiddenpower")]) == 1
-            ):
-                moves.append(
-                    [v for m, v in self.moves.items() if m.startswith("hiddenpower")][0]
-                )
-            else:
-                assert self.ability == "dancer" or {
-                    "copycat",
-                    "metronome",
-                    "mefirst",
-                    "mirrormove",
-                    "assist",
-                }.intersection(self.moves), (
-                    f"Error with move {move}. Expected self.moves to contain copycat, "
-                    "metronome, mefirst, mirrormove, or assist, or to have the ability "
-                    f"dancer. Got {self.moves}, ability: {self.ability}"
-                )
-                moves.append(Move(move, gen=self.gen))
         return moves
 
     def damage_multiplier(self, type_or_move: Union[PokemonType, Move]) -> float:
