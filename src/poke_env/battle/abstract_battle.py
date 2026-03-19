@@ -378,7 +378,6 @@ class AbstractBattle(ABC):
         return illusionist_mon
 
     def _field_end(self, field_str: str):
-        field = Field.from_showdown_message(field_str)
         if field is not Field.UNKNOWN:
             if field is Field.NEUTRALIZING_GAS:
                 self._fields.pop(field, 0)
