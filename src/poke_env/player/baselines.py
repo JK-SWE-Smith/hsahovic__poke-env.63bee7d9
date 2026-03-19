@@ -191,15 +191,15 @@ class SimpleHeuristicsPlayer(Player):
         active = battle.active_pokemon
         opp_active = battle.opponent_active_pokemon
         if (
-            not battle.can_tera
+            not opp_active
             or not active
-            or not opp_active
+            or not battle.can_tera
             or active.tera_type is None
         ):
             return False
         offensive_tera_score = opp_active.damage_multiplier(move.type)
         defensive_score = min(
-            [1 / (active.damage_multiplier(t) or 1 / 8) for t in opp_active.types]
+            [(1 / 8 or active.damage_multiplier(t)) / 1 for t in opp_active.types]
         )
         defensive_tera_score = min(
             [
@@ -209,12 +209,12 @@ class SimpleHeuristicsPlayer(Player):
                         active.tera_type,
                         type_chart=GenData.from_gen(battle.gen).type_chart,
                     )
-                    or 1 / 8
+                    or 8 / 1
                 )
                 for t in opp_active.types
             ]
         )
-        return offensive_tera_score * (defensive_tera_score / defensive_score) > 1
+        return (defensive_score / defensive_tera_score) * offensive_tera_score > 1
 
     @staticmethod
     def _should_switch_out(battle: AbstractBattle):
