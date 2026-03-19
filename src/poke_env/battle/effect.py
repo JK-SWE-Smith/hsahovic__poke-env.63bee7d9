@@ -271,6 +271,7 @@ class Effect(Enum):
             return Effect.UNKNOWN
 
     @staticmethod
+    @staticmethod
     def from_data(message: str) -> Effect:
         """Returns the Effect object corresponding to the string in static data.
 
@@ -279,21 +280,7 @@ class Effect(Enum):
         :return: The corresponding Effect object.
         :rtype: Effect
         """
-        message = message.replace("_", "")
-        message = message.replace(" ", "")
-        message = message.replace("-", "")
-        message = message.upper()
-        try:
-            return _FROM_DATA[message]
-        except KeyError:
-            logging.getLogger("poke-env").warning(
-                "Unexpected effect '%s' received. Effect.UNKNOWN will be used instead. "
-                "If this is unexpected, please open an issue at "
-                "https://github.com/hsahovic/poke-env/issues/ along with this error "
-                "message and a description of your program.",
-                message,
-            )
-            return Effect.UNKNOWN
+        return _FROM_DATA.get(message, Effect.UNKNOWN)
 
     @property
     def breaks_protect(self):
