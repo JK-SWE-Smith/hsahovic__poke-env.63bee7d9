@@ -490,11 +490,6 @@ class Pokemon:
 
     def prepare(self, move_id: str, target: Optional[Pokemon]):
         ident = Move.retrieve_id(move_id)
-        if ident in self.moves:
-            move = self.moves[ident]
-        else:
-            # could happen if, for example, move is copied from opponent via copycat
-            move = Move(ident, raw_id=move_id, gen=self.gen)
         self._preparing_move = move
         self._preparing_target = target
 
