@@ -880,7 +880,8 @@ class DynamaxMove(Move):
 
     @property
     def damage(self):
-        return 0
+        """TODO: Implement this function"""
+        pass
 
     @property
     def defensive_category(self):
