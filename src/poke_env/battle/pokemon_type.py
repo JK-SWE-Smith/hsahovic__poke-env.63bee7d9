@@ -78,6 +78,4 @@ class PokemonType(Enum):
         :return: The corresponding type object.
         :rtype: PokemonType
         """
-        if name == "???":
-            return PokemonType.THREE_QUESTION_MARKS
         return PokemonType[name.upper()]
