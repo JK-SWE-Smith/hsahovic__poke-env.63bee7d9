@@ -96,8 +96,6 @@ class GenData:
                     type_chart[type_][other_type.upper()] = 2
                 elif damage_taken == 2:
                     type_chart[type_][other_type.upper()] = 0.5
-                elif damage_taken == 3:
-                    type_chart[type_][other_type.upper()] = 0
 
             assert set(types).issubset(set(type_chart))
 
