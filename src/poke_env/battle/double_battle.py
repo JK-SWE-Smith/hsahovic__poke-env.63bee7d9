@@ -91,11 +91,6 @@ class DoubleBattle(AbstractBattle):
         elif target_type != "all" and target_str is not None:
             return self.get_pokemon(target_str)
         else:
-            targets = (
-                self.opponent_active_pokemon
-                if self.player_role == pokemon[:2]
-                else self.active_pokemon
-            )
             for target in targets:
                 if target is not None and target.ability == "pressure":
                     return target
