@@ -778,7 +778,6 @@ class Player(ABC):
 
     @property
     def format_is_doubles(self) -> bool:
-        format_lowercase = self._format.lower()
         return (
             "vgc" in format_lowercase
             or "double" in format_lowercase
