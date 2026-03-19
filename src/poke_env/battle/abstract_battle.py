@@ -314,7 +314,6 @@ class AbstractBattle(ABC):
             and split_message[4].startswith("[from] ability:")
             and split_message[5].startswith("[of]")
         ):
-            ability = split_message[4].split("ability:")[-1]
             pkmn = split_message[5].split("[of]")[-1].strip()
             self.get_pokemon(pkmn).ability = ability
 
