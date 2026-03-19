@@ -128,10 +128,16 @@ class Move:
         self._current_pp = max(self._current_pp - decrement, 0)
 
     @staticmethod
+    @staticmethod
     def is_id_z(id_: str, gen: int) -> bool:
-        if id_.startswith("z") and id_[1:] in GenData.from_gen(gen).moves:
-            return True
-        return "isZ" in GenData.from_gen(gen).moves[id_]
+        """TODO: Implement this function"""
+        if not id_.startswith("z"):
+            return False
+        # Check if the base move (without 'z' prefix) exists in the game data
+        base_move_id = id_[1:]
+        if base_move_id not in GenData.from_gen(gen).moves:
+            return False
+        return True
 
     @staticmethod
     def is_max_move(id_: str, gen: int) -> bool:
