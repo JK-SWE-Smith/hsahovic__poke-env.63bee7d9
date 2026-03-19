@@ -323,45 +323,7 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
         return np.array([action1, action2])
 
     @staticmethod
-    def _order_to_action_individual(
-        order: SingleBattleOrder, battle: DoubleBattle, fake: bool, pos: int
-    ) -> np.int64:
-        if isinstance(order.order, str):
-            if isinstance(order, DefaultBattleOrder):
-                return np.int64(-2)
-            else:
-                assert isinstance(order, PassBattleOrder)
-                return np.int64(0)
-        if not fake and str(order) not in [str(o) for o in battle.valid_orders[pos]]:
-            raise ValueError(
-                f"Invalid order from player {battle.player_username} in battle "
-                f"{battle.battle_tag} at position {pos} - order {order} not in "
-                f"action space {[str(o) for o in battle.valid_orders[pos]]}!"
-            )
-        if isinstance(order.order, Pokemon):
-            action = [p.base_species for p in battle.team.values()].index(
-                order.order.base_species
-            ) + 1
-        else:
-            active_mon = battle.active_pokemon[pos]
-            assert active_mon is not None
-            mvs = (
-                battle.available_moves[pos]
-                if len(battle.available_moves[pos]) == 1
-                and battle.available_moves[pos][0].id in ["struggle", "recharge"]
-                else list(active_mon.moves.values())
-            )
-            action = [m.id for m in mvs].index(order.order.id)
-            target = order.move_target + 2
-            if order.mega:
-                gimmick = 1
-            elif order.z_move:
-                gimmick = 2
-            elif order.dynamax:
-                gimmick = 3
-            elif order.terastallize:
-                gimmick = 4
-            else:
-                gimmick = 0
-            action = 1 + 6 + 5 * action + target + 20 * gimmick
-        return np.int64(action)
+    def _order_to_action_individual(order: SingleBattleOrder, battle:
+        DoubleBattle, fake: bool, pos: int) ->np.int64:
+        """TODO: Implement this function"""
+        pass
