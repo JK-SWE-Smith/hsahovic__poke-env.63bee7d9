@@ -1262,13 +1262,6 @@ class Pokemon:
             and self.ability == "adaptability"
         ):
             return 2.25
-        elif self._terastallized and (
-            self.tera_type in (self._type_1, self._type_2)
-            or self.tera_type in self._temporary_types
-        ):
-            return 2
-        elif self.ability == "adaptability":
-            return 2
         return 1.5
 
     @property
