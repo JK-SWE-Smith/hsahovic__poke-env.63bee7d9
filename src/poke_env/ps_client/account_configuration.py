@@ -12,12 +12,11 @@ CONFIGURATION_FROM_PLAYER_COUNTER: Counter[str] = Counter()
 class AccountConfiguration(NamedTuple):
     """Player configuration object. Represented with a tuple with two entries: username and
     password."""
-
     username: str
     password: Optional[str]
 
     @classmethod
-    def generate(cls, key: str, rand: bool = False) -> AccountConfiguration:
+    def generate(cls, key: str, rand: bool=False) ->AccountConfiguration:
         """
         Generates an AccountConfiguration instance using a provided key.
         The same key can be used multiple times to create multiple usernames.
@@ -28,13 +27,18 @@ class AccountConfiguration(NamedTuple):
             randomized 5-length alphanumeric string instead of an increment for every
             identical key.
         """
+        # Truncate key to max 18 characters
+        truncated_key = key[:18]
+        
         if rand:
-            char_space = string.ascii_lowercase + string.digits
-            unique_ident = "".join(random.choices(char_space, k=5))
+            # Generate random 5-character alphanumeric string
+            unique_id = ''.join(random.choices(string.ascii_letters + string.digits, k=5))
         else:
-            CONFIGURATION_FROM_PLAYER_COUNTER.update([key])
-            unique_ident = str(CONFIGURATION_FROM_PLAYER_COUNTER[key])
-        username = f"{key} {unique_ident}"
-        if len(username) > 18:
-            username = f"{key[: 18 - len(username)]} {unique_ident}"
-        return cls(username, None)
+            # Use incrementing counter for this key
+            unique_id = str(CONFIGURATION_FROM_PLAYER_COUNTER[truncated_key])
+            CONFIGURATION_FROM_PLAYER_COUNTER[truncated_key] += 1
+        
+        # Combine to form username
+        username = truncated_key + unique_id
+        
+        return cls(username=username, password=None)
