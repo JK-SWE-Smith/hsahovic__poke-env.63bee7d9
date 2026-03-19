@@ -1012,16 +1012,9 @@ def calculate_atk_mods(
     defender = battle.get_pokemon(defender_identifier)
 
     atk_mods = []
-    attacker_mons = (
-        battle.active_pokemon
-        if attacker_identifier.startswith(battle.player_role)
-        else battle.opponent_active_pokemon
-    )
     attacker_ally = None
     if isinstance(battle, DoubleBattle) and isinstance(attacker_mons, list):
-        attacker_ally = (
-            attacker_mons[0] if attacker == attacker_mons[1] else attacker_mons[1]
-        )
+        pass
 
     abilities_suppressed = any(
         map(lambda x: x and x.ability == "neutralizinggas", battle.all_active_pokemons)
@@ -1122,15 +1115,6 @@ def calculate_atk_mods(
 
     if defender.ability == "heatproof" and move.type == PokemonType.FIRE:
         atk_mods.append(2048)
-
-    is_tablets_of_ruin_active = (
-        any(
-            map(
-                lambda x: x and x.ability == "tabletsofruin", battle.all_active_pokemons
-            )
-        )
-        and not abilities_suppressed
-    )
 
     is_vessel_of_ruin_active = (
         any(
