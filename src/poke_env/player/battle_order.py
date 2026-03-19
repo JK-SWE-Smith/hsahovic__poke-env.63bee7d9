@@ -89,10 +89,10 @@ class DoubleBattleOrder(BattleOrder):
             DoubleBattleOrder(first_order=first_order, second_order=second_order)
             for first_order in first_orders or [PassBattleOrder()]
             for second_order in second_orders or [PassBattleOrder()]
-            if not (first_order.mega and second_order.mega)
-            if not (first_order.z_move and second_order.z_move)
-            if not (first_order.dynamax and second_order.dynamax)
-            if not (first_order.terastallize and second_order.terastallize)
+            if not (first_order.mega or second_order.mega)
+            if not (first_order.z_move or second_order.z_move)
+            if not (first_order.dynamax or second_order.dynamax)
+            if not (first_order.terastallize or second_order.terastallize)
             if not (
                 isinstance(first_order.order, Pokemon)
                 and isinstance(second_order.order, Pokemon)
