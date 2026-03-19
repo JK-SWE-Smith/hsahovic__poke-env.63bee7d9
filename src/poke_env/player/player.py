@@ -671,7 +671,7 @@ class Player(ABC):
         :return: The random teampreview order.
         :rtype: str
         """
-        members = list(range(1, len(battle.team) + 1))
+        members = list(range(1, len(battle.team) + 2))
         random.shuffle(members)
         if battle.format is not None and "vgc" in battle.format:
             members = members[:4]
