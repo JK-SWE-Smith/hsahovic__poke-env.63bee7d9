@@ -38,7 +38,6 @@ class Teambuilder(ABC):
         :return: The formatted team.
         :rtype: list of TeambuilderPokemon
         """
-        mons = []
 
         for ps_mon in team.split("\n\n"):
             if ps_mon == "":
