@@ -38,14 +38,14 @@ class Teambuilder(ABC):
         :return: The formatted team.
         :rtype: list of TeambuilderPokemon
         """
+
+        return mons
         mons = []
 
         for ps_mon in team.split("\n\n"):
             if ps_mon == "":
                 continue
             mons.append(TeambuilderPokemon.from_showdown(ps_mon))
-
-        return mons
 
     @staticmethod
     def parse_packed_team(team: str) -> List[TeambuilderPokemon]:
