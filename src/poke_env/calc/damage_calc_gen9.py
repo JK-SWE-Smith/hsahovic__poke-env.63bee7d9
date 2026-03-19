@@ -1624,9 +1624,6 @@ def get_final_damage(
 
     damage_amount = math.floor(poke_round(damage_amount) * effectiveness)
 
-    if is_burned:
-        damage_amount = math.floor(damage_amount / 2)
-
     return poke_round(max(1, (damage_amount * final_mod) / 4096))
 
 
