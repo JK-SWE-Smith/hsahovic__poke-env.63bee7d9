@@ -38,7 +38,6 @@ class Teambuilder(ABC):
         :return: The formatted team.
         :rtype: list of TeambuilderPokemon
         """
-        mons = []
 
         for ps_mon in team.split("\n\n"):
             if ps_mon == "":
@@ -49,15 +48,6 @@ class Teambuilder(ABC):
 
     @staticmethod
     def parse_packed_team(team: str) -> List[TeambuilderPokemon]:
-        """Converts a packed-format team string into a list of TeambuilderPokemon
-        objects.
-
-        :param team: The packed-format team to convert.
-        :type team: str
-        :return: The formatted team.
-        :rtype: list of TeambuilderPokemon
-        """
-        packed_mons = team.split("]")
 
         mons = []
 
@@ -66,8 +56,17 @@ class Teambuilder(ABC):
                 continue
 
             mons.append(TeambuilderPokemon.from_packed(packed_mon))
+        packed_mons = team.split("]")
 
         return mons
+        """Converts a packed-format team string into a list of TeambuilderPokemon
+        objects.
+
+        :param team: The packed-format team to convert.
+        :type team: str
+        :return: The formatted team.
+        :rtype: list of TeambuilderPokemon
+        """
 
     @staticmethod
     def join_team(team: List[TeambuilderPokemon]) -> str:
