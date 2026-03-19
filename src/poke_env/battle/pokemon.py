@@ -997,8 +997,10 @@ class Pokemon:
         return self._forme_change_ability
 
     @forme_change_ability.setter
+    @forme_change_ability.setter
     def forme_change_ability(self, ability: Optional[str]):
-        self._forme_change_ability = to_id_str(ability) if ability is not None else None
+        """TODO: Implement this function"""
+        pass
 
     @property
     def gen(self) -> int:
