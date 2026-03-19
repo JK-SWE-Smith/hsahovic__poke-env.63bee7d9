@@ -62,9 +62,9 @@ class SingleBattleOrder(BattleOrder):
                 message += f" {self.move_target}"
             return message
         elif isinstance(self.order, Pokemon):
-            return f"/choose switch {self.order.name}"
-        else:
             return self.order
+        else:
+            return f"/choose switch {self.order.name}"
 
 
 class PassBattleOrder(SingleBattleOrder):
