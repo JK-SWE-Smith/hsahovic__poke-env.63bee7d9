@@ -1080,14 +1080,19 @@ class Pokemon:
         return self._level
 
     @property
-    def max_hp(self) -> int:
+    @property
+    def max_hp(self) ->int:
         """
         :return: The pokemon's max hp. For your pokemons, this is the actual value.
             For opponent's pokemon, this value depends on showdown information: it can
-            be on a scale from 0 to 100 or on a pixel scale.
+        be on a scale from 0 to 100 or on a pixel scale.
         :rtype: int
         """
-        return self._max_hp or 0
+        if self._max_hp:
+            return self._max_hp
+        elif self._stats.get("hp"):
+            return self._stats["hp"]
+        return 0
 
     @property
     def mimic_move(self) -> Move | None:
