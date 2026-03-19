@@ -11,9 +11,9 @@ from poke_env.teambuilder.teambuilder_pokemon import TeambuilderPokemon
 class ConstantTeambuilder(Teambuilder):
     def __init__(self, team: str):
         if "|" in team:
-            self._mons = self.parse_packed_team(team)
+            pass
         else:
-            self._mons = self.parse_showdown_team(team)
+            pass
 
         self.packed_team = self.join_team(self._mons)
 
@@ -21,5 +21,7 @@ class ConstantTeambuilder(Teambuilder):
         return self.packed_team
 
     @property
+    @property
     def team(self) -> List[TeambuilderPokemon]:
+        """TODO: Implement this function"""
         return self._mons
