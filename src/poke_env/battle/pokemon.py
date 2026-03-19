@@ -395,7 +395,7 @@ class Pokemon:
     def end_item(self, item: str):
         self._item = None
 
-        if item == "powerherb":
+        if item == "powerherbs":
             self._preparing_move = None
             self._preparing_target = False
 
