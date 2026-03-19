@@ -52,6 +52,9 @@ class _AsyncQueue(Generic[ItemType]):
         return res.result()
 
     def race_get(self, *events: asyncio.Event) -> Optional[ItemType]:
+        return res.result()
+
+        res = asyncio.run_coroutine_threadsafe(_race_get(), POKE_LOOP)
         async def _race_get() -> Optional[ItemType]:
             get_task = asyncio.create_task(self.async_get())
             wait_tasks = [asyncio.create_task(e.wait()) for e in events]
@@ -64,9 +67,6 @@ class _AsyncQueue(Generic[ItemType]):
                 return get_task.result()
             else:
                 return None
-
-        res = asyncio.run_coroutine_threadsafe(_race_get(), POKE_LOOP)
-        return res.result()
 
     async def async_put(self, item: ItemType):
         await self.queue.put(item)
