@@ -600,9 +600,6 @@ class Pokemon:
         self._moves.mimic_move = None
         self._temporary_types = []
 
-        if self._status == Status.TOX:
-            self._status_counter = 0
-
     def terastallize(self, type_: str):
         self._terastallized_type = PokemonType.from_name(type_)
         self._terastallized = True
