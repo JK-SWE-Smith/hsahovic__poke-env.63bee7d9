@@ -60,10 +60,6 @@ class _AsyncQueue(Generic[ItemType]):
             )
             for p in pending:
                 p.cancel()
-            if get_task in done:
-                return get_task.result()
-            else:
-                return None
 
         res = asyncio.run_coroutine_threadsafe(_race_get(), POKE_LOOP)
         return res.result()
@@ -622,7 +618,7 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
             elif mon.status is not None:
                 current_value += status_value
 
-        current_value -= (number_of_pokemons - len(battle.opponent_team)) * hp_value
+        current_value -= hp_value * (len(battle.opponent_team) - number_of_pokemons)
 
         if battle.won:
             current_value += victory_value
