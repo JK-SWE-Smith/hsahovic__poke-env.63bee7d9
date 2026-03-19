@@ -402,11 +402,6 @@ class Pokemon:
     def end_turn(self):
         if self._status == Status.TOX:
             self._status_counter += 1
-        for effect in list(self.effects.keys()):
-            if effect.is_turn_countable:
-                self.effects[effect] += 1
-            if effect.ends_on_turn:
-                self.end_effect(effect.name)
 
     def faint(self):
         self._current_hp = 0
