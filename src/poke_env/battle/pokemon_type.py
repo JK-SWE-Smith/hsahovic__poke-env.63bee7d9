@@ -15,7 +15,6 @@ class PokemonType(Enum):
     This enumeration represents pokemon types. Each type is an instance of this class,
     whose name corresponds to the upper case spelling of its english name (ie. FIRE).
     """
-
     BUG = auto()
     DARK = auto()
     DRAGON = auto()
@@ -38,15 +37,13 @@ class PokemonType(Enum):
     STELLAR = auto()
 
     def __str__(self) -> str:
-        return f"{self.name} (pokemon type) object"
+        """Return the human-readable name of the type."""
+        if self.name == "THREE_QUESTION_MARKS":
+            return "???"
+        return self.name.title()
 
-    def damage_multiplier(
-        self,
-        type_1: PokemonType,
-        type_2: Optional[PokemonType] = None,
-        *,
-        type_chart: Dict[str, Dict[str, float]],
-    ) -> float:
+    def damage_multiplier(self, type_1: PokemonType, type_2: Optional[
+        PokemonType] = None, *, type_chart: Dict[str, Dict[str, float]]) -> float:
         """Computes the damage multiplier from this type on a pokemon with types `type_1`
         and, optionally, `type_2`.
 
@@ -58,16 +55,14 @@ class PokemonType(Enum):
             and, optionally, `type_2`.
         :rtype: float
         """
-        if self in {
-            PokemonType.THREE_QUESTION_MARKS,
-            PokemonType.STELLAR,
-        } or type_1 in {PokemonType.THREE_QUESTION_MARKS, PokemonType.STELLAR}:
-            return 1
-
-        damage_multiplier = type_chart[type_1.name][self.name]
+        # Look up the multiplier for the first type
+        multiplier = type_chart.get(self.name, {}).get(type_1.name, 1.0)
+        
+        # If there is a second type, multiply by its multiplier
         if type_2 is not None:
-            return damage_multiplier * type_chart[type_2.name][self.name]
-        return damage_multiplier
+            multiplier *= type_chart.get(self.name, {}).get(type_2.name, 1.0)
+        
+        return multiplier
 
     @staticmethod
     def from_name(name: str) -> PokemonType:
@@ -78,6 +73,19 @@ class PokemonType(Enum):
         :return: The corresponding type object.
         :rtype: PokemonType
         """
+        # Handle special case for "???"
         if name == "???":
             return PokemonType.THREE_QUESTION_MARKS
-        return PokemonType[name.upper()]
+        
+        # Try to find by enum name (case-insensitive)
+        try:
+            return PokemonType[name.upper()]
+        except KeyError:
+            pass
+        
+        # Try to find by human-readable name (case-insensitive)
+        for member in PokemonType:
+            if member.name == name.upper():
+                return member
+        
+        raise ValueError(f"Invalid type name: {name}")
