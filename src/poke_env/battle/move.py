@@ -403,7 +403,8 @@ class Move:
         return self.entry.get("ignoreDefensive", False)
 
     @property
-    def ignore_evasion(self) -> bool:
+    @property
+    def ignore_evasion(self) ->bool:
         """
         :return: Wheter the opponent's evasion is ignored.
         :rtype: bool
