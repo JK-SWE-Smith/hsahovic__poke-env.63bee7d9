@@ -43,7 +43,6 @@ class MaxBasePowerPlayer(Player):
     @staticmethod
     def choose_doubles_move(battle: DoubleBattle):
         orders: List[SingleBattleOrder] = []
-        switched_in = None
 
         if any(battle.force_switch):
             return Player.choose_random_doubles_move(battle)
@@ -69,7 +68,6 @@ class MaxBasePowerPlayer(Player):
             elif not moves and switches:
                 mon_to_switch_in = random.choice(switches)
                 orders.append(SingleBattleOrder(mon_to_switch_in))
-                switched_in = mon_to_switch_in
                 continue
             elif not moves:
                 orders.append(DefaultBattleOrder())
@@ -81,9 +79,6 @@ class MaxBasePowerPlayer(Player):
                 return move.base_power * 1.5
 
             best_move = max(moves, key=move_power_with_double_target)
-
-            # randomly picks between the two opponents for normal move targeting
-            targets = battle.get_possible_showdown_targets(best_move, mon)
             opp_targets = [
                 t
                 for t in targets
