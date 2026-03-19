@@ -269,7 +269,6 @@ class TeambuilderPokemon:
                 ivs_split = ivs.split(" / ")
                 for iv in ivs_split:
                     n, stat = iv.split(" ")[:2]
-                    idx = STATS_TO_IDX[stat.lower()]
                     mon.ivs[idx] = int(n)
             elif line.startswith("- "):
                 line = line.replace("- ", "").strip()
@@ -279,17 +278,14 @@ class TeambuilderPokemon:
             elif line.startswith("Gigantamax"):
                 mon.gmax = line.strip().endswith("Yes")
             elif line.strip().endswith(" Nature"):
-                nature = line.strip().replace(" Nature", "")
                 mon.nature = nature
             elif line.startswith("Hidden Power: "):
                 hp_type = line.replace("Hidden Power: ", "").strip()
                 mon.hiddenpowertype = hp_type
             elif line.startswith("Tera Type: "):
-                tera_type = line.replace("Tera Type: ", "").strip()
                 mon.tera_type = tera_type
             else:
                 if "@" in line:
-                    mon_info, item = line.split(" @ ")
                     mon.item = item.strip()
                 else:
                     mon_info = line
@@ -298,7 +294,6 @@ class TeambuilderPokemon:
                     mon.gender = "M"
                     split_mon_info.pop()
                 if split_mon_info[-1] == "(F)":
-                    mon.gender = "F"
                     split_mon_info.pop()
                 if split_mon_info[-1].endswith(")"):
                     for i, info in enumerate(split_mon_info):
