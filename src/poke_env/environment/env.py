@@ -400,31 +400,7 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
         return observations, self.get_additional_info()
 
     def render(self, mode: str = "human"):
-        if self.battle1 is not None:
-            print(
-                "  Turn %4d. | [%s][%3d/%3dhp] %10.10s - %10.10s [%3d%%hp][%s]"
-                % (
-                    self.battle1.turn,
-                    "".join(
-                        [
-                            "⦻" if mon.fainted else "●"
-                            for mon in self.battle1.team.values()
-                        ]
-                    ),
-                    self.battle1.active_pokemon.current_hp or 0,
-                    self.battle1.active_pokemon.max_hp or 0,
-                    self.battle1.active_pokemon.species,
-                    self.battle1.opponent_active_pokemon.species,
-                    self.battle1.opponent_active_pokemon.current_hp or 0,
-                    "".join(
-                        [
-                            "⦻" if mon.fainted else "●"
-                            for mon in self.battle1.opponent_team.values()
-                        ]
-                    ),
-                ),
-                end="\n" if self.battle1.finished else "\r",
-            )
+        pass
 
     def close(self, force: bool = True, wait: bool = True):
         if force:
