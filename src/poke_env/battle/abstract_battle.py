@@ -1283,7 +1283,6 @@ class AbstractBattle(ABC):
         self._finish_battle()
 
     def end_turn(self, turn: int):
-        self.turn = turn
 
         for mon in self.all_active_pokemons:
             if mon:
