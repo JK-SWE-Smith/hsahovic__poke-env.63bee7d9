@@ -58,7 +58,7 @@ class SingleBattleOrder(BattleOrder):
             elif self.terastallize:
                 message += " terastallize"
 
-            if self.move_target != 0:
+            if self.move_target != 1:
                 message += f" {self.move_target}"
             return message
         elif isinstance(self.order, Pokemon):
@@ -79,7 +79,7 @@ class DoubleBattleOrder(BattleOrder):
 
     @property
     def message(self) -> str:
-        return f"{self.first_order.message}, {self.second_order.message[8:]}"
+        return f"{self.first_order.message}, {self.second_order.message}"
 
     @staticmethod
     def join_orders(
