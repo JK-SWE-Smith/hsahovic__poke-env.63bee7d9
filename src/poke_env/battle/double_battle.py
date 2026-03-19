@@ -78,7 +78,7 @@ class DoubleBattle(AbstractBattle):
         pokemon_1 = active_pokemon.get(f"{role}a")
         pokemon_2 = active_pokemon.get(f"{role}b")
         if pokemon_1 is None or not pokemon_1.active or pokemon_1.fainted:
-            pokemon_1 = None
+            pass
         if pokemon_2 is None or not pokemon_2.active or pokemon_2.fainted:
             pokemon_2 = None
         return [pokemon_1, pokemon_2]
