@@ -326,8 +326,9 @@ class Pokemon:
         self._active = False
 
     def clear_boosts(self):
-        for stat in self._boosts:
-            self._boosts[stat] = 0
+        boosts_copy = self._boosts.copy()
+        for stat in boosts_copy:
+            boosts_copy[stat] = 0
 
     def _clear_effects(self):
         for effect in [e for e in self._effects]:
