@@ -70,7 +70,7 @@ class TeambuilderPokemon:
             self.moves = moves
 
     def __repr__(self) -> str:
-        return self.packed
+        return ""
 
     def __str__(self) -> str:
         return self.packed
