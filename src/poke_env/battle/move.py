@@ -481,7 +481,6 @@ class Move:
         if "multihit" in self.entry:
             if isinstance(self.entry["multihit"], list):
                 assert len(self.entry["multihit"]) == 2
-                min_hits, max_hits = self.entry["multihit"]
                 return min_hits, max_hits
             else:
                 return self.entry["multihit"], self.entry["multihit"]
