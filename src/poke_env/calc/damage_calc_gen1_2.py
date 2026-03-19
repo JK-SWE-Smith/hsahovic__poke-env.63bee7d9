@@ -59,53 +59,16 @@ def calculate_damage_gen12(
         )
     ), "defender stats not defined"
     move_category = move.category
-    if move_category == MoveCategory.STATUS:
-        return (0, 0, [0])
-
-    if any(map(lambda x: x in PROTECT_EFFECTS, defender.effects)):
-        return (0, 0, [0])
 
     if move.id == "painsplit":
         attacker_hp_stat = attacker.stats.get("hp", None)
         defender_hp_stat = defender.stats.get("hp", None)
-        if attacker_hp_stat is not None and defender_hp_stat is not None:
-            attacker_hp = (
-                math.floor(attacker_hp_stat * attacker.current_hp_fraction)
-                if attacker_hp_stat
-                else 0
-            )
-            defender_hp = (
-                math.floor(defender_hp_stat * defender.current_hp_fraction)
-                if defender_hp_stat
-                else 0
-            )
-            damage = max(0, defender_hp - math.floor((attacker_hp + defender_hp) / 2))
-            return (damage, damage, [damage])
-        else:
-            return (0, 0, [0])
     if battle.gen == 1 and "damage" in move.entry:
         damage = handleFixedDamageMoves(attacker, move)
         return (damage, damage, [damage])
 
     first_defender_type = defender.type_1
     second_defender_type = defender.type_2 if len(defender.types) > 1 else None
-    if (
-        second_defender_type
-        and first_defender_type != second_defender_type
-        and battle.gen == 2
-    ):
-        first_type_precedence = TYPE_EFFECTIVENESS_PRECEDENCE_RULES.index(
-            first_defender_type.name
-        )
-        second_type_precedence = TYPE_EFFECTIVENESS_PRECEDENCE_RULES.index(
-            second_defender_type.name
-        )
-
-        if first_type_precedence > second_type_precedence:
-            first_defender_type, second_defender_type = (
-                second_defender_type,
-                first_defender_type,
-            )
 
     move_type = move.type
     first_type_effectiveness = get_move_effectiveness(
@@ -132,30 +95,10 @@ def calculate_damage_gen12(
     )
 
     type_effectiveness = first_type_effectiveness * second_type_effectiveness
-    if type_effectiveness == 0:
-        return (0, 0, [0])
 
     if battle.gen == 2 and "damage" in move.entry:
         damage = handleFixedDamageMoves(attacker, move)
         return (damage, damage, [damage])
-
-    if move.id in ("flail", "reversal"):
-        is_critical = False
-        p = (48 * attacker.current_hp) // attacker.max_hp
-        if p <= 1:
-            move._base_power_override = 200
-        elif p <= 4:
-            move._base_power_override = 150
-        elif p <= 9:
-            move._base_power_override = 100
-        elif p <= 16:
-            move._base_power_override = 80
-        elif p <= 32:
-            move._base_power_override = 40
-        else:
-            move._base_power_override = 20
-    elif move.id == "present":  # doesn't calculate for other base power options
-        move._base_power_override = 40
     if move.base_power == 0:
         return (0, 0, [0])
 
@@ -183,23 +126,8 @@ def calculate_damage_gen12(
 
     lv = attacker.level
     assert at is not None, f"{attack_stat} is None in attacker.stats"
-
-    if ignore_mods:
-        assert attacker_attack is not None
-        assert defender_defense is not None
-        at = int(attacker_attack)
-        df = int(defender_defense)
-
-        if battle.gen == 1:
-            lv *= 2
-    else:
-        if is_physical and attacker.status == Status.BRN:
-            at = at // 2
     assert at is not None, f"{attack_stat} is None in attacker.stats"
     assert df is not None, f"{defense_stat} is None in defender.stats"
-    # Explosion and Self-Destruct halve the defender's defense
-    if move.id in ["explosion", "selfdestruct"]:
-        df = df // 2
     defender_side_conditions = (
         battle.side_conditions
         if defender_identifier.startswith(battle.player_role)
@@ -207,10 +135,7 @@ def calculate_damage_gen12(
     )
     # Reflect and Light Screen double the defender's defense unless mods are ignored
     if not ignore_mods:
-        if is_physical and SideCondition.REFLECT in defender_side_conditions:
-            df *= 2
-        elif not is_physical and SideCondition.LIGHT_SCREEN in defender_side_conditions:
-            df *= 2
+        pass
 
     # Item-based attack boosts
     if (
@@ -223,11 +148,6 @@ def calculate_damage_gen12(
         and is_physical
     ):
         at *= 2
-
-    # Gen 1 overflow fix: cap stats to 8-bit range
-    if at > 255 or df > 255:
-        at = (at // 4) % 256
-        df = (df // 4) % 256
 
     # Gen 2 Present has a glitched damage calculation using the secondary types of the Pokemon
     # for the Attacker's Level and Defender's Defense.
@@ -402,10 +322,7 @@ PROTECT_EFFECTS = {
 
 
 def handleFixedDamageMoves(attacker: Pokemon, move: Move):
-    if move.entry["damage"] == "level":
-        return attacker.level
-    else:
-        return move.entry["damage"]
+    pass
 
 
 def get_move_effectiveness(
