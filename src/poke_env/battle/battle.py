@@ -104,41 +104,18 @@ class Battle(AbstractBattle):
 
             if active_request.get("trapped"):
                 self._trapped = True
-
-            if self.active_pokemon is not None:
-                if strict_battle_tracking:
-                    self.active_pokemon.check_move_consistency(active_request)
-                # TODO: the illusion handling here works around Zoroark's
-                # difficulties. This should be properly handled at some point.
-                try:
-                    self._available_moves.extend(
-                        self.active_pokemon.available_moves_from_request(active_request)
-                    )
-                except AssertionError as e:
-                    if "illusion" not in [p.ability for p in self.team.values()]:
-                        raise e
             if active_request.get("canMegaEvo", False):
                 self._can_mega_evolve = True
             if active_request.get("canZMove", False):
                 self._can_z_move = True
             if active_request.get("canDynamax", False):
                 self._can_dynamax = True
-            if active_request.get("canTerastallize", False):
-                self._can_tera = True
             if active_request.get("maybeTrapped", False):
                 self._maybe_trapped = True
-
-        if side["pokemon"]:
-            self._player_role = side["pokemon"][0]["ident"][:2]
 
         if not self.trapped:
             for pkmn_json in side["pokemon"]:
                 pokemon = self.team[pkmn_json["ident"]]
-                if self.reviving:
-                    if pokemon.fainted:
-                        self._available_switches.append(pokemon)
-                elif not pokemon.active and not pokemon.fainted:
-                    self._available_switches.append(pokemon)
 
     def switch(self, pokemon_str: str, details: str, hp_status: str):
         identifier = pokemon_str.split(":")[0][:2]
