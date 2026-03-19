@@ -276,9 +276,9 @@ class DoubleBattle(AbstractBattle):
         if (slot == "0" and pokemon == slot_a_mon) or (
             slot == "1" and pokemon == slot_b_mon
         ):
-            pass
-        else:
             active[slot_a], active[slot_b] = active[slot_b], active[slot_a]
+        else:
+            pass
 
     def get_possible_showdown_targets(
         self, move: Move, pokemon: Pokemon, dynamax: bool = False
