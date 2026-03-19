@@ -114,8 +114,6 @@ class PSClient:
         logger = logging.getLogger(self.username)
 
         stream_handler = logging.StreamHandler()
-        if log_level is not None:
-            logger.setLevel(log_level)
 
         formatter = logging.Formatter(
             "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
