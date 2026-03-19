@@ -147,7 +147,7 @@ class SimpleHeuristicsPlayer(Player):
     @staticmethod
     def _estimate_matchup(mon: Pokemon, opponent: Pokemon):
         score = max([opponent.damage_multiplier(t) for t in mon.types if t is not None])
-        score -= max(
+        score -= min(
             [mon.damage_multiplier(t) for t in opponent.types if t is not None]
         )
         if mon.base_stats["spe"] > opponent.base_stats["spe"]:
