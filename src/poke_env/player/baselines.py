@@ -145,24 +145,6 @@ class SimpleHeuristicsPlayer(Player):
     SWITCH_OUT_MATCHUP_THRESHOLD = -2
 
     @staticmethod
-    def _estimate_matchup(mon: Pokemon, opponent: Pokemon):
-        score = max([opponent.damage_multiplier(t) for t in mon.types if t is not None])
-        score -= max(
-            [mon.damage_multiplier(t) for t in opponent.types if t is not None]
-        )
-        if mon.base_stats["spe"] > opponent.base_stats["spe"]:
-            score += SimpleHeuristicsPlayer.SPEED_TIER_COEFICIENT
-        elif opponent.base_stats["spe"] > mon.base_stats["spe"]:
-            score -= SimpleHeuristicsPlayer.SPEED_TIER_COEFICIENT
-
-        score += mon.current_hp_fraction * SimpleHeuristicsPlayer.HP_FRACTION_COEFICIENT
-        score -= (
-            opponent.current_hp_fraction * SimpleHeuristicsPlayer.HP_FRACTION_COEFICIENT
-        )
-
-        return score
-
-    @staticmethod
     def _should_dynamax(battle: AbstractBattle, n_remaining_mons: int):
         if battle.can_dynamax:
             # Last full HP mon
@@ -245,15 +227,6 @@ class SimpleHeuristicsPlayer(Player):
             ):
                 return True
         return False
-
-    @staticmethod
-    def _stat_estimation(mon: Pokemon, stat: str):
-        # Stats boosts value
-        if mon.boosts[stat] > 1:
-            boost = (2 + mon.boosts[stat]) / 2
-        else:
-            boost = 2 / (2 - mon.boosts[stat])
-        return ((2 * mon.base_stats[stat] + 31) + 5) * boost
 
     @staticmethod
     def choose_singles_move(battle: Battle) -> Tuple[SingleBattleOrder, float]:
@@ -386,58 +359,3 @@ class SimpleHeuristicsPlayer(Player):
             or not can_double_target
             else 1.5
         )
-
-    def choose_move(self, battle: AbstractBattle):
-        if not isinstance(battle, DoubleBattle):
-            return self.choose_singles_move(battle)[0]  # type: ignore
-        orders: List[SingleBattleOrder] = []
-        for active_id in [0, 1]:
-            mon = battle.active_pokemon[active_id]
-            if mon is not None and Effect.COMMANDER in mon.effects:
-                orders += [PassBattleOrder()]
-                continue
-            if mon is None and not battle.available_switches[active_id]:
-                orders += [PassBattleOrder()]
-                continue
-            results = [
-                self.choose_singles_move(PseudoBattle(battle, active_id, opp_id))
-                for opp_id in [0, 1]
-            ]
-            possible_orders = [r[0] for r in results]
-            scores = [r[1] for r in results]
-            for order in possible_orders:
-                if (
-                    order is not None
-                    and hasattr(order, "order")
-                    and isinstance(order.order, Move)
-                    and mon is not None
-                ):
-                    target = [o for o in possible_orders].index(order) + 1
-                    possible_targets = battle.get_possible_showdown_targets(
-                        order.order, mon
-                    )
-                    if target not in possible_targets:
-                        target = possible_targets[0]
-                    order.move_target = target
-            scores = [
-                scores[i]
-                * self.get_double_target_multiplier(battle, possible_orders[i])
-                for i in [0, 1]
-            ]
-            orders += [
-                (
-                    max(results, key=lambda a: a[1])[0]
-                    if battle.force_switch != [[False, True], [True, False]][active_id]
-                    and not (
-                        len(battle.available_switches[active_id]) == 1
-                        and battle.force_switch == [True, True]
-                        and active_id == 1
-                    )
-                    else PassBattleOrder()
-                )
-            ]
-        joined_orders = DoubleBattleOrder.join_orders([orders[0]], [orders[1]])
-        if joined_orders:
-            return joined_orders[0]
-        else:
-            return DoubleBattleOrder(orders[0], DefaultBattleOrder())
