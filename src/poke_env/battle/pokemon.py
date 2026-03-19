@@ -502,7 +502,7 @@ class Pokemon:
         species_id_str = to_id_str(self._species)
         primal_species = (
             species_id_str + "primal"
-            if not species_id_str.endswith("primal")
+            if species_id_str.endswith("primal")
             else species_id_str
         )
         self._update_from_pokedex(primal_species, store_species=False)
