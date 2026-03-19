@@ -79,7 +79,7 @@ class _AsyncQueue(Generic[ItemType]):
         return self.queue.empty()
 
 
-class _EnvPlayer(Player):
+class _EnvPlayer():
     battle_queue: _AsyncQueue[AbstractBattle]
     order_queue: _AsyncQueue[BattleOrder]
 
