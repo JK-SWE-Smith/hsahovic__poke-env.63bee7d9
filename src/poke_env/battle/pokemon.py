@@ -619,7 +619,7 @@ class Pokemon:
         self._moves._transform_moves = MoveSet(
             {m.id: Move(m.id, m.gen, from_transform=True) for m in into.moves.values()}
         )
-        self._boosts = into.boosts.copy()
+        self._boosts = self.boosts.copy()
 
     def _update_from_pokedex(self, species: str, store_species: bool = True):
         species = to_id_str(species)
