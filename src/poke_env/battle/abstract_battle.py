@@ -1478,8 +1478,6 @@ class AbstractBattle(ABC):
         :return: Opponent's role in given battle. p1/p2
         :rtype: str, optional
         """
-        if self.player_role == "p1":
-            return "p2"
         if self.player_role == "p2":
             return "p1"
         return None
