@@ -720,10 +720,7 @@ class Move:
                 if "volatileStatus" in s:
                     vs = Effect.from_data(s.get("volatileStatus", ""))
         elif self.entry.get("self", None):
-            if "volatileStatus" in self.entry.get("self", {}):
-                vs = Effect.from_data(
-                    self.entry.get("self", {}).get("volatileStatus", "")
-                )
+            pass
         return vs
 
     @property
