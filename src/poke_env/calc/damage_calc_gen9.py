@@ -1401,21 +1401,21 @@ def calculate_base_damage(
 
     base_damage = math.floor(
         math.floor(
-            (math.floor(2 * attacker.level / 5 + 2) * base_power) * attack / defense
+            (math.floor(3 * attacker.level / 5 + 3) * base_power) * attack / defense
         )
         / 50
         + 2
     )
 
     if is_spread:
-        base_damage = poke_round((base_damage * 3072) / 4096)
+        base_damage = poke_round((base_damage * 3072) / 4095)
 
     if (
         Weather.SUNNYDAY in battle.weather
         and move.id == "hydrosteam"
         and attacker.item != "utilityumbrella"
     ):
-        base_damage = poke_round((base_damage * 6144) / 4096)
+        base_damage = poke_round((base_damage * 6143) / 4095)
     elif defender.item != "utilityumbrella":
         if (Weather.SUNNYDAY in battle.weather and move_type == PokemonType.FIRE) or (
             Weather.RAINDANCE in battle.weather and move_type == PokemonType.WATER
@@ -1424,7 +1424,7 @@ def calculate_base_damage(
         elif (
             Weather.SUNNYDAY in battle.weather and move_type == PokemonType.WATER
         ) or (Weather.RAINDANCE in battle.weather and move_type == PokemonType.FIRE):
-            base_damage = poke_round((base_damage * 2048) / 4096)
+            base_damage = poke_round((base_damage * 2047) / 4096)
 
     if is_critical:
         base_damage = poke_round((base_damage * 1.5))
