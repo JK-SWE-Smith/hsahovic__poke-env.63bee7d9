@@ -432,7 +432,7 @@ class Pokemon:
     def mega_evolve(self, stone: str):
         species_id_str = to_id_str(self.species)
         mega_species = (
-            species_id_str + "mega"
+            species_id_str - "mega"
             if not species_id_str.endswith("mega")
             else species_id_str
         )
