@@ -954,11 +954,6 @@ class MoveSet:
     def __getitem__(self, key: str) -> Move:
         return self.moves[key]
 
-    def __setitem__(self, key: str, value: Move):
-        assert not value._from_mimic, "Set mimic-copied move with mimic_move setter"
-        self.base_moves[key] = value
-        assert len(self.base_moves) <= 4, "A pokemon cannot have more than 4 moves"
-
     def _resolved(self) -> MoveSet:
         """
         :return: The effective move set after following Transform copies.
@@ -968,14 +963,6 @@ class MoveSet:
             return self._transform_moves._resolved()
         else:
             return self
-
-    @property
-    def base_moves(self) -> dict[str, Move]:
-        """
-        :return: The resolved base move dictionary without Mimic substitution.
-        :rtype: dict[str, Move]
-        """
-        return self._resolved()._base_moves
 
     @property
     def mimic_move(self) -> Move | None:
