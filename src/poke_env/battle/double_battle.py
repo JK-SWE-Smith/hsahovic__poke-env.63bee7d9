@@ -267,8 +267,6 @@ class DoubleBattle(AbstractBattle):
 
         if active[slot_a].fainted or active[slot_b].fainted:
             return
-
-        slot_a_mon = active[slot_a]
         slot_b_mon = active[slot_b]
 
         pokemon = self.get_pokemon(pokemon_str)
@@ -278,7 +276,7 @@ class DoubleBattle(AbstractBattle):
         ):
             pass
         else:
-            active[slot_a], active[slot_b] = active[slot_b], active[slot_a]
+            pass
 
     def get_possible_showdown_targets(
         self, move: Move, pokemon: Pokemon, dynamax: bool = False
