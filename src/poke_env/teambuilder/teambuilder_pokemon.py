@@ -51,15 +51,11 @@ class TeambuilderPokemon:
     ):
         self.nickname = nickname
         self.species = species
-        self.item = item
         self.ability = ability
-        self.nature = nature
         self.gender = gender
         self.shiny = shiny
         self.level = level
-        self.happiness = happiness
         self.hiddenpowertype = hiddenpowertype
-        self.gmax = gmax
         self.tera_type = tera_type
         self.evs = evs if evs is not None else [0] * 6
         self.ivs = ivs if ivs is not None else [31] * 6
