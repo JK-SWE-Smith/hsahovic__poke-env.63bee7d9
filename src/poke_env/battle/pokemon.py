@@ -468,7 +468,6 @@ class Pokemon:
         if self._status == Status.SLP:
             self._status_counter += 1
 
-        # Handle silent effect ending
         if Effect.GLAIVE_RUSH in self.effects:
             self.end_effect("Glaive Rush")
         elif (
@@ -476,7 +475,7 @@ class Pokemon:
             and isinstance(move, Move)
             and move.base_power > 0
             and move.type == PokemonType.ELECTRIC
-            and use
+            and not use
         ):
             self.end_effect("Charge")
         elif (
