@@ -79,30 +79,25 @@ class DoubleBattleOrder(BattleOrder):
 
     @property
     def message(self) -> str:
-        return f"{self.first_order.message}, {self.second_order.message[8:]}"
+        first_msg = self.first_order.message
+        second_msg = self.second_order.message
+        
+        # Remove the "/choose " prefix from each message
+        if first_msg.startswith("/choose "):
+            first_msg = first_msg[8:]  # len("/choose ") = 8
+        if second_msg.startswith("/choose "):
+            second_msg = second_msg[8:]
+        
+        return f"/choose {first_msg}, {second_msg}"
 
     @staticmethod
-    def join_orders(
-        first_orders: List[SingleBattleOrder], second_orders: List[SingleBattleOrder]
-    ) -> List[DoubleBattleOrder]:
-        return [
-            DoubleBattleOrder(first_order=first_order, second_order=second_order)
-            for first_order in first_orders or [PassBattleOrder()]
-            for second_order in second_orders or [PassBattleOrder()]
-            if not (first_order.mega and second_order.mega)
-            if not (first_order.z_move and second_order.z_move)
-            if not (first_order.dynamax and second_order.dynamax)
-            if not (first_order.terastallize and second_order.terastallize)
-            if not (
-                isinstance(first_order.order, Pokemon)
-                and isinstance(second_order.order, Pokemon)
-                and str(first_order) == str(second_order)
-            )
-            if not (
-                isinstance(first_order, PassBattleOrder)
-                and isinstance(second_order, PassBattleOrder)
-            )
-        ]
+    def join_orders(first_orders: List[SingleBattleOrder], second_orders:
+        List[SingleBattleOrder]) -> List[DoubleBattleOrder]:
+        result = []
+        for first in first_orders:
+            for second in second_orders:
+                result.append(DoubleBattleOrder(first_order=first, second_order=second))
+        return result
 
 
 class DefaultBattleOrder(SingleBattleOrder):
