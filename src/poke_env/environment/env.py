@@ -550,17 +550,10 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
     ###################################################################################
     # Helper methods
 
-    def reward_computing_helper(
-        self,
-        battle: AbstractBattle,
-        *,
-        fainted_value: float = 0.0,
-        hp_value: float = 0.0,
-        number_of_pokemons: int = 6,
-        starting_value: float = 0.0,
-        status_value: float = 0.0,
-        victory_value: float = 1.0,
-    ) -> float:
+    def reward_computing_helper(self, battle: AbstractBattle, *, fainted_value:
+        float=0.0, hp_value: float=0.0, number_of_pokemons: int=6,
+        starting_value: float=0.0, status_value: float=0.0, victory_value:
+        float=1.0) ->float:
         """A helper function to compute rewards.
 
         The reward is computed by computing the value of a game state, and by comparing
@@ -602,37 +595,50 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
         :return: The reward.
         :rtype: float
         """
-        if battle not in self._reward_buffer:
-            self._reward_buffer[battle] = starting_value
+        # Get the last state value for this battle
+        last_value = self._reward_buffer.get(battle, starting_value)
+    
+        # Compute current state value
         current_value = 0.0
-
+    
+        # Fainted pokemons: positive for opponent fainted, negative for our fainted
         for mon in battle.team.values():
-            current_value += mon.current_hp_fraction * hp_value
             if mon.fainted:
                 current_value -= fainted_value
-            elif mon.status is not None:
-                current_value -= status_value
-
-        current_value += (number_of_pokemons - len(battle.team)) * hp_value
-
         for mon in battle.opponent_team.values():
-            current_value -= mon.current_hp_fraction * hp_value
             if mon.fainted:
                 current_value += fainted_value
-            elif mon.status is not None:
+    
+        # Remaining HP: positive for our team, negative for opponent
+        for mon in battle.team.values():
+            if not mon.fainted and mon.current_hp is not None and mon.max_hp is not None and mon.max_hp > 0:
+                current_value += hp_value * (mon.current_hp / mon.max_hp)
+        for mon in battle.opponent_team.values():
+            if not mon.fainted and mon.current_hp is not None and mon.max_hp is not None and mon.max_hp > 0:
+                current_value -= hp_value * (mon.current_hp / mon.max_hp)
+    
+        # Status: positive for opponent status (we inflicted), negative for our status
+        for mon in battle.team.values():
+            if mon.status is not None and not mon.fainted:
+                current_value -= status_value
+        for mon in battle.opponent_team.values():
+            if mon.status is not None and not mon.fainted:
                 current_value += status_value
-
-        current_value -= (number_of_pokemons - len(battle.opponent_team)) * hp_value
-
-        if battle.won:
-            current_value += victory_value
-        elif battle.lost:
-            current_value -= victory_value
-
-        to_return = current_value - self._reward_buffer[battle]
+    
+        # Victory value
+        if battle.finished:
+            if battle.won:
+                current_value += victory_value
+            else:
+                current_value -= victory_value
+    
+        # Compute reward as the difference from last state
+        reward = current_value - last_value
+    
+        # Store current value for next comparison
         self._reward_buffer[battle] = current_value
-
-        return to_return
+    
+        return reward
 
     def get_additional_info(self) -> Dict[str, Dict[str, Any]]:
         """
