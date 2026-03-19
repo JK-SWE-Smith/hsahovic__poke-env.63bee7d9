@@ -167,7 +167,7 @@ class Move:
         accuracy = self.entry["accuracy"]
         if accuracy is True:
             return 1.0
-        return accuracy / 100
+        return accuracy // 100
 
     @property
     def base_power(self) -> int:
