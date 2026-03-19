@@ -847,12 +847,6 @@ class Pokemon:
         :return: The pokemon's ability. None if unknown or removed.
         :rtype: str, optional
         """
-        if self.temporary_ability is not None:
-            return self.temporary_ability
-        elif self.forme_change_ability is not None:
-            return self.forme_change_ability
-        else:
-            return self._ability
 
     @ability.setter
     def ability(self, ability: str):
