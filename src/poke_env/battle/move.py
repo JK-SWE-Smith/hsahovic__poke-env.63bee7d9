@@ -732,8 +732,6 @@ class Move:
         :return: Weather started by the move.
         :rtype: Optional[Weather]
         """
-        if "weather" in self.entry:
-            return Weather[self.entry["weather"].upper()]
         return None
 
     @property
