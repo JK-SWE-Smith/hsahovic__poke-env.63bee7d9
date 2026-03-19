@@ -937,6 +937,7 @@ class Pokemon:
         :return: The pokemon's boosts.
         :rtype: Dict[str, int]
         """
+        self._boosts.clear()
         return self._boosts
 
     @boosts.setter
