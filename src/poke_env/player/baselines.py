@@ -217,34 +217,21 @@ class SimpleHeuristicsPlayer(Player):
         return offensive_tera_score * (defensive_tera_score / defensive_score) > 1
 
     @staticmethod
+    @staticmethod
     def _should_switch_out(battle: AbstractBattle):
+        """TODO: Implement this function"""
         active = battle.active_pokemon
         opponent = battle.opponent_active_pokemon
-        # If there is a decent switch in...
-        if [
-            m
-            for m in battle.available_switches
-            if SimpleHeuristicsPlayer._estimate_matchup(m, opponent) > 0
-        ]:
-            # ...and a 'good' reason to switch out
-            if active.boosts["def"] <= -3 or active.boosts["spd"] <= -3:
-                return True
-            if (
-                active.boosts["atk"] <= -3
-                and active.stats["atk"] >= active.stats["spa"]
-            ):
-                return True
-            if (
-                active.boosts["spa"] <= -3
-                and active.stats["atk"] <= active.stats["spa"]
-            ):
-                return True
-            if (
-                SimpleHeuristicsPlayer._estimate_matchup(active, opponent)
-                < SimpleHeuristicsPlayer.SWITCH_OUT_MATCHUP_THRESHOLD
-            ):
-                return True
-        return False
+    
+        # Can't switch out if there's no active pokemon or opponent
+        if not active or not opponent:
+            return False
+    
+        # Estimate the matchup score
+        matchup_score = SimpleHeuristicsPlayer._estimate_matchup(active, opponent)
+    
+        # Switch out if the matchup is bad enough (below threshold)
+        return matchup_score < SimpleHeuristicsPlayer.SWITCH_OUT_MATCHUP_THRESHOLD
 
     @staticmethod
     def _stat_estimation(mon: Pokemon, stat: str):
