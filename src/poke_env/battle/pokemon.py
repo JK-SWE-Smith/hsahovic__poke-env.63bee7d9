@@ -145,15 +145,62 @@ class Pokemon:
         return self.__str__()
 
     def __str__(self) -> str:
-        if self._status is None:
-            status_repr = None
+        """Return a string representation of the Pokemon."""
+        # Build the main line with name, species, level, gender, and item
+        parts = []
+    
+        # Name and species
+        if self.name and self.name != self.species:
+            parts.append(f"{self.name} ({self.species})")
         else:
-            status_repr = self._status.name
-
-        return (
-            f"{self._species} (pokemon object) "
-            f"[Active: {self._active}, Status: {status_repr}]"
-        )
+            parts.append(self.species or "Unknown")
+    
+        # Level
+        parts.append(f"L{self.level}")
+    
+        # Gender
+        if self.gender:
+            parts.append(self.gender.symbol)
+    
+        # Item
+        if self.item:
+            parts.append(f"@ {self.item}")
+    
+        main_line = " ".join(parts)
+    
+        # Type information
+        type_str = "/".join([t.name for t in self.types])
+        if self.is_terastallized and self.tera_type:
+            type_str += f" (Tera: {self.tera_type.name})"
+    
+        # HP and status
+        hp_line = self.hp_status
+    
+        # Ability
+        ability_line = f"Ability: {self.ability}" if self.ability else "Ability: Unknown"
+    
+        # Boosts (if any)
+        boosts_line = ""
+        active_boosts = {k: v for k, v in self.boosts.items() if v != 0}
+        if active_boosts:
+            boosts_line = f"Boosts: {active_boosts}"
+    
+        # Moves
+        moves_line = f"Moves: {', '.join(self.moves.keys())}" if self.moves else "Moves: None"
+    
+        # Combine all lines
+        lines = [
+            main_line,
+            f"Type: {type_str}",
+            f"HP: {hp_line}",
+            ability_line,
+        ]
+    
+        if boosts_line:
+            lines.append(boosts_line)
+        lines.append(moves_line)
+    
+        return "\n".join(lines)
 
     def _add_move(self, move_id: str) -> Optional[Move]:
         """Store the move if applicable."""
