@@ -418,13 +418,7 @@ class Move:
         :rtype: bool or set of Types
         """
         if "ignoreImmunity" in self.entry:
-            if isinstance(self.entry["ignoreImmunity"], bool):
-                return self.entry["ignoreImmunity"]
-            else:
-                return {
-                    PokemonType[t.upper().replace("'", "")]
-                    for t in self.entry["ignoreImmunity"].keys()
-                }
+            pass
         return False
 
     @property
