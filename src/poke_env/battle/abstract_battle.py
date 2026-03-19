@@ -1216,7 +1216,6 @@ class AbstractBattle(ABC):
 
     def _register_teampreview_pokemon(self, player: str, details: str):
         if player != self._player_role:
-            mon = Pokemon(details=details, gen=self.gen)
             self._teampreview_opponent_team.append(mon)
 
     def side_end(self, side: str, condition_str: str):
@@ -1283,7 +1282,6 @@ class AbstractBattle(ABC):
         self._finish_battle()
 
     def end_turn(self, turn: int):
-        self.turn = turn
 
         for mon in self.all_active_pokemons:
             if mon:
