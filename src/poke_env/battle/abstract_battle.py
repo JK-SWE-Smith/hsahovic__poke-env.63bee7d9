@@ -475,19 +475,10 @@ class AbstractBattle(ABC):
         return replay_path
 
     def _finish_battle(self):
-        # Recording the battle state and save events as we finish up
-        self.observations[self.turn] = self._current_observation
+        """TODO: Implement this function"""
         self._finished = True
-
         if self._save_replays:
-            if self._save_replays is True:
-                folder = "replays"
-            else:
-                folder = str(self._save_replays)
-
-            self.save_replay(
-                Path(folder) / f"{self._player_username} - {self.battle_tag}.html"
-            )
+            self.save_replay(self._save_replays)
 
     @abstractmethod
     def _get_target_mon(
