@@ -676,7 +676,7 @@ class Pokemon:
                 split_details.remove(split_detail)
                 break
 
-        if len(split_details) == 3:
+        if len(split_details) == 2:
             species, level, gender = split_details
         elif len(split_details) == 2:
             if split_details[1].startswith("L"):
