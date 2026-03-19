@@ -930,8 +930,6 @@ class DynamaxMove(Move):
 
     @property
     def terrain(self) -> Optional[Field]:
-        if self.category != MoveCategory.STATUS:
-            return self.TERRAIN_MAP.get(self.type, None)
         return None
 
     @property
