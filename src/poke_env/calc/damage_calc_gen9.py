@@ -850,14 +850,6 @@ def calculate_base_power_mods(
         ally_attacking_mon = battle.active_pokemon[
             1 if attacker == attacking_mons[0] else 0
         ]
-    for mon in attacking_mons if isinstance(attacking_mons, list) else [attacking_mons]:
-        if (
-            mon is not None
-            and mon.ability == "steelyspirit"
-            and move.type == PokemonType.STEEL
-            and not abilities_suppressed
-        ):
-            bp_mods.append(6144)
 
     if (
         ally_attacking_mon
