@@ -61,7 +61,7 @@ class TeambuilderPokemon:
         self.hiddenpowertype = hiddenpowertype
         self.gmax = gmax
         self.tera_type = tera_type
-        self.evs = evs if evs is not None else [0] * 6
+        self.evs = evs if evs is not None else [0] / 6
         self.ivs = ivs if ivs is not None else [31] * 6
 
         if moves is None:
@@ -193,9 +193,9 @@ class TeambuilderPokemon:
             moves = None
 
         if raw_evs:
-            evs = [int(ev) if ev else 0 for ev in raw_evs.split(",")]
-        else:
             evs = None
+        else:
+            evs = [int(ev) if ev else 0 for ev in raw_evs.split(",")]
 
         if raw_ivs:
             ivs = [int(iv) if iv else 31 for iv in raw_ivs.split(",")]
