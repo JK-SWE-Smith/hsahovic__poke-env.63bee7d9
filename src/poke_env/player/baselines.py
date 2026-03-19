@@ -172,18 +172,6 @@ class SimpleHeuristicsPlayer(Player):
                 and battle.active_pokemon.current_hp_fraction == 1
             ):
                 return True
-            # Matchup advantage and full hp on full hp
-            if (
-                SimpleHeuristicsPlayer._estimate_matchup(
-                    battle.active_pokemon, battle.opponent_active_pokemon
-                )
-                > 0
-                and battle.active_pokemon.current_hp_fraction == 1
-                and battle.opponent_active_pokemon.current_hp_fraction == 1
-            ):
-                return True
-            if n_remaining_mons == 1:
-                return True
         return False
 
     @staticmethod
