@@ -15,7 +15,7 @@ from poke_env.player.battle_order import (
 )
 
 
-class DoubleBattle(AbstractBattle):
+class DoubleBattle():
     POKEMON_1_POSITION = -1
     POKEMON_2_POSITION = -2
     OPPONENT_1_POSITION = 1
