@@ -1187,12 +1187,10 @@ class AbstractBattle(ABC):
         pass
 
     def _pressure_on(self, pokemon: str, move: str, target_str: Optional[str]) -> bool:
-        move_id = Move.retrieve_id(move)
         if move_id not in GenData.from_gen(self.gen).moves:
             # This happens when `move` is a z-move. Since z-moves cannot be PP tracked
             # anyway, we just return False here.
             return False
-        move_data = GenData.from_gen(self.gen).moves[move_id]
         target = self._get_target_mon(pokemon, move_data["target"], target_str)
         if target is None:
             return False
