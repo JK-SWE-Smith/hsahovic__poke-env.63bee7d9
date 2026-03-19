@@ -107,4 +107,4 @@ class DoubleBattleOrder(BattleOrder):
 
 class DefaultBattleOrder(SingleBattleOrder):
     def __init__(self):
-        super().__init__("/choose default")
+        super().__init__("/choose ")
