@@ -523,10 +523,8 @@ class AbstractBattle(ABC):
         if event[1] in self.MESSAGES_TO_IGNORE:
             return
         elif event[1] in ["drag", "switch"]:
-            pokemon, details, hp_status = event[2:5]
             self.switch(pokemon, details, hp_status)
         elif event[1] == "-damage":
-            pokemon, hp_status = event[2:4]
             self.get_pokemon(pokemon).damage(hp_status)
             self._check_damage_message_for_item(event)
             self._check_damage_message_for_ability(event)
@@ -550,7 +548,6 @@ class AbstractBattle(ABC):
 
             while event[-1].startswith("[spread]"):
                 spread = True
-                event = event[:-1]
 
             if event[-1] in {
                 "[from] lockedmove",
@@ -562,7 +559,7 @@ class AbstractBattle(ABC):
                 event = event[:-1]
 
             if event[-1] in {"[from] Pursuit", "[from]Pursuit", "[zeffect]"}:
-                event = event[:-1]
+                pass
 
             if event[-1] == "[from] Sleep Talk":
                 event[-1] = "[from] move: Sleep Talk"
@@ -571,7 +568,6 @@ class AbstractBattle(ABC):
                 event = event[:-1]
 
             if event[-1].startswith(("[from] move: ", "[from]move: ")):
-                overridden_move = event.pop().split(": ")[-1]
 
                 if overridden_move == "Sleep Talk":
                     pass
@@ -599,9 +595,6 @@ class AbstractBattle(ABC):
                 event = event[:-1]
 
             if event[-1].startswith(("[from] ability: ", "[from]ability: ")):
-                revealed_ability = event.pop().split(": ")[-1]
-
-                pokemon = event[2]
                 self.get_pokemon(pokemon).ability = revealed_ability
 
                 if revealed_ability == "Magic Bounce":
@@ -671,9 +664,8 @@ class AbstractBattle(ABC):
                 temp_pokemon.start_effect("MINIMIZE")
 
             if spread or presumed_target == "":
-                presumed_target = None
+                pass
             pressure = self._pressure_on(pokemon, move, presumed_target)
-            mon = self.get_pokemon(pokemon)
             if overridden_move:
                 mon.moved(move, failed=failed, use=False, reveal=reveal)
                 overridden = mon.moves[Move.retrieve_id(overridden_move)]
@@ -701,9 +693,6 @@ class AbstractBattle(ABC):
 
             opp_active_mon, active_mon = None, None
             if isinstance(self.opponent_active_pokemon, Pokemon):
-                opp_active_mon = ObservedPokemon.from_pokemon(
-                    self.opponent_active_pokemon
-                )
                 active_mon = ObservedPokemon.from_pokemon(self.active_pokemon)
             else:
                 opp_active_mon = [
@@ -713,26 +702,6 @@ class AbstractBattle(ABC):
                 active_mon = [
                     ObservedPokemon.from_pokemon(mon) for mon in self.active_pokemon
                 ]
-
-            # Create new Observation and record battle state going into the next turn
-            self._current_observation = Observation(
-                side_conditions={k: v for (k, v) in self.side_conditions.items()},
-                opponent_side_conditions={
-                    k: v for (k, v) in self.opponent_side_conditions.items()
-                },
-                weather={k: v for (k, v) in self.weather.items()},
-                fields={k: v for (k, v) in self.fields.items()},
-                active_pokemon=active_mon,
-                team={
-                    ident: ObservedPokemon.from_pokemon(mon)
-                    for (ident, mon) in self.team.items()
-                },
-                opponent_active_pokemon=opp_active_mon,
-                opponent_team={
-                    ident: ObservedPokemon.from_pokemon(mon)
-                    for (ident, mon) in self.opponent_team.items()
-                },
-            )
         elif event[1] == "-heal":
             pokemon, hp_status = event[2:4]
             self.get_pokemon(pokemon).set_hp_status(hp_status)
@@ -757,11 +726,9 @@ class AbstractBattle(ABC):
                     if event[2][:2] == self.player_role
                     else self.opponent_active_pokemon
                 )
-                other = active_mons[1 if event[2][2] == "a" else 0]
                 if other is not None and Effect.COMMANDER in other.effects:
                     other.end_effect("Commander")
         elif event[1] == "-unboost":
-            pokemon, stat, amount = event[2:5]
             self.get_pokemon(pokemon).boost(stat, -int(amount))
         elif event[1] == "-ability":
             pokemon, cause = event[2:4]
@@ -785,7 +752,6 @@ class AbstractBattle(ABC):
                         mon.temporary_ability = None
                     elif mon.ability is not None:
                         mon._ability = None
-                    mon.ability = "trace"
                 mon.ability = cause
             elif cause == "Neutralizing Gas":
                 self.field_start(cause)
@@ -812,20 +778,17 @@ class AbstractBattle(ABC):
 
             if mon.is_dynamaxed:
                 if mon in self.team.values() and self._dynamax_turn is None:
-                    self._dynamax_turn = self.turn
                     self._used_dynamax = True
                 elif (
                     mon in self.opponent_team.values()
                     and self._opponent_dynamax_turn is None
                 ):
                     self._opponent_dynamax_turn = self.turn
-                    self._opponent_used_dynamax = True
         elif event[1] == "-activate":
             target, effect = event[2:4]
             if target and effect.replace("move: ", "") == "Skill Swap":
                 if len(event) > 4:
                     actor: Optional[str] = None
-                    skill_swap_parts = event[4:]
                     ability_parts: List[str]
                     if skill_swap_parts[-1].startswith("[of] "):
                         actor = skill_swap_parts[-1].replace("[of] ", "")
@@ -853,7 +816,7 @@ class AbstractBattle(ABC):
                                 normalized_abilities[1]
                             )
             elif effect == "ability: Dancer":
-                self.get_pokemon(target)._dancing = True
+                pass
             elif effect == "ability: Mummy":
                 target = (
                     event[5].replace("[of] ", "") if "[of] " in event[5] else event[4]
@@ -861,7 +824,6 @@ class AbstractBattle(ABC):
                 self.get_pokemon(target).temporary_ability = "mummy"
             elif effect == "ability: Wandering Spirit":
                 actor = event[2]
-                target = event[6].replace("[of] ", "")
                 self.get_pokemon(actor).temporary_ability = event[4]
                 self.get_pokemon(target).temporary_ability = "wanderingspirit"
             elif effect == "ability: Symbiosis":
@@ -870,7 +832,6 @@ class AbstractBattle(ABC):
                 )
                 self.get_pokemon(target).item = None
             elif effect == "item: Leppa Berry":
-                mon = self.get_pokemon(target)
                 mv = mon.moves[to_id_str(event[4])]
                 # Don't let current pp exceed max pp
                 mv._current_pp = min(mv._current_pp + 10, mv.max_pp)
@@ -900,7 +861,6 @@ class AbstractBattle(ABC):
             pokemon = event[2]
             self.get_pokemon(pokemon).clear_negative_boosts()
         elif event[1] == "-clearpositiveboost":
-            pokemon = event[2]
             self.get_pokemon(pokemon).clear_positive_boosts()
         elif event[1] == "-copyboost":
             source, target = event[2:4]
@@ -909,23 +869,19 @@ class AbstractBattle(ABC):
             pokemon, status = event[2:4]
             self.get_pokemon(pokemon).cure_status(status)
         elif event[1] == "-cureteam":
-            pokemon = event[2]
             team = (
                 self.team if pokemon[:2] == self._player_role else self._opponent_team
             )
             for mon in team.values():
                 mon.cure_status()
         elif event[1] == "-end":
-            pokemon, effect = event[2:4]
             if effect == "ability: Neutralizing Gas":
                 self._field_end(effect)
             else:
                 self.get_pokemon(pokemon).end_effect(effect)
         elif event[1] == "-endability":
-            pokemon = event[2]
-            self.get_pokemon(pokemon).temporary_ability = None
+            pass
         elif event[1] == "-enditem":
-            pokemon, item = event[2:4]
             self.get_pokemon(pokemon).end_item(item)
         elif event[1] == "-fieldend":
             condition = event[2]
@@ -937,14 +893,12 @@ class AbstractBattle(ABC):
             pokemon, species = event[2:4]
             self.get_pokemon(pokemon).forme_change(species)
         elif event[1] == "-invertboost":
-            pokemon = event[2]
             self.get_pokemon(pokemon).invert_boosts()
         elif event[1] == "-item":
             if len(event) == 6:
                 item, cause, pokemon = event[3:6]
 
                 if cause == "[from] ability: Frisk":
-                    pokemon = pokemon.split("[of] ")[-1]
                     mon = self.get_pokemon(pokemon)
 
                     if isinstance(self.active_pokemon, list):
@@ -953,9 +907,7 @@ class AbstractBattle(ABC):
                         if mon == self.active_pokemon:
                             self.opponent_active_pokemon.item = to_id_str(item)
                         elif mon == self.opponent_active_pokemon:
-                            self.active_pokemon.item = to_id_str(item)
-
-                    mon.ability = "frisk"
+                            pass
                 elif cause == "[from] ability: Pickpocket":
                     pickpocket = event[2]
                     pickpocketed = event[5].replace("[of] ", "")
@@ -967,11 +919,7 @@ class AbstractBattle(ABC):
                 elif cause == "[from] ability: Magician":
                     magician = event[2]
                     victim = event[5].replace("[of] ", "")
-                    item = event[3]
-
-                    self.get_pokemon(magician).item = to_id_str(item)
                     self.get_pokemon(magician).ability = "magician"
-                    self.get_pokemon(victim).item = None
                 elif cause in {"[from] move: Thief", "[from] move: Covet"}:
                     thief = event[2]
                     victim = event[5].replace("[of] ", "")
@@ -996,15 +944,13 @@ class AbstractBattle(ABC):
             if event[2].startswith(self.player_role):
                 self._used_mega_evolve = True
             else:
-                self._opponent_used_mega_evolve = True
-            pokemon, megastone = event[2:4]
+                pass
             self.get_pokemon(pokemon).mega_evolve(megastone)
         elif event[1] == "-mustrecharge":
             pokemon = event[2]
             self.get_pokemon(pokemon).must_recharge = True
         elif event[1] == "-prepare":
             try:
-                attacker, move, defender = event[2:5]
                 defender_mon = (
                     self.get_pokemon(defender) if defender != "[premajor]" else None
                 )
@@ -1030,14 +976,12 @@ class AbstractBattle(ABC):
             side, condition = event[2:4]
             self._side_start(side, condition)
         elif event[1] in ["-singleturn", "-singlemove"]:
-            pokemon, effect = event[2:4]
             self.get_pokemon(pokemon).start_effect(effect.replace("move: ", ""))
         elif event[1] == "-swapboost":
             source, target, stats = event[2:5]
             source_mon = self.get_pokemon(source)
             target_mon = self.get_pokemon(target)
             if "[from]" in stats:
-                all_stats = ["accuracy", "atk", "def", "evasion", "spa", "spd", "spe"]
                 for stat in all_stats:
                     source_mon.boosts[stat], target_mon.boosts[stat] = (
                         target_mon.boosts[stat],
@@ -1054,14 +998,13 @@ class AbstractBattle(ABC):
             mon = self.get_pokemon(pokemon)
             if len(event) > 4 and event[4] == "[from] ability: Imposter":
                 mon._add_move("transform")
-                mon.ability = "imposter"
             mon.transform(self.get_pokemon(into))
         elif event[1] == "-zpower":
             assert self.player_role is not None
             if event[2].startswith(self.player_role):
-                self._used_z_move = True
+                pass
             else:
-                self._opponent_used_z_move = True
+                pass
             pokemon = event[2]
         elif event[1] == "clearpoke":
             self.in_team_preview = True
@@ -1078,7 +1021,6 @@ class AbstractBattle(ABC):
                 self._anybody_inactive = True
             elif "reconnected" in event[2]:
                 self._anybody_inactive = False
-                self._reconnected = True
         elif event[1] == "player":
             if len(event) == 6:
                 player, username, avatar, rating = event[2:6]
@@ -1092,7 +1034,7 @@ class AbstractBattle(ABC):
             else:
                 if not self._anybody_inactive:
                     if self._reconnected:
-                        self._reconnected = False
+                        pass
                     else:
                         raise RuntimeError(f"Invalid player message: {event}")
                 return
@@ -1115,7 +1057,6 @@ class AbstractBattle(ABC):
                 )
 
         elif event[1] == "poke":
-            player, details = event[2:4]
             self._register_teampreview_pokemon(player, details)
         elif event[1] == "raw":
             rating_splint_event = event[2].split("'s rating: ")
@@ -1124,11 +1065,10 @@ class AbstractBattle(ABC):
                 return
 
             username, rating_info = event[2].split("'s rating: ")
-            rating_int = int(rating_info[:4])
             if username == self.player_username:
                 self._rating = rating_int
             elif username == self.opponent_username:
-                self._opponent_rating = rating_int
+                pass
             elif self.logger is not None:
                 self.logger.warning(
                     "Rating information regarding an unrecognized username received. "
@@ -1142,13 +1082,12 @@ class AbstractBattle(ABC):
             details = event[3]
             self.end_illusion(pokemon, details)
         elif event[1] == "start":
-            self.in_team_preview = False
+            pass
         elif event[1] == "swap":
             pokemon, position = event[2:4]
             self._swap(pokemon, position)
         elif event[1] == "teamsize":
             player, number = event[2:4]
-            self._team_size[player] = int(number)
         elif event[1] in {"message", "-message"}:
             if self.logger is not None:
                 self.logger.info("Received message: %s", event[2])
@@ -1166,17 +1105,15 @@ class AbstractBattle(ABC):
             )
         elif event[1] == "title":
             player_1, player_2 = event[2].split(" vs. ")
-            self.players = player_1, player_2
         elif event[1] == "-terastallize":
             pokemon, type_ = event[2:]
-            mon = self.get_pokemon(pokemon)
             mon.terastallize(type_)
 
             if mon.is_terastallized:
                 if mon in self.team.values():
-                    self._used_tera = True
+                    pass
                 elif mon in self.opponent_team.values():
-                    self._opponent_used_tera = True
+                    pass
         else:
             raise NotImplementedError(event)
 
