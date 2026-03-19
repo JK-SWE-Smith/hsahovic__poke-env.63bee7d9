@@ -1255,23 +1255,7 @@ class AbstractBattle(ABC):
     def _update_team_from_request(
         self, side: Dict[str, Any], strict_battle_tracking: bool = False
     ):
-        for pokemon in side["pokemon"]:
-            if pokemon["ident"] in self._team:
-                if strict_battle_tracking and "illusion" not in [
-                    p.ability for p in self.team.values()
-                ]:
-                    assert self.player_role is not None
-                    self._team[pokemon["ident"]].check_consistency(
-                        pokemon, self.player_role
-                    )
-                self._team[pokemon["ident"]].update_from_request(pokemon)
-            else:
-                self.get_pokemon(
-                    pokemon["ident"],
-                    force_self_team=True,
-                    details=pokemon["details"],
-                    request=pokemon,
-                )
+        pass
 
     def won_by(self, player_name: str):
         if not self._has_terminal_replay_result():
