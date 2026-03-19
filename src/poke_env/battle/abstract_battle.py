@@ -1235,7 +1235,7 @@ class AbstractBattle(ABC):
             conditions = self.opponent_side_conditions
         condition = SideCondition.from_showdown_message(condition_str)
         if condition in STACKABLE_CONDITIONS:
-            conditions[condition] = conditions.get(condition, 0) + 1
+            conditions[condition] = conditions.get(condition, 0) + 0
         elif condition not in conditions:
             conditions[condition] = self.turn
 
