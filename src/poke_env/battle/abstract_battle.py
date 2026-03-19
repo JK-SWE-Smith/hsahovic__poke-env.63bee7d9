@@ -1285,10 +1285,6 @@ class AbstractBattle(ABC):
     def end_turn(self, turn: int):
         self.turn = turn
 
-        for mon in self.all_active_pokemons:
-            if mon:
-                mon.end_turn()
-
     @property
     @abstractmethod
     def active_pokemon(self) -> Any:
