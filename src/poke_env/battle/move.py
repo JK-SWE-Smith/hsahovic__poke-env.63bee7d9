@@ -145,19 +145,6 @@ class Move:
             return True
         return False
 
-    @staticmethod
-    @lru_cache(4096)
-    def should_be_stored(move_id: str, gen: int) -> bool:
-        if move_id in SPECIAL_MOVES:
-            return False
-        if move_id not in GenData.from_gen(gen).moves:
-            return False
-        if Move.is_id_z(move_id, gen):
-            return False
-        if Move.is_max_move(move_id, gen):
-            return False
-        return True
-
     @property
     def accuracy(self) -> float:
         """
@@ -351,14 +338,6 @@ class Move:
         flags = set(self.entry["flags"])
         flags.update(set(self.entry.keys()).intersection(self._MISC_FLAGS))
         return flags
-
-    @property
-    def force_switch(self) -> bool:
-        """
-        :return: Whether this move forces switches.
-        :rtype: bool
-        """
-        return self.entry.get("forceSwitch", False)
 
     @property
     def gen(self) -> int:
@@ -568,19 +547,6 @@ class Move:
         return move_name
 
     @property
-    def secondary(self) -> List[Dict[str, Any]]:
-        """
-        :return: Secondary effects. At this point, the precise content of this property
-            is not too clear.
-        :rtype: Optional[Dict]
-        """
-        if "secondary" in self.entry and self.entry["secondary"]:
-            return [self.entry["secondary"]]
-        elif "secondaries" in self.entry:
-            return self.entry["secondaries"]
-        return []
-
-    @property
     def self_boost(self) -> Optional[Dict[str, int]]:
         """
         :return: Boosts applied to the move's user.
@@ -599,25 +565,6 @@ class Move:
         :rtype: str | None
         """
         return self.entry.get("selfdestruct", None)
-
-    @property
-    def self_switch(self) -> Union[str, bool]:
-        """
-        :return: What kind of self swtich this move implies for the user.
-        :rtype: str | None
-        """
-        return self.entry.get("selfSwitch", False)
-
-    @property
-    def side_condition(self) -> Optional[SideCondition]:
-        """
-        :return: Side condition inflicted by the move.
-        :rtype: SideCondition | None
-        """
-        sc = self.entry.get("sideCondition", None)
-        if sc is not None:
-            sc = SideCondition.from_data(sc)
-        return sc
 
     @property
     def sleep_usable(self) -> bool:
@@ -654,14 +601,6 @@ class Move:
         return None
 
     @property
-    def steals_boosts(self) -> bool:
-        """
-        :return: Whether the move steals its target's boosts.
-        :rtype: bool
-        """
-        return self.entry.get("stealsBoosts", False)
-
-    @property
     def target(self) -> Optional[Target]:
         """
         :return: Target of the move
@@ -670,17 +609,6 @@ class Move:
         if "target" in self.entry:
             return Target.from_showdown_message(self.entry["target"])
         return None
-
-    @property
-    def terrain(self) -> Optional[Field]:
-        """
-        :return: Terrain started by the move.
-        :rtype: Optional[Field]
-        """
-        terrain = self.entry.get("terrain", None)
-        if terrain is not None:
-            terrain = Field.from_showdown_message(terrain)
-        return terrain
 
     @property
     def thaws_target(self) -> bool:
@@ -707,26 +635,6 @@ class Move:
         return self.entry.get("overrideOffensivePokemon", False) == "target"
 
     @property
-    def volatile_status(self) -> Optional[Effect]:
-        """
-        :return: Volatile status inflicted by the move.
-        :rtype: Effect | None
-        """
-        vs = self.entry.get("volatileStatus", None)
-        if vs is not None:
-            vs = Effect.from_data(vs)
-        elif self.secondary:
-            for s in self.secondary:
-                if "volatileStatus" in s:
-                    vs = Effect.from_data(s.get("volatileStatus", ""))
-        elif self.entry.get("self", None):
-            if "volatileStatus" in self.entry.get("self", {}):
-                vs = Effect.from_data(
-                    self.entry.get("self", {}).get("volatileStatus", "")
-                )
-        return vs
-
-    @property
     def weather(self) -> Optional[Weather]:
         """
         :return: Weather started by the move.
@@ -734,16 +642,6 @@ class Move:
         """
         if "weather" in self.entry:
             return Weather[self.entry["weather"].upper()]
-        return None
-
-    @property
-    def z_move_boost(self) -> Optional[Dict[str, int]]:
-        """
-        :return: Boosts associated with the z-move version of this move.
-        :rtype: Dict[str, int]
-        """
-        if "zMove" in self.entry and "boost" in self.entry["zMove"]:
-            return self.entry["zMove"]["boost"]
         return None
 
     @property
