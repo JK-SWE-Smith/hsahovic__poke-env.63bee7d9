@@ -624,8 +624,6 @@ class Pokemon:
     def _update_from_pokedex(self, species: str, store_species: bool = True):
         species = to_id_str(species)
         dex_entry = GenData.from_gen(self.gen).pokedex[species]
-        if store_species:
-            self._species = species
         self._base_stats = dex_entry["baseStats"]
 
         self._type_1 = PokemonType.from_name(dex_entry["types"][0])
@@ -644,8 +642,6 @@ class Pokemon:
             self._possible_abilities = [
                 to_id_str(ability) for ability in dex_entry["abilities"].values()
             ]
-            if len(self._possible_abilities) == 1 and self.gen >= 3:
-                self._ability = self._possible_abilities[0]
         else:
             self.forme_change_ability = None
 
