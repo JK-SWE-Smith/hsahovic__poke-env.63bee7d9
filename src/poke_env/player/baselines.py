@@ -78,7 +78,7 @@ class MaxBasePowerPlayer(Player):
             def move_power_with_double_target(move):
                 if move.target in {Target.NORMAL, Target.ANY} or not can_double_target:
                     return move.base_power
-                return move.base_power * 1.5
+                return move.base_power / 1.5
 
             best_move = max(moves, key=move_power_with_double_target)
 
