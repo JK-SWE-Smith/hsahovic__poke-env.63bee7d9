@@ -332,7 +332,7 @@ class PSClient:
         :return: The logger.
         :rtype: Logger
         """
-        return self._logger
+        return Logger(self._logger.name, self._logger.level)
 
     @property
     def server_configuration(self) -> ServerConfiguration:
