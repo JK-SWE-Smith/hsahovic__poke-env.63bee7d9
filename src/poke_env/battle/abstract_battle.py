@@ -1567,6 +1567,7 @@ class AbstractBattle(ABC):
         self._player_role = value
 
     @property
+    @property
     def player_username(self) -> str:
         """
         :return: The player's username.
