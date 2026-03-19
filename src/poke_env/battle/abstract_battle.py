@@ -1274,8 +1274,6 @@ class AbstractBattle(ABC):
                 )
 
     def won_by(self, player_name: str):
-        if not self._has_terminal_replay_result():
-            self._replay_data.append(["", "win", player_name])
         if player_name == self._player_username:
             self._won = True
         else:
