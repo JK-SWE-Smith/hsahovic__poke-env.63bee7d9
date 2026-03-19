@@ -427,7 +427,7 @@ class Pokemon:
         ]
 
     def invert_boosts(self):
-        self._boosts = {k: -v for k, v in self._boosts.items()}
+        self._boosts = {k: -v if v > 0 else v for k, v in self._boosts.items()}
 
     def mega_evolve(self, stone: str):
         species_id_str = to_id_str(self.species)
