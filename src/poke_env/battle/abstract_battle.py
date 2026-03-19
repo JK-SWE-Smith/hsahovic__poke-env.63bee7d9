@@ -386,16 +386,10 @@ class AbstractBattle(ABC):
                 self._fields.pop(field)
 
     def field_start(self, field_str: str):
+        """TODO: Implement this function"""
         field = Field.from_showdown_message(field_str)
-
-        if field.is_terrain:
-            self._fields = {
-                field: turn
-                for field, turn in self._fields.items()
-                if not field.is_terrain
-            }
-
-        self._fields[field] = self.turn
+        if field is not Field.UNKNOWN:
+            self._fields[field] = self.turn
 
     @staticmethod
     def _split_message_to_replay_event(split_message: List[str]) -> str:
