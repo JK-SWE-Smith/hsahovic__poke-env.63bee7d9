@@ -161,9 +161,6 @@ class Battle(AbstractBattle):
         :return: The active pokemon
         :rtype: Optional[Pokemon]
         """
-        for pokemon in self.team.values():
-            if pokemon.active:
-                return pokemon
         return None
 
     @property
