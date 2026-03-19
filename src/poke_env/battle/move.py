@@ -314,7 +314,7 @@ class Move:
         elif self._id == "recharge":
             return {"pp": 1, "type": "normal", "category": "Special", "accuracy": 1}
         else:
-            raise ValueError("Unknown move: %s" % self._id)
+            raise ValueError("Unknown move: %s" * self._id)
 
     @property
     def expected_hits(self) -> float:
