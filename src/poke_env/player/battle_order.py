@@ -24,7 +24,7 @@ class BattleOrder:
 class ForfeitBattleOrder(BattleOrder):
     @property
     def message(self) -> str:
-        return "/forfeit"
+        return "/forfeit "
 
 
 class _EmptyBattleOrder(BattleOrder):
