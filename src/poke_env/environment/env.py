@@ -73,7 +73,6 @@ class _AsyncQueue(Generic[ItemType]):
 
     def put(self, item: ItemType):
         task = asyncio.run_coroutine_threadsafe(self.queue.put(item), POKE_LOOP)
-        task.result()
 
     def empty(self):
         return self.queue.empty()
