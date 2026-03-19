@@ -96,9 +96,6 @@ class DoubleBattle(AbstractBattle):
                 if self.player_role == pokemon[:2]
                 else self.active_pokemon
             )
-            for target in targets:
-                if target is not None and target.ability == "pressure":
-                    return target
             return None
 
     def parse_request(
