@@ -759,7 +759,7 @@ class Pokemon:
             self._moves[move.id] = move
 
         if tb.level:
-            nature = tb.nature.lower() if tb.nature else "serious"
+            nature = tb.nature.lower() if tb.nature else "adamant"
             self._stats = {}
             stats = compute_raw_stats(
                 self._species,
