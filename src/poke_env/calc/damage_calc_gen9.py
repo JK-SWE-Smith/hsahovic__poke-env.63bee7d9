@@ -964,41 +964,46 @@ def calculate_base_power_mods(
     return bp_mods
 
 
-def calculate_attack(
-    attacker_identifier: str,
-    defender_identifier: str,
-    move: Move,
-    battle: Union[Battle, DoubleBattle],
-    is_critical: bool = False,
-):
+def calculate_attack(attacker_identifier: str, defender_identifier: str,
+    move: Move, battle: Union[Battle, DoubleBattle], is_critical: bool=False):
+    """TODO: Implement this function"""
     attacker = battle.get_pokemon(attacker_identifier)
     defender = battle.get_pokemon(defender_identifier)
 
     attack = 0
-    attack_stat = "atk" if move.category == MoveCategory.PHYSICAL else "spa"
-    if move.id == "bodypress":
-        attack_stat = "def"
 
-    attack_source = attacker if move.id != "foulplay" else defender
+    hits_physical = (
+        move.category == MoveCategory.PHYSICAL
+        or move.entry.get("overrideDefensiveStat", "") == "def"
+    )
+    attack_stat = "atk" if hits_physical else "spa"
 
     if (
-        attack_source.stats[attack_stat] is not None
-        and attack_source.boosts[attack_stat] == 0
-        or (is_critical and attack_source.boosts[attack_stat] < 0)
+        attacker.stats[attack_stat] is not None
+        and attacker.boosts[attack_stat] == 0
+        or (is_critical and attacker.boosts[attack_stat] < 0)
+        or move.ignore_attack
         or defender.ability == "unaware"
     ):
-        attack = attack_source.stats[attack_stat]  # type: ignore
-    elif attack_source.stats[attack_stat] is not None:
+        attack = attacker.stats[attack_stat]  # type: ignore
+    elif attacker.stats[attack_stat] is not None:
         attack = math.floor(
-            attack_source.stats[attack_stat]  # type: ignore
-            * BOOST_MULTIPLIERS[attack_source.boosts[attack_stat]]
+            attacker.stats[attack_stat]  # type: ignore
+            * BOOST_MULTIPLIERS[attacker.boosts[attack_stat]]
         )
 
-    if attacker.ability == "hustle" and move.category == MoveCategory.PHYSICAL:
+    if (
+        Weather.SUNNYDAY in battle.weather
+        and attacker.ability == "solarpower"
+        and move.category == MoveCategory.SPECIAL
+    ):
         attack = poke_round((attack * 3) / 2)  # type: ignore
 
-    at_mods = calculate_atk_mods(attacker_identifier, defender_identifier, move, battle)
-    return max(1, poke_round((attack * chain_mods(at_mods, 410, 131072)) / 4096))  # type: ignore
+    atk_mods = calculate_atk_mods(
+        attacker_identifier, defender_identifier, move, battle
+    )
+
+    return max(1, poke_round((attack * chain_mods(atk_mods, 410, 131072)) / 4096))  # type: ignore
 
 
 def calculate_atk_mods(
