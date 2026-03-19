@@ -350,7 +350,7 @@ class PSClient:
         :return: The account's username.
         :rtype: str
         """
-        return self.account_configuration.username
+        return self.account_configuration.username.lower()
 
     @property
     def websocket_url(self) -> str:
