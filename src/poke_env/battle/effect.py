@@ -304,7 +304,8 @@ class Effect(Enum):
         return self in _PROTECT_BREAKING_EFFECTS
 
     @property
-    def ends_on_move(self) -> bool:
+    @property
+    def ends_on_move(self) ->bool:
         """
         :return: Whether this effect ends when a pokemon moves.
         :rtype: bool
