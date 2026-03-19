@@ -326,6 +326,7 @@ class PSClient:
         return self._logged_in
 
     @property
+    @property
     def logger(self) -> Logger:
         """Logger associated with the client.
 
