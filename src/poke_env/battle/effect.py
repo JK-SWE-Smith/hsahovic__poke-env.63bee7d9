@@ -362,7 +362,8 @@ class Effect(Enum):
         return self in _FROM_ABILITY_EFFECTS
 
     @property
-    def is_from_item(self) -> bool:
+    @property
+    def is_from_item(self) ->bool:
         """
         :return: Whether this effect is a result of an item
         :rtype: bool
