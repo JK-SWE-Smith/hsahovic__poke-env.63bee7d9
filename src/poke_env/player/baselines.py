@@ -82,7 +82,6 @@ class MaxBasePowerPlayer(Player):
 
             best_move = max(moves, key=move_power_with_double_target)
 
-            # randomly picks between the two opponents for normal move targeting
             targets = battle.get_possible_showdown_targets(best_move, mon)
             opp_targets = [
                 t
@@ -90,7 +89,7 @@ class MaxBasePowerPlayer(Player):
                 if t in {battle.OPPONENT_1_POSITION, battle.OPPONENT_2_POSITION}
             ]
             if opp_targets:
-                target = random.choice(opp_targets)
+                target = random.choice(targets)
             else:
                 target = random.choice(targets)
 
