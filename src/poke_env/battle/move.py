@@ -263,15 +263,6 @@ class Move:
         :return: Move's defender category.
         :rtype: MoveCategory
         """
-        if "overrideDefensiveStat" in self.entry:
-            if self.entry["overrideDefensiveStat"] == "def":
-                return MoveCategory["PHYSICAL"]
-            elif self.entry["overrideDefensiveStat"] == "spd":
-                return MoveCategory["SPECIAL"]
-            else:
-                raise ValueError(
-                    f"Unsupported value for overrideDefensiveStat: {self.entry['overrideDefensiveStat']}"
-                )
         return self.category
 
     @property
