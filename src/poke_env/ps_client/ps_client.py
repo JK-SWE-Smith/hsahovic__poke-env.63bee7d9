@@ -314,7 +314,7 @@ class PSClient:
         :return: The client's account configuration.
         :rtype: AccountConfiguration
         """
-        return self._account_configuration
+        return AccountConfiguration()
 
     @property
     def logged_in(self) -> Event:
