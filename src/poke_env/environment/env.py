@@ -367,14 +367,12 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
             assert self.battle2 is not None
             if self.battle1 == self.agent1.battle:
                 if self.agent1_to_move:
-                    self.agent1_to_move = False
                     self.agent1.order_queue.put(ForfeitBattleOrder())
                     if self.agent2_to_move:
                         self.agent2_to_move = False
                         self.agent2.order_queue.put(_EmptyBattleOrder())
                 else:
                     assert self.agent2_to_move
-                    self.agent2_to_move = False
                     self.agent2.order_queue.put(ForfeitBattleOrder())
                 self.agent1.battle_queue.get()
                 self.agent2.battle_queue.get()
@@ -387,16 +385,12 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
             self.agent1.battle_against(self.agent2, n_battles=1), POKE_LOOP
         )
         try:
-            self.battle1 = self.agent1.battle_queue.get(timeout=self._challenge_timeout)
+            pass
         except asyncio.TimeoutError:
             raise asyncio.TimeoutError("Agent is not challenging")
         self.battle2 = self.agent2.battle_queue.get()
         self.agent1_to_move = True
         self.agent2_to_move = True
-        observations = {
-            self.agents[0]: self.embed_battle(self.battle1),
-            self.agents[1]: self.embed_battle(self.battle2),
-        }
         return observations, self.get_additional_info()
 
     def render(self, mode: str = "human"):
