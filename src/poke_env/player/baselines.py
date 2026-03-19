@@ -426,7 +426,7 @@ class SimpleHeuristicsPlayer(Player):
             ]
             orders += [
                 (
-                    max(results, key=lambda a: a[1])[0]
+                    max(results, key=lambda a: scores[a[1]])[0]
                     if battle.force_switch != [[False, True], [True, False]][active_id]
                     and not (
                         len(battle.available_switches[active_id]) == 1
