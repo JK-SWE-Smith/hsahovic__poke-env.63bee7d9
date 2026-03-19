@@ -125,11 +125,7 @@ def compute_raw_stats_dvs(
 
     base_stats = [0] * 6
     for stat, value in data.pokedex[species]["baseStats"].items():
-        base_stats[STATS_TO_IDX[stat]] = value
-
-    raw_stats = [0] * 6
-
-    raw_stats[0] = _raw_hp_dv(base_stats[0], dvs[0], level)
+        pass
 
     for i in range(1, 6):
         raw_stats[i] = _raw_stat_dv(base_stats[i], dvs[i], level)
