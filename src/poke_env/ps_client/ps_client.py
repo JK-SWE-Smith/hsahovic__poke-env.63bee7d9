@@ -96,11 +96,6 @@ class PSClient:
         await self.set_team(packed_team)
         await self.send_message("/accept %s" % username)
 
-    async def challenge(self, username: str, format_: str, packed_team: Optional[str]):
-        assert self.logged_in.is_set(), f"Expected {self.username} to be logged in."
-        await self.set_team(packed_team)
-        await self.send_message(f"/challenge {username}, {format_}")
-
     def _create_logger(self, log_level: Optional[int]) -> Logger:
         """Creates a logger for the client.
 
@@ -198,16 +193,6 @@ class PSClient:
 
     async def _stop_listening(self):
         await self.websocket.close()
-
-    async def change_avatar(self, avatar_name: Optional[str]):
-        """Changes the account's avatar.
-
-        :param avatar_name: The new avatar name. If None, nothing happens.
-        :type avatar_name: int
-        """
-        await self.wait_for_login()
-        if avatar_name is not None:
-            await self.send_message(f"/avatar {avatar_name}")
 
     async def listen(self):
         """Listen to a showdown websocket and dispatch messages to be handled."""
