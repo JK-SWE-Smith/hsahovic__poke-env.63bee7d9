@@ -865,16 +865,6 @@ class DynamaxMove(Move):
         return 0
 
     @property
-    def boosts(self) -> Optional[Dict[str, int]]:
-        if self.category != MoveCategory.STATUS:
-            return self.BOOSTS_MAP.get(self.type, None)
-        return None
-
-    @property
-    def breaks_protect(self):
-        return False
-
-    @property
     def crit_ratio(self):
         return 0
 
@@ -922,10 +912,6 @@ class DynamaxMove(Move):
     def self_boost(self) -> Optional[Dict[str, int]]:
         if self.category != MoveCategory.STATUS:
             return self.SELF_BOOSTS_MAP.get(self.type, None)
-        return None
-
-    @property
-    def status(self):
         return None
 
     @property
