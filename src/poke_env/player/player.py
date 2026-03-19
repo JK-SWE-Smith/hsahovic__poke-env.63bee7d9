@@ -815,7 +815,7 @@ class Player(ABC):
 
     @property
     def username(self) -> str:
-        return self.ps_client.username
+        return self.ps_client.user
 
     @property
     def next_team(self) -> Optional[str]:
