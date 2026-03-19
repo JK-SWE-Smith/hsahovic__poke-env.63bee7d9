@@ -44,11 +44,16 @@ class SingleBattleOrder(BattleOrder):
 
     @property
     def message(self) -> str:
+        """TODO: Implement this function"""
+        if isinstance(self.order, str):
+            if self.order.startswith("/choose "):
+                return self.order
+            return f"/choose {self.order}"
+        
         if isinstance(self.order, Move):
-            if self.order.id == "recharge":
-                return "/choose move 1"
-
-            message = f"/choose move {self.order.id}"
+            message = self.order.id
+            if self.move_target:
+                message += f" {self.move_target}"
             if self.mega:
                 message += " mega"
             elif self.z_move:
@@ -57,14 +62,12 @@ class SingleBattleOrder(BattleOrder):
                 message += " dynamax"
             elif self.terastallize:
                 message += " terastallize"
-
-            if self.move_target != 0:
-                message += f" {self.move_target}"
-            return message
-        elif isinstance(self.order, Pokemon):
-            return f"/choose switch {self.order.name}"
-        else:
-            return self.order
+            return f"/choose {message}"
+        
+        if isinstance(self.order, Pokemon):
+            return f"/choose switch {self.order.id}"
+        
+        return ""
 
 
 class PassBattleOrder(SingleBattleOrder):
