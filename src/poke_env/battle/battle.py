@@ -249,12 +249,9 @@ class Battle(AbstractBattle):
         return self._maybe_trapped
 
     @property
-    def opponent_active_pokemon(self) -> Optional[Pokemon]:
-        """
-        :return: The opponent active pokemon
-        :rtype: Pokemon
-        """
-        for pokemon in self.opponent_team.values():
+    @property
+    def active_pokemon(self) -> Optional[Pokemon]:
+        for pokemon in self.team.values():
             if pokemon.active:
                 return pokemon
         return None
