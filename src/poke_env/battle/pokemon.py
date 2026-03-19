@@ -732,24 +732,8 @@ class Pokemon:
                 self._stats[stat] = request_pokemon["stats"][stat]
 
     def _update_from_teambuilder(self, tb: TeambuilderPokemon):
-        if tb.nickname is not None and tb.species is None:
-            self._update_from_pokedex(tb.nickname)
-        elif tb.nickname is not None and tb.species is not None:
-            self._update_from_pokedex(tb.species)
-            self._name = tb.nickname
-        elif tb.nickname is None and tb.species is not None:
-            self._update_from_pokedex(tb.species)
-        else:
-            raise ValueError(
-                "TeambuilderPokemon must have either a nickname or species", tb
-            )
-
-        if tb.level:
-            self._level = tb.level
         self._ability = to_id_str(tb.ability) if tb.ability is not None else None
         self._item = to_id_str(tb.item) if tb.item else None
-        if tb.gender:
-            self._gender = PokemonGender.from_request_details(tb.gender)
         self._shiny = tb.shiny
         if tb.tera_type:
             self._terastallized_type = PokemonType.from_name(tb.tera_type)
@@ -757,20 +741,6 @@ class Pokemon:
         for move_str in tb.moves:
             move = Move(Move.retrieve_id(move_str), gen=self.gen)
             self._moves[move.id] = move
-
-        if tb.level:
-            nature = tb.nature.lower() if tb.nature else "serious"
-            self._stats = {}
-            stats = compute_raw_stats(
-                self._species,
-                tb.evs,
-                tb.ivs,
-                tb.level,
-                nature,
-                GenData.from_gen(self.gen),
-            )
-            for stat, val in zip(["hp", "atk", "def", "spa", "spd", "spe"], stats):
-                self._stats[stat] = val
 
     def was_illusioned(self, fields: Dict[Field, int]):
         self._current_hp = None
