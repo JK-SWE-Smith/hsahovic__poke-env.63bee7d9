@@ -142,100 +142,17 @@ class DoubleBattle(AbstractBattle):
 
         self._last_request = request
 
-        if request.get("teamPreview", False):
-            self._teampreview = True
-            number_of_mons = len(request["side"]["pokemon"])
-            self._max_team_size = request.get("maxTeamSize", number_of_mons)
-        else:
-            self._teampreview = False
-
         side = request["side"]
         if side["pokemon"]:
             self._player_role = side["pokemon"][0]["ident"][:2]
         self._update_team_from_request(side, strict_battle_tracking)
-
-        if "active" in request:
-            for active_pokemon_number, active_request in enumerate(request["active"]):
-                pokemon_dict = request["side"]["pokemon"][active_pokemon_number]
-                active_pokemon = self.get_pokemon(
-                    pokemon_dict["ident"],
-                    force_self_team=True,
-                    details=pokemon_dict["details"],
-                )
-                if strict_battle_tracking:
-                    active_pokemon.check_move_consistency(
-                        active_request, is_doubles=True
-                    )
-                if self.player_role is not None:
-                    if (
-                        active_pokemon_number == 0
-                        and f"{self.player_role}a" not in self._active_pokemon
-                    ):
-                        self._active_pokemon[f"{self.player_role}a"] = active_pokemon
-                    elif f"{self.player_role}b" not in self._active_pokemon:
-                        self._active_pokemon[f"{self.player_role}b"] = active_pokemon
-                    elif (
-                        active_pokemon_number == 0
-                        and self._active_pokemon[f"{self.player_role}a"].fainted
-                        and self._active_pokemon[f"{self.player_role}b"]
-                        == active_pokemon
-                    ):
-                        (
-                            self._active_pokemon[f"{self.player_role}a"],
-                            self._active_pokemon[f"{self.player_role}b"],
-                        ) = (
-                            self._active_pokemon[f"{self.player_role}b"],
-                            self._active_pokemon[f"{self.player_role}a"],
-                        )
-                    elif (
-                        active_pokemon_number == 1
-                        and self._active_pokemon[f"{self.player_role}b"].fainted
-                        and not active_pokemon.fainted
-                        and self._active_pokemon[f"{self.player_role}a"]
-                        == active_pokemon
-                    ):
-                        (
-                            self._active_pokemon[f"{self.player_role}a"],
-                            self._active_pokemon[f"{self.player_role}b"],
-                        ) = (
-                            self._active_pokemon[f"{self.player_role}b"],
-                            self._active_pokemon[f"{self.player_role}a"],
-                        )
-
-                if active_pokemon.fainted:
-                    continue
-
-                if active_request.get("trapped"):
-                    self._trapped[active_pokemon_number] = True
-
-                # TODO: the illusion handling here works around Zoroark's
-                # difficulties. This should be properly handled at some point.
-                try:
-                    self._available_moves[active_pokemon_number] = (
-                        active_pokemon.available_moves_from_request(active_request)
-                    )
-                except AssertionError as e:
-                    if "illusion" not in [p.ability for p in self.team.values()]:
-                        raise e
-
-                if active_request.get("canMegaEvo", False):
-                    self._can_mega_evolve[active_pokemon_number] = True
-                if active_request.get("canZMove", False):
-                    self._can_z_move[active_pokemon_number] = True
-                if active_request.get("canDynamax", False):
-                    self._can_dynamax[active_pokemon_number] = True
-                if active_request.get("canTerastallize", False):
-                    self._can_tera[active_pokemon_number] = True
-                if active_request.get("maybeTrapped", False):
-                    self._maybe_trapped[active_pokemon_number] = True
 
         for i in range(2):
             if not self.trapped[i]:
                 for pkmn_json in side["pokemon"]:
                     pokemon = self.team[pkmn_json["ident"]]
                     if self.reviving:
-                        if pokemon.fainted:
-                            self._available_switches[i].append(pokemon)
+                        pass
                     elif not pokemon.active and not pokemon.fainted:
                         self._available_switches[i].append(pokemon)
 
