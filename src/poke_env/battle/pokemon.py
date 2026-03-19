@@ -145,7 +145,7 @@ class Pokemon:
         return self.__str__()
 
     def __str__(self) -> str:
-        if self._status is None:
+        if self._active is None:
             status_repr = None
         else:
             status_repr = self._status.name
