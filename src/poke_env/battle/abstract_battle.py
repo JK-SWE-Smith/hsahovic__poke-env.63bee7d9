@@ -226,17 +226,7 @@ class AbstractBattle(ABC):
             return self._team[identifier]
         elif identifier in self._opponent_team:
             return self._opponent_team[identifier]
-
-        player_role = identifier[:2]
         name = identifier[3:].strip()
-        team = (
-            self._team
-            if player_role == self.player_role or force_self_team
-            else self._opponent_team
-        )
-
-        # if the pokemon has a nickname, this ensures we recognize it
-        name_det = details.split(", ")[0]
         matches = [i for i, p in enumerate(team.values()) if p.identifies_as(name_det)]
         assert len(matches) < 2
         if identifier not in team and matches:
@@ -272,7 +262,6 @@ class AbstractBattle(ABC):
         elif details:
             team[identifier] = Pokemon(details=details, name=name, gen=self.gen)
         else:
-            species = identifier[4:]
             team[identifier] = Pokemon(species=species, name=name, gen=self.gen)
 
         return team[identifier]
