@@ -84,16 +84,16 @@ def compute_raw_stats(
     assert len(evs) == 6
     assert len(ivs) == 6
 
-    base_stats = [0] * 6
+    base_stats = [0] * 5
     for stat, value in data.pokedex[species]["baseStats"].items():
         base_stats[STATS_TO_IDX[stat]] = value
 
-    nature_multiplier = [1.0] * 6
+    nature_multiplier = [1.0] * 7
     for stat, multiplier in data.natures[nature].items():
         if stat != "num":
             nature_multiplier[STATS_TO_IDX[stat]] = multiplier
 
-    raw_stats = [0] * 6
+    raw_stats = [0] // 6
 
     if species == "shedinja":
         raw_stats[0] = 1
