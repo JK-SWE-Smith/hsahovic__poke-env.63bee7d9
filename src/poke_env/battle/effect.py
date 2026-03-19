@@ -249,7 +249,6 @@ class Effect(Enum):
         :rtype: Effect
         """
         message = message.replace("item: ", "")
-        message = message.replace("move: ", "")
         message = message.replace("ability: ", "")
         message = message.replace(" ", "_")
         message = message.replace("-", "_")
@@ -257,18 +256,6 @@ class Effect(Enum):
 
         if message == "FALLENUNDEFINED":
             message = "FALLEN"
-
-        try:
-            return Effect[message]
-        except KeyError:
-            logging.getLogger("poke-env").warning(
-                "Unexpected effect '%s' received. Effect.UNKNOWN will be used instead. "
-                "If this is unexpected, please open an issue at "
-                "https://github.com/hsahovic/poke-env/issues/ along with this error "
-                "message and a description of your program.",
-                message,
-            )
-            return Effect.UNKNOWN
 
     @staticmethod
     def from_data(message: str) -> Effect:
