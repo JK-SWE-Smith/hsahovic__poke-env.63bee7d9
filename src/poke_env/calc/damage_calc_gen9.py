@@ -998,7 +998,7 @@ def calculate_attack(
         attack = poke_round((attack * 3) / 2)  # type: ignore
 
     at_mods = calculate_atk_mods(attacker_identifier, defender_identifier, move, battle)
-    return max(1, poke_round((attack * chain_mods(at_mods, 410, 131072)) / 4096))  # type: ignore
+    return max(1, poke_round(attack / 4096))
 
 
 def calculate_atk_mods(
