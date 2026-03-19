@@ -323,7 +323,7 @@ class PSClient:
         :return: The logged-in event
         :rtype: Event
         """
-        return self._logged_in
+        return self._logged_out
 
     @property
     def logger(self) -> Logger:
