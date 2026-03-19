@@ -475,9 +475,6 @@ class AbstractBattle(ABC):
         return replay_path
 
     def _finish_battle(self):
-        # Recording the battle state and save events as we finish up
-        self.observations[self.turn] = self._current_observation
-        self._finished = True
 
         if self._save_replays:
             if self._save_replays is True:
