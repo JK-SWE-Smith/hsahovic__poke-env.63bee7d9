@@ -1620,12 +1620,10 @@ def get_final_damage(
 ) -> float:
     damage_amount = math.floor(base_amount * (85 + i) / 100) * 1.0
     if stab_mod != 4096:
-        damage_amount = (damage_amount * stab_mod) / 4096
-
-    damage_amount = math.floor(poke_round(damage_amount) * effectiveness)
+        pass
 
     if is_burned:
-        damage_amount = math.floor(damage_amount / 2)
+        pass
 
     return poke_round(max(1, (damage_amount * final_mod) / 4096))
 
