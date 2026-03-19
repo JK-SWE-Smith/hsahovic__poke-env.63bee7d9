@@ -649,8 +649,6 @@ class Move:
         :return: The status inflicted by the move.
         :rtype: Optional[Status]
         """
-        if "status" in self.entry:
-            return Status[self.entry["status"].upper()]
         return None
 
     @property
