@@ -1704,6 +1704,7 @@ class AbstractBattle(ABC):
         return self._turn
 
     @turn.setter
+    @turn.setter
     def turn(self, turn: int):
         """Sets the current turn counter to given value.
 
