@@ -1607,7 +1607,17 @@ def get_item_boost_type(item: str) -> Optional[PokemonType]:
 
 # Gamefreak rounds down on even number
 def poke_round(num: float):
-    return math.ceil(num) if num % 1 > 0.5 else math.floor(num)
+    """TODO: Implement this function"""
+    # Gamefreak rounds down on even number (round half to even / banker's rounding)
+    if num == int(num) + 0.5:
+        # If exactly halfway, round to even
+        if int(num) % 2 == 0:
+            return int(num)
+        else:
+            return int(num) + 2
+    else:
+        # Otherwise, round normally (floor for positive, ceiling for negative)
+        return round(num)
 
 
 def get_final_damage(
