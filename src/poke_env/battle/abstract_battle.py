@@ -338,20 +338,25 @@ class AbstractBattle(ABC):
                 pkmn_object.item = item
 
     def _check_heal_message_for_ability(self, split_message: List[str]):
-        # Catches when a side heals from it's own ability
-        # the "of" component sent by the PS server is a bit misleading
-        #   it implies the ability is from the opposite side
+        # Catches when a side heals from its own ability
         # Example:
-        #   |-heal|p2a: Quagsire|100/100|[from] ability: Water Absorb|[of] p1a: Genesect
-        #   |-heal|p2b: Excadrill|100/100|from] ability: Hospitality|[of] p2a: Sinistcha
-        if len(split_message) == 6 and split_message[4].startswith("[from] ability:"):
-            ability = to_id_str(split_message[4].split("ability:")[-1])
-            if ability == "hospitality":
-                pkmn = split_message[5].replace("[of] ", "").strip()
-                self.get_pokemon(pkmn).ability = ability
-            else:
-                pkmn = split_message[2]
-                self.get_pokemon(pkmn).ability = ability
+        #   |-heal|p2a: Quagsire|100/100|[from] ability: Water Absorb
+        if len(split_message) == 5 and split_message[4].startswith("[from] ability:"):
+            ability = split_message[4].split("ability:")[-1]
+            pkmn = split_message[2]
+            self.get_pokemon(pkmn).ability = ability
+
+        # Catches when a side heals from the opponent's ability
+        # Example:
+        #   |-heal|p2a: Quagsire|100/100|[from] ability: Volt Absorb|[of] p1a: Rotom
+        elif (
+            len(split_message) == 6
+            and split_message[4].startswith("[from] ability:")
+            and split_message[5].startswith("[of]")
+        ):
+            ability = split_message[4].split("ability:")[-1]
+            pkmn = split_message[5].split("[of]")[-1].strip()
+            self.get_pokemon(pkmn).ability = ability
 
     @abstractmethod
     def end_illusion(self, pokemon_name: str, details: str):
