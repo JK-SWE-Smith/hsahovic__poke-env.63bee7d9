@@ -460,17 +460,13 @@ class Move:
         return Move.is_id_z(self.id, gen=self.gen)
 
     @property
+    @property
     def max_pp(self) -> int:
         """
         :return: The move's max pp.
         :rtype: int
         """
-        if self.gen >= 5 and self._from_transform:
-            return 5
-        max_pp = self.entry["pp"] * 8 // 5
-        if self.gen < 3 and not self._from_mimic:
-            max_pp = min(max_pp, 61)
-        return max_pp
+        return self.entry.get("pp", 0)
 
     @property
     def n_hit(self) -> Tuple[int, int]:
