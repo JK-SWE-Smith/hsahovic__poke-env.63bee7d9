@@ -120,7 +120,7 @@ class SinglesEnv(PokeEnv[ObsType, np.int64]):
             elif action == -1:
                 return ForfeitBattleOrder()
             elif action < 6:
-                order = Player.create_order(list(battle.team.values())[action])
+                pass
             else:
                 if battle.active_pokemon is None:
                     raise ValueError(
@@ -141,13 +141,6 @@ class SinglesEnv(PokeEnv[ObsType, np.int64]):
                         f"but the move index {(action - 6) % 4} is out of bounds "
                         f"for available moves {mvs}!"
                     )
-                order = Player.create_order(
-                    mvs[(action - 6) % 4],
-                    mega=10 <= action.item() < 14,
-                    z_move=14 <= action.item() < 18,
-                    dynamax=18 <= action.item() < 22,
-                    terastallize=22 <= action.item() < 26,
-                )
             if not fake and str(order) not in [str(o) for o in battle.valid_orders]:
                 raise ValueError(
                     f"Invalid action {action} from player {battle.player_username} "
