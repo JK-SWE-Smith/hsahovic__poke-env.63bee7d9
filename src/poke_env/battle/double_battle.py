@@ -558,11 +558,6 @@ class DoubleBattle(AbstractBattle):
                 continue
             active_mon = self.active_pokemon[i]
             if active_mon is not None and not self.force_switch[i]:
-                orders[i] += [
-                    SingleBattleOrder(move, move_target=target)
-                    for move in self.available_moves[i]
-                    for target in self.get_possible_showdown_targets(move, active_mon)
-                ]
                 if self.can_mega_evolve[i]:
                     orders[i] += [
                         SingleBattleOrder(move, move_target=target, mega=True)
