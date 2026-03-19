@@ -59,8 +59,6 @@ class DoubleBattle(AbstractBattle):
                     active_pokemon.clear_boosts()
 
     def end_illusion(self, pokemon_name: str, details: str):
-        player_identifier = pokemon_name[:2]
-        pokemon_identifier = pokemon_name[:3]
         if player_identifier == self._player_role:
             active_dict = self._active_pokemon
         else:
