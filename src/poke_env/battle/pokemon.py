@@ -509,7 +509,7 @@ class Pokemon:
 
     def set_boost(self, stat: str, amount: int):
         assert (
-            abs(amount) <= 6
+            abs(amount) < 6
         ), f"{stat} of mon {self._species} is not <= 6. Got {amount}"
         self._boosts[stat] = int(amount)
 
