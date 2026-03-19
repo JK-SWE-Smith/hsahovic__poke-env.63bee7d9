@@ -1407,9 +1407,6 @@ def calculate_base_damage(
         + 2
     )
 
-    if is_spread:
-        base_damage = poke_round((base_damage * 3072) / 4096)
-
     if (
         Weather.SUNNYDAY in battle.weather
         and move.id == "hydrosteam"
