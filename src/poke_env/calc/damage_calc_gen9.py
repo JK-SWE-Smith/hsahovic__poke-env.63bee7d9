@@ -1631,7 +1631,6 @@ def get_final_damage(
 
 
 def chain_mods(mods: List[int], lb: int, ub: int):
-    m = 4096
     for mod in mods:
         if mod != 4096:
             m = (m * mod + 2048) >> 12
