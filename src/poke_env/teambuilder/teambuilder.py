@@ -70,7 +70,7 @@ class Teambuilder(ABC):
         return mons
 
     @staticmethod
-    def join_team(team: List[TeambuilderPokemon]) -> str:
+    def join_team(team: List[TeambuilderPokemon]) ->str:
         """Converts a list of TeambuilderPokemon objects into the corresponding packed
         showdown team format.
 
@@ -78,4 +78,5 @@ class Teambuilder(ABC):
         :type team: list of TeambuilderPokemon
         :return: The formatted team string.
         :rtype: str"""
-        return "]".join([mon.packed for mon in team])
+        """TODO: Implement this function"""
+        return "]".join(mon.to_packed() for mon in team)
