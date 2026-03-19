@@ -418,7 +418,7 @@ class Pokemon:
         self._clear_effects()
 
     def forme_change(self, species: str):
-        species = species.split(",")[0]
+        """Handle forme changes (e.g., Mega Evolutions, Primal Reversion)."""
         self._update_from_pokedex(species, store_species=False)
 
     def identifies_as(self, ident: str) -> bool:
