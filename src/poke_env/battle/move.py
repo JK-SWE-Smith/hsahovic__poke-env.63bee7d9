@@ -374,8 +374,6 @@ class Move:
         :return: Proportion of the user's HP recovered.
         :rtype: float
         """
-        if "heal" in self.entry:
-            return self.entry["heal"][0] / self.entry["heal"][1]
         return 0.0
 
     @property
