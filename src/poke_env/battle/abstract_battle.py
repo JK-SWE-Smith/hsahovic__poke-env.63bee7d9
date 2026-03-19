@@ -126,71 +126,65 @@ class AbstractBattle(ABC):
         "logger",
     )
 
-    def __init__(
-        self,
-        battle_tag: str,
-        username: str,
-        logger: Logger,
-        save_replays: Union[str, bool],
-        gen: int,
-    ):
-        # Utils attributes
-        self._battle_tag: str = battle_tag
-        self._gen: int = gen
-        self._format: Optional[str] = None
-        self._max_team_size: Optional[int] = None
-        self._opponent_username: Optional[str] = None
-        self._player_role: Optional[str] = None
-        self._player_username: str = username
-        self._players: List[Dict[str, str]] = []
-        self._replay_data: List[List[str]] = []
-        self._save_replays: Union[str, bool] = save_replays
-        self._team_size: Dict[str, int] = {}
-        self._teampreview: bool = False
-        self._teampreview_team: List[Pokemon] = []
-        self._teampreview_opponent_team: List[Pokemon] = []
-        self._anybody_inactive: bool = False
-        self._reconnected: bool = True
-        self.logger: Optional[Logger] = logger
+    def __init__(self, battle_tag: str, username: str, logger: Logger,
+        save_replays: Union[str, bool], gen: int):
+        """TODO: Implement this function"""
+        self._battle_tag = battle_tag
+        self._player_username = username
+        self.logger = logger
+        self._save_replays = save_replays
+        self._gen = gen
 
-        # Turn choice attributes
-        self.in_team_preview: bool = False
-        self._wait: Optional[bool] = None
-
-        # Battle state attributes
-        self._dynamax_turn: Optional[int] = None
-        self._finished: bool = False
-        self._last_request: Dict[str, Any] = {}
-        self.rules: List[str] = []
-        self._turn: int = 0
-        self._opponent_dynamax_turn: Optional[int] = None
-        self._opponent_rating: Optional[int] = None
-        self._rating: Optional[int] = None
-        self._won: Optional[bool] = None
-
-        # In game battle state attributes
-        self._weather: Dict[Weather, int] = {}
-        self._fields: Dict[Field, int] = {}  # set()
-        self._opponent_side_conditions: Dict[SideCondition, int] = {}  # set()
-        self._side_conditions: Dict[SideCondition, int] = {}  # set()
-        self._reviving: bool = False
-        self._commanding: bool = False
-        self._opponent_used_mega_evolve = False
-        self._opponent_used_z_move = False
+        self._anybody_inactive = False
+        self._available_moves = []
+        self._available_switches = []
+        self._can_dynamax = False
+        self._can_mega_evolve = False
+        self._can_tera = False
+        self._can_z_move = False
+        self._commanding = False
+        self._current_observation = None
+        self._dynamax_turn = None
+        self._fields = {}
+        self._finished = False
+        self._force_switch = False
+        self._format = None
+        self.in_team_preview = True
+        self._last_request = None
+        self._max_team_size = None
+        self._maybe_trapped = False
+        self._observations = {}
+        self._opponent_dynamax_turn = None
+        self._opponent_rating = None
+        self._opponent_side_conditions = {}
+        self._opponent_team = {}
         self._opponent_used_dynamax = False
+        self._opponent_used_mega_evolve = False
         self._opponent_used_tera = False
-        self._used_mega_evolve = False
-        self._used_z_move = False
+        self._opponent_used_z_move = False
+        self._opponent_username = None
+        self._player_role = None
+        self._players = []
+        self._rating = None
+        self._reconnected = False
+        self._replay_data = []
+        self.rules = []
+        self._reviving = False
+        self._side_conditions = {}
+        self._team_size = {}
+        self._team = {}
+        self._teampreview_team = []
+        self._teampreview_opponent_team = []
+        self._teampreview = True
+        self._trapped = False
+        self._turn = 0
         self._used_dynamax = False
+        self._used_mega_evolve = False
         self._used_tera = False
-
-        # Pokemon attributes
-        self._team: Dict[str, Pokemon] = {}
-        self._opponent_team: Dict[str, Pokemon] = {}
-
-        # Initialize Observations
-        self._observations: Dict[int, Observation] = {}
-        self._current_observation: Observation = Observation()
+        self._used_z_move = False
+        self._wait = False
+        self._weather = {}
+        self._won = None
 
     def get_pokemon(
         self,
