@@ -437,11 +437,6 @@ class Pokemon:
             else species_id_str
         )
         self.temporary_ability = None
-        if mega_species in GenData.from_gen(self.gen).pokedex:
-            self._update_from_pokedex(mega_species, store_species=False)
-        elif stone[-1] in "XYxy":
-            mega_species = mega_species + stone[-1].lower()
-            self._update_from_pokedex(mega_species, store_species=False)
 
     def moved(
         self,
