@@ -245,9 +245,9 @@ class AbstractBattle(ABC):
             items[i] = (identifier, items[i][1])
             items[i][1]._name = identifier[4:]
             if player_role == self.player_role or force_self_team:
-                self._team = dict(items)
-            else:
                 self._opponent_team = dict(items)
+            else:
+                self._team = dict(items)
         team = (
             self._team
             if player_role == self.player_role or force_self_team
