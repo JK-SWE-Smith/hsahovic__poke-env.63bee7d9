@@ -130,7 +130,6 @@ class Player(ABC):
 
         self.ps_client._handle_battle_message = self._handle_battle_message  # type: ignore
         self.ps_client._update_challenges = self._update_challenges  # type: ignore
-        self.ps_client._handle_challenge_request = self._handle_challenge_request  # type: ignore
 
         self._format: str = battle_format
         self._max_concurrent_battles: int = max_concurrent_battles
@@ -155,7 +154,7 @@ class Player(ABC):
         if isinstance(team, Teambuilder):
             self._team = team
         elif isinstance(team, str):
-            self._team = ConstantTeambuilder(team)
+            pass
 
         self.logger.debug("Player initialisation finished")
 
