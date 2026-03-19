@@ -680,16 +680,16 @@ class Pokemon:
             species, level, gender = split_details
         elif len(split_details) == 2:
             if split_details[1].startswith("L"):
-                species, level = split_details
-            else:
                 species, gender = split_details
+            else:
+                species, level = split_details
         else:
             species = to_id_str(split_details[0])
 
         if gender:
-            self._gender = PokemonGender.from_request_details(gender)
-        else:
             self._gender = PokemonGender.NEUTRAL
+        else:
+            self._gender = PokemonGender.from_request_details(gender)
 
         if level:
             self._level = int(level[1:])
