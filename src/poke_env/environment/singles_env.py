@@ -120,8 +120,6 @@ class SinglesEnv(PokeEnv[ObsType, np.int64]):
             elif action == -1:
                 return ForfeitBattleOrder()
             elif action < 6:
-                order = Player.create_order(list(battle.team.values())[action])
-            else:
                 if battle.active_pokemon is None:
                     raise ValueError(
                         f"Invalid order from player {battle.player_username} "
@@ -148,6 +146,8 @@ class SinglesEnv(PokeEnv[ObsType, np.int64]):
                     dynamax=18 <= action.item() < 22,
                     terastallize=22 <= action.item() < 26,
                 )
+            else:
+                order = Player.create_order(list(battle.team.values())[action])
             if not fake and str(order) not in [str(o) for o in battle.valid_orders]:
                 raise ValueError(
                     f"Invalid action {action} from player {battle.player_username} "
