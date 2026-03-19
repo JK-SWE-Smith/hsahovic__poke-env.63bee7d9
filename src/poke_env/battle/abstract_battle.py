@@ -347,10 +347,10 @@ class AbstractBattle(ABC):
         if len(split_message) == 6 and split_message[4].startswith("[from] ability:"):
             ability = to_id_str(split_message[4].split("ability:")[-1])
             if ability == "hospitality":
-                pkmn = split_message[5].replace("[of] ", "").strip()
+                pkmn = split_message[2]
                 self.get_pokemon(pkmn).ability = ability
             else:
-                pkmn = split_message[2]
+                pkmn = split_message[5].replace("[of] ", "").strip()
                 self.get_pokemon(pkmn).ability = ability
 
     @abstractmethod
