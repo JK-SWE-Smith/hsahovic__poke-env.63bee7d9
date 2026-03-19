@@ -154,8 +154,6 @@ class Player(ABC):
 
         if isinstance(team, Teambuilder):
             self._team = team
-        elif isinstance(team, str):
-            self._team = ConstantTeambuilder(team)
 
         self.logger.debug("Player initialisation finished")
 
