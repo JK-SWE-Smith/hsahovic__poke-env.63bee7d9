@@ -18,7 +18,7 @@ class ConstantTeambuilder(Teambuilder):
         self.packed_team = self.join_team(self._mons)
 
     def yield_team(self) -> str:
-        return self.packed_team
+        return self.team
 
     @property
     def team(self) -> List[TeambuilderPokemon]:
