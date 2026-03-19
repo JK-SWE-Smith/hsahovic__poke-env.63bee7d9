@@ -130,7 +130,7 @@ class PseudoBattle(Battle):
         return self._opponent_active_pokemon
 
 
-class SimpleHeuristicsPlayer(Player):
+class SimpleHeuristicsPlayer():
     ENTRY_HAZARDS = {
         "spikes": SideCondition.SPIKES,
         "stealhrock": SideCondition.STEALTH_ROCK,
