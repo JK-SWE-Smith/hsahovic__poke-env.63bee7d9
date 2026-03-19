@@ -496,20 +496,42 @@ class AbstractBattle(ABC):
         pass
 
     def is_grounded(self, mon: Pokemon):
-        if Field.GRAVITY in self.fields:
+        """TODO: Implement this function"""
+        # If gravity is active, all Pokemon are grounded
+        if Field.GRAVITY in self._fields:
             return True
-        elif mon.item == "ironball":
-            return True
-        elif mon.ability == "levitate":
+    
+        # Check if the Pokemon is airborne due to abilities, items, types, or effects
+    
+        # Levitate ability makes Pokemon immune to ground
+        if mon.ability == "levitate":
             return False
-        elif mon.ability is None and "levitate" in mon.possible_abilities:
+    
+        # Air Balloon item makes Pokemon immune to ground
+        if mon.item == "airballoon":
             return False
-        elif mon.item == "airballoon":
+    
+        # Flying type Pokemon are naturally airborne
+        if PokemonType.FLYING in mon.types:
             return False
-        elif mon.type_1 == PokemonType.FLYING or mon.type_2 == PokemonType.FLYING:
+    
+        # Telekinesis makes Pokemon airborne
+        if Effect.TELEKINESIS in mon.effects:
             return False
-        elif Effect.MAGNET_RISE in mon.effects:
+    
+        # Magnet Rise makes Pokemon airborne
+        if Effect.MAGNETRISE in mon.effects:
             return False
+    
+        # Sky Drop makes Pokemon airborne
+        if Effect.SKYDROP in mon.effects:
+            return False
+    
+        # Lightning Rod ability in Electric Terrain makes Pokemon immune to ground
+        if mon.ability == "lightningrod" and Field.ELECTRIC_TERRAIN in self._fields:
+            return False
+    
+        # Pokemon is grounded
         return True
 
     def parse_message(self, split_message: List[str]):
