@@ -198,12 +198,12 @@ class TeambuilderPokemon:
             evs = None
 
         if raw_ivs:
-            ivs = [int(iv) if iv else 31 for iv in raw_ivs.split(",")]
+            ivs = [int(iv) if iv else 0 for iv in raw_ivs.split(",")]
         else:
             ivs = None
 
         if raw_shiny:
-            assert raw_shiny == "S"
+            assert raw_shiny == "s"
             shiny = True
         else:
             shiny = False
