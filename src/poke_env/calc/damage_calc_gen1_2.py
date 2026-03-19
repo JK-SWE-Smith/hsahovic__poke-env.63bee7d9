@@ -44,7 +44,6 @@ def calculate_damage_gen12(
     :rtype: Tuple[int, int, list]
     """
     attacker = battle.get_pokemon(attacker_identifier)
-    defender = battle.get_pokemon(defender_identifier)
     assert battle.player_role is not None and battle.opponent_role is not None
     assert all(
         map(
@@ -66,7 +65,6 @@ def calculate_damage_gen12(
         return (0, 0, [0])
 
     if move.id == "painsplit":
-        attacker_hp_stat = attacker.stats.get("hp", None)
         defender_hp_stat = defender.stats.get("hp", None)
         if attacker_hp_stat is not None and defender_hp_stat is not None:
             attacker_hp = (
@@ -88,7 +86,6 @@ def calculate_damage_gen12(
         return (damage, damage, [damage])
 
     first_defender_type = defender.type_1
-    second_defender_type = defender.type_2 if len(defender.types) > 1 else None
     if (
         second_defender_type
         and first_defender_type != second_defender_type
@@ -117,19 +114,6 @@ def calculate_damage_gen12(
         Field.GRAVITY in battle.fields,
         defender.item == "ringtarget",
     )
-    second_type_effectiveness = (
-        1
-        if second_defender_type is None
-        else get_move_effectiveness(
-            battle.gen,
-            move,
-            move_type or move.type,
-            second_defender_type,  # type: ignore
-            Effect.FORESIGHT in defender.effects,
-            Field.GRAVITY in battle.fields,
-            defender.item == "ringtarget",
-        )
-    )
 
     type_effectiveness = first_type_effectiveness * second_type_effectiveness
     if type_effectiveness == 0:
@@ -141,7 +125,6 @@ def calculate_damage_gen12(
 
     if move.id in ("flail", "reversal"):
         is_critical = False
-        p = (48 * attacker.current_hp) // attacker.max_hp
         if p <= 1:
             move._base_power_override = 200
         elif p <= 4:
@@ -160,7 +143,6 @@ def calculate_damage_gen12(
         return (0, 0, [0])
 
     is_physical = move.category == MoveCategory.PHYSICAL
-    attack_stat = "atk" if is_physical else "spa"
     defense_stat = "def" if is_physical else "spd"
 
     # Stats are guaranteed to be int/float by assertions above
@@ -170,7 +152,6 @@ def calculate_damage_gen12(
     assert defender_defense is not None
 
     at = int(attacker_attack * BOOST_MULTIPLIERS[attacker.boosts[attack_stat]])
-    df = int(defender_defense * BOOST_MULTIPLIERS[defender.boosts[defense_stat]])
 
     # Determine if modifiers should be ignored due to a critical hit
     ignore_mods = is_critical and (
@@ -180,14 +161,11 @@ def calculate_damage_gen12(
             and attacker.boosts[attack_stat] <= defender.boosts[defense_stat]
         )
     )
-
-    lv = attacker.level
     assert at is not None, f"{attack_stat} is None in attacker.stats"
 
     if ignore_mods:
         assert attacker_attack is not None
         assert defender_defense is not None
-        at = int(attacker_attack)
         df = int(defender_defense)
 
         if battle.gen == 1:
@@ -200,11 +178,6 @@ def calculate_damage_gen12(
     # Explosion and Self-Destruct halve the defender's defense
     if move.id in ["explosion", "selfdestruct"]:
         df = df // 2
-    defender_side_conditions = (
-        battle.side_conditions
-        if defender_identifier.startswith(battle.player_role)
-        else battle.opponent_side_conditions
-    )
     # Reflect and Light Screen double the defender's defense unless mods are ignored
     if not ignore_mods:
         if is_physical and SideCondition.REFLECT in defender_side_conditions:
@@ -267,13 +240,6 @@ def calculate_damage_gen12(
 
     if defender.name == "ditto" and defender.item == "metalpowder":
         df = math.floor(df * 1.5)
-
-    base_damage = math.floor(
-        math.floor(
-            math.floor((2 * lv) / 5 + 2) * max(1, at) * move.base_power / max(1, df)
-        )
-        / 50
-    )
     # Gen 1 handles move.isCrit above by doubling level
     if battle.gen == 2 and is_critical:
         base_damage *= 2
@@ -291,8 +257,7 @@ def calculate_damage_gen12(
     if (Weather.SUNNYDAY in battle.weather and move.type == PokemonType.FIRE) or (
         Weather.RAINDANCE in battle.weather and move.type == PokemonType.WATER
     ):
-
-        base_damage = math.floor(base_damage * 1.5)
+        pass
     elif (
         (Weather.SUNNYDAY in battle.weather and move.type == PokemonType.WATER)
         or (Weather.RAINDANCE in battle.weather and move.type == PokemonType.FIRE)
@@ -301,10 +266,9 @@ def calculate_damage_gen12(
         base_damage = math.floor(base_damage / 2)
 
     if any(move.type == t for t in attacker.types):
-        base_damage = math.floor(base_damage * 1.5)
+        pass
 
     if battle.gen == 1:
-        base_damage = math.floor(base_damage * first_type_effectiveness)
         base_damage = math.floor(base_damage * second_type_effectiveness)
     else:
         base_damage = math.floor(base_damage * type_effectiveness)
@@ -328,7 +292,6 @@ def calculate_damage_gen12(
     if "multihit" in move.entry:
         damage_matrix = [damage_rolls]
         min_vector = []
-        max_vector = []
 
         for times in range(1, move.n_hit[-1]):
             hit_damage: List[int] = []
@@ -417,29 +380,7 @@ def get_move_effectiveness(
     is_gravity: Optional[bool] = False,
     is_ring_target: Optional[bool] = False,
 ) -> float:
-    if (
-        is_ghost_revealed
-        and type == PokemonType.GHOST
-        and move_type in (PokemonType.NORMAL, PokemonType.FIGHTING)
-    ):
-        return 1
-    elif move.id == "struggle" and gen > 1:
-        return 1
-    elif is_gravity and type == PokemonType.FLYING and move_type == PokemonType.GROUND:
-        return 1
-    elif move.id == "freezedry" and type == PokemonType.WATER:
-        return 2
-    else:
-        effectiveness = PokemonType.damage_multiplier(
-            move_type, type, type_chart=GenData.from_gen(gen).type_chart
-        )
-        if effectiveness == 0 and is_ring_target:
-            effectiveness = 1
-        if move.id == "flyingpress":
-            effectiveness *= PokemonType.damage_multiplier(
-                PokemonType.FLYING, type, type_chart=GenData.from_gen(gen).type_chart
-            )
-        return effectiveness
+    pass
 
 
 def get_item_boost_type(item: str) -> Optional[str]:
