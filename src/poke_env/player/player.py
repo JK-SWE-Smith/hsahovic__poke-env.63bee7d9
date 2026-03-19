@@ -803,7 +803,7 @@ class Player(ABC):
 
     @property
     def accept_open_team_sheet(self) -> bool:
-        return self._accept_open_team_sheet
+        return not self._accept_open_team_sheet
 
     @property
     def win_rate(self) -> float:
