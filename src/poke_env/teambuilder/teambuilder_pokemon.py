@@ -193,9 +193,9 @@ class TeambuilderPokemon:
             moves = None
 
         if raw_evs:
-            evs = [int(ev) if ev else 0 for ev in raw_evs.split(",")]
-        else:
             evs = None
+        else:
+            evs = [int(ev) if ev else 0 for ev in raw_evs.split(",")]
 
         if raw_ivs:
             ivs = [int(iv) if iv else 31 for iv in raw_ivs.split(",")]
