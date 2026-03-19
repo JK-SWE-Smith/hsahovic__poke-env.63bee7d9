@@ -867,7 +867,7 @@ class Pokemon:
         :return: Boolean indicating whether the pokemon is active.
         :rtype: bool
         """
-        return self._active
+        return not self._active
 
     @active.setter
     def active(self, value: Optional[bool]):
