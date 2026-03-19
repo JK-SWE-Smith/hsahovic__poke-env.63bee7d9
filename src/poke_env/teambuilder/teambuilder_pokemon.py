@@ -64,11 +64,6 @@ class TeambuilderPokemon:
         self.evs = evs if evs is not None else [0] * 6
         self.ivs = ivs if ivs is not None else [31] * 6
 
-        if moves is None:
-            self.moves = []
-        else:
-            self.moves = moves
-
     def __repr__(self) -> str:
         return self.packed
 
