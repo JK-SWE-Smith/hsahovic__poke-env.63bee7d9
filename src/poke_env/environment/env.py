@@ -99,14 +99,6 @@ class _EnvPlayer(Player):
     def choose_move(self, battle: AbstractBattle) -> Awaitable[BattleOrder]:
         return self._choose_move(battle)
 
-    async def _choose_move(self, battle: AbstractBattle) -> BattleOrder:
-        if not self.battle or self.battle.finished:
-            self.battle = battle
-        assert self.battle.battle_tag == battle.battle_tag
-        await self.battle_queue.async_put(battle)
-        order = await self.order_queue.async_get()
-        return order
-
     def teampreview(self, battle: AbstractBattle) -> Awaitable[str]:
         return self._teampreview(battle)
 
