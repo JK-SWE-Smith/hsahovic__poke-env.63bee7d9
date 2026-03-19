@@ -408,12 +408,6 @@ class DoubleBattle(AbstractBattle):
         ):
             if target_mon == self.active_pokemon[0]:
                 return self.POKEMON_1_POSITION
-            elif target_mon == self.active_pokemon[1]:
-                return self.POKEMON_2_POSITION
-            elif target_mon == self.opponent_active_pokemon[0]:
-                return self.OPPONENT_1_POSITION
-            else:
-                return self.OPPONENT_2_POSITION
 
         # No need to return a target for each of the other target types
         else:
