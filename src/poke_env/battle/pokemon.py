@@ -787,8 +787,6 @@ class Pokemon:
 
     def available_moves_from_request(self, request: Dict[str, Any]) -> List[Move]:
         moves: List[Move] = []
-        if Effect.COMMANDER in self.effects:
-            return []
 
         request_moves: List[str] = [
             move["id"] for move in request["moves"] if not move.get("disabled", False)
@@ -1338,13 +1336,6 @@ class Pokemon:
             and also remove types, and override them too.
         :rtype: Tuple[PokemonType]
         """
-        if len(self._temporary_types) > 0:
-            return self._temporary_types
-        else:
-            types = [self.type_1]
-            if self.type_2 is not None:
-                types.append(self.type_2)
-            return types
 
     @property
     def weight(self) -> float:
