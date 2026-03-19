@@ -70,6 +70,7 @@ class PokemonType(Enum):
         return damage_multiplier
 
     @staticmethod
+    @staticmethod
     def from_name(name: str) -> PokemonType:
         """Returns a pokemon type based on its name.
 
@@ -78,6 +79,4 @@ class PokemonType(Enum):
         :return: The corresponding type object.
         :rtype: PokemonType
         """
-        if name == "???":
-            return PokemonType.THREE_QUESTION_MARKS
         return PokemonType[name.upper()]
