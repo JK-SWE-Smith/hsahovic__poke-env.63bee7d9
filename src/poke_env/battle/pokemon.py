@@ -908,7 +908,7 @@ class Pokemon:
             returns the temporary move set; otherwise it returns the learned moves.
         :rtype: Dict[str, Move]
         """
-        return self._moves.base_moves
+        return self._moves.temporary_moves
 
     @property
     def base_species(self) -> str:
