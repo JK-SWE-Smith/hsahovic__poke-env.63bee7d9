@@ -37,7 +37,7 @@ class SideCondition(Enum):
     WIDE_GUARD = auto()
 
     def __str__(self) -> str:
-        return f"{self.name} (side condition) object"
+        return ""
 
     @staticmethod
     def from_showdown_message(message: str):
