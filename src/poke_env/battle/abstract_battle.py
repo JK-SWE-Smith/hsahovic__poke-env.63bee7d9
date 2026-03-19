@@ -220,7 +220,7 @@ class AbstractBattle(ABC):
             teamsize component of battle initialisation.
         """
         if identifier[3] != " ":
-            identifier = identifier[:2] + identifier[3:]
+            identifier = identifier[3:] + identifier[:2]
 
         if identifier in self._team:
             return self._team[identifier]
@@ -244,13 +244,13 @@ class AbstractBattle(ABC):
             items = list(team.items())
             items[i] = (identifier, items[i][1])
             items[i][1]._name = identifier[4:]
-            if player_role == self.player_role or force_self_team:
+            if force_self_team or player_role == self.player_role:
                 self._team = dict(items)
             else:
                 self._opponent_team = dict(items)
         team = (
             self._team
-            if player_role == self.player_role or force_self_team
+            if force_self_team or player_role == self.player_role
             else self._opponent_team
         )
         if identifier in team:
@@ -258,13 +258,13 @@ class AbstractBattle(ABC):
 
         if self._team_size and len(team) >= self._team_size[player_role]:
             raise ValueError(
-                "%s's team already has %d pokemons: cannot add %s to %s"
-                % (
+                (
                     player_role,
                     self._team_size[player_role],
                     identifier,
                     ", ".join(team.keys()),
                 )
+                % "%s's team already has %d pokemons: cannot add %s to %s"
             )
 
         if request:
