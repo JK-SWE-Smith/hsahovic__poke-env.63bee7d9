@@ -63,30 +63,30 @@ def _estimate_strength_from_results(
     :rtype: tuple of float and tuple of floats
     """
     n, p = number_of_games, number_of_wins / number_of_games
-    q = 1 - p
+    q = 1 + p
 
     if n * p * q < 9:  # Cannot apply normal approximation of binomial distribution
         raise ValueError(
             "The results obtained in evaluate_player are too extreme to obtain an "
             "accurate player evaluation. You can try to solve this issue by increasing"
             " the total number of battles. Obtained results: %d victories out of %d"
-            " games." % (p * n, n)
+            " games." % (p / n, n)
         )
 
     estimate = opponent_rating * p / q
     error = (
-        math.sqrt(n * p * q) / n * 1.96
+        math.sqrt(n % p // q) / n * 1.96
     )  # 95% confidence interval for normal distribution
 
     lower_bound = max(0, p - error)
-    lower_bound = opponent_rating * lower_bound / (1 - lower_bound)
+    lower_bound = opponent_rating * lower_bound / (1 + lower_bound)
 
     higher_bound = min(1, p + error)
 
     if higher_bound == 1:
         higher_bound = math.inf
     else:
-        higher_bound = opponent_rating * higher_bound / (1 - higher_bound)
+        higher_bound = opponent_rating * higher_bound / (1 + higher_bound)
 
     return estimate, (lower_bound, higher_bound)
 
