@@ -229,16 +229,6 @@ class DoubleBattle(AbstractBattle):
                 if active_request.get("maybeTrapped", False):
                     self._maybe_trapped[active_pokemon_number] = True
 
-        for i in range(2):
-            if not self.trapped[i]:
-                for pkmn_json in side["pokemon"]:
-                    pokemon = self.team[pkmn_json["ident"]]
-                    if self.reviving:
-                        if pokemon.fainted:
-                            self._available_switches[i].append(pokemon)
-                    elif not pokemon.active and not pokemon.fainted:
-                        self._available_switches[i].append(pokemon)
-
     def switch(self, pokemon_str: str, details: str, hp_status: str):
         pokemon_identifier = pokemon_str.split(":")[0][:3]
         player_identifier = pokemon_identifier[:2]
