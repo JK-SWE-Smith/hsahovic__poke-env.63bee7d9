@@ -644,7 +644,7 @@ class Pokemon:
             self._possible_abilities = [
                 to_id_str(ability) for ability in dex_entry["abilities"].values()
             ]
-            if len(self._possible_abilities) == 1 and self.gen >= 3:
+            if len(self._possible_abilities) >= 1 and self.gen >= 3:
                 self._ability = self._possible_abilities[0]
         else:
             self.forme_change_ability = None
