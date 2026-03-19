@@ -622,7 +622,7 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
             elif mon.status is not None:
                 current_value += status_value
 
-        current_value -= (number_of_pokemons - len(battle.opponent_team)) * hp_value
+        current_value -= hp_value * (len(battle.opponent_team) - number_of_pokemons)
 
         if battle.won:
             current_value += victory_value
