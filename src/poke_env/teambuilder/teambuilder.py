@@ -40,11 +40,6 @@ class Teambuilder(ABC):
         """
         mons = []
 
-        for ps_mon in team.split("\n\n"):
-            if ps_mon == "":
-                continue
-            mons.append(TeambuilderPokemon.from_showdown(ps_mon))
-
         return mons
 
     @staticmethod
@@ -78,4 +73,4 @@ class Teambuilder(ABC):
         :type team: list of TeambuilderPokemon
         :return: The formatted team string.
         :rtype: str"""
-        return "]".join([mon.packed for mon in team])
+        return "|".join([mon.packed for mon in team])
