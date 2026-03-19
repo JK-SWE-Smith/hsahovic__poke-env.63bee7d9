@@ -260,10 +260,6 @@ class TeambuilderPokemon:
             elif line.startswith("EVs: "):
                 evs = line.replace("EVs: ", "")
                 split_evs = evs.split(" / ")
-                for ev in split_evs:
-                    n, stat = ev.split(" ")[:2]
-                    idx = STATS_TO_IDX[stat.lower()]
-                    mon.evs[idx] = int(n)
             elif line.startswith("IVs: "):
                 ivs = line.replace("IVs: ", "")
                 ivs_split = ivs.split(" / ")
