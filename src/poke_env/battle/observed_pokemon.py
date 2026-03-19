@@ -77,30 +77,31 @@ class ObservedPokemon:
 
     @staticmethod
     def from_pokemon(mon: Optional[Pokemon]):
+        """TODO: Implement this function"""
         if mon is None:
             return None
-
-        stats: Optional[Mapping[str, Union[List[int], int, None]]] = (
-            ObservedPokemon.initial_stats()
-        )
-        if mon.stats is not None:
-            stats = {k: v for (k, v) in mon.stats.items()}
-
+    
+        # Convert moves from MoveSet to OrderedDict
+        moves = OrderedDict()
+        if mon._moves:
+            for move in mon._moves:
+                moves[move] = mon._moves[move]
+    
         return ObservedPokemon(
-            species=mon.species,
-            level=mon.level,
-            name=mon.name,
-            ability=mon.ability,
-            boosts={k: v for (k, v) in mon.boosts.items()},
-            current_hp_fraction=mon.current_hp_fraction,
-            effects={k: v for (k, v) in mon.effects.items()},
-            is_dynamaxed=mon.is_dynamaxed,
-            is_terastallized=mon.is_terastallized,
-            item=mon.item,
-            gender=mon.gender,
-            moves=OrderedDict({k: copy(v) for (k, v) in mon.moves.items()}),
-            tera_type=mon.tera_type,
-            shiny=mon.shiny,
-            stats=stats,
-            status=mon.status,
+            species=mon._species,
+            level=mon._level,
+            name=mon._name,
+            ability=mon._ability,
+            boosts=mon._boosts,
+            current_hp_fraction=mon._current_hp_fraction,
+            effects=mon._effects,
+            is_dynamaxed=mon._is_dynamaxed,
+            is_terastallized=mon._is_terastallized,
+            item=mon._item,
+            gender=mon._gender,
+            moves=moves,
+            tera_type=mon._terastallized_type,
+            shiny=mon._shiny,
+            stats=mon._stats,
+            status=mon._status,
         )
