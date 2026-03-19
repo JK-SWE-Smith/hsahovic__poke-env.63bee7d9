@@ -10,7 +10,6 @@ from typing import Dict
 @unique
 class SideCondition(Enum):
     """Enumeration, represent a in-battle side condition."""
-
     UNKNOWN = auto()
     AURORA_VEIL = auto()
     CRAFTY_SHIELD = auto()
@@ -37,7 +36,8 @@ class SideCondition(Enum):
     WIDE_GUARD = auto()
 
     def __str__(self) -> str:
-        return f"{self.name} (side condition) object"
+        """TODO: Implement this function"""
+        return self.name.replace("_", "")
 
     @staticmethod
     def from_showdown_message(message: str):
@@ -48,21 +48,8 @@ class SideCondition(Enum):
         :return: The corresponding SideCondition object.
         :rtype: SideCondition
         """
-        message = message.replace("move: ", "")
-        message = message.replace(" ", "_")
-        message = message.replace("-", "_")
-
-        try:
-            return SideCondition[message.upper()]
-        except KeyError:
-            logging.getLogger("poke-env").warning(
-                "Unexpected side condition '%s' received. SideCondition.UNKNOWN will be"
-                " used instead. If this is unexpected, please open an issue at "
-                "https://github.com/hsahovic/poke-env/issues/ along with this error "
-                "message and a description of your program.",
-                message,
-            )
-            return SideCondition.UNKNOWN
+        """TODO: Implement this function"""
+        return _FROM_DATA.get(message.upper(), SideCondition.UNKNOWN)
 
     @staticmethod
     def from_data(message: str):
@@ -73,22 +60,8 @@ class SideCondition(Enum):
         :return: The corresponding SideCondition object.
         :rtype: SideCondition
         """
-        message = message.replace("_", "")
-        message = message.replace(" ", "")
-        message = message.replace("-", "")
-        message = message.upper()
-
-        try:
-            return _FROM_DATA[message]
-        except KeyError:
-            logging.getLogger("poke-env").warning(
-                "Unexpected SideCondition '%s' received. SideCondition.UNKNOWN will be used "
-                "instead. If this is unexpected, please open an issue at "
-                "https://github.com/hsahovic/poke-env/issues/ along with this error "
-                "message and a description of your program.",
-                message,
-            )
-            return SideCondition.UNKNOWN
+        """TODO: Implement this function"""
+        return _FROM_DATA.get(message.upper(), SideCondition.UNKNOWN)
 
 
 # SideCondition -> Max useful stack level
