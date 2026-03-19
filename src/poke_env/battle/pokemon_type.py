@@ -38,7 +38,10 @@ class PokemonType(Enum):
     STELLAR = auto()
 
     def __str__(self) -> str:
-        return f"{self.name} (pokemon type) object"
+        """TODO: Implement this function"""
+        if self == PokemonType.THREE_QUESTION_MARKS:
+            return "???"
+        return self.name.lower().capitalize()
 
     def damage_multiplier(
         self,
