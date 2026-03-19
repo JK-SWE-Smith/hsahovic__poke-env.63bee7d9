@@ -1385,7 +1385,6 @@ def calculate_base_damage(
 ):
     assert battle.player_role is not None
     attacker = battle.get_pokemon(attacker_identifier)
-    defender = battle.get_pokemon(defender_identifier)
     defending_mons = (
         battle.active_pokemon
         if defender_identifier.startswith(battle.player_role)
