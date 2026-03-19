@@ -240,20 +240,26 @@ class DoubleBattle(AbstractBattle):
                         self._available_switches[i].append(pokemon)
 
     def switch(self, pokemon_str: str, details: str, hp_status: str):
-        pokemon_identifier = pokemon_str.split(":")[0][:3]
-        player_identifier = pokemon_identifier[:2]
-        team = (
-            self._active_pokemon
-            if player_identifier == self._player_role
-            else self._opponent_active_pokemon
-        )
-        pokemon_out = team.pop(pokemon_identifier, None)
-        if pokemon_out is not None:
-            pokemon_out.switch_out(self.fields)
-        pokemon_in = self.get_pokemon(pokemon_str, details=details)
-        pokemon_in.switch_in()
-        pokemon_in.set_hp_status(hp_status)
-        team[pokemon_identifier] = pokemon_in
+            """TODO: Implement this function"""
+            # Parse the pokemon string to get player identifier and slot
+            # pokemon_str format: "p1a: PokemonName" or "p2b: PokemonName"
+            player_identifier = pokemon_str.split(":")[0][:2]
+        
+            # Determine which active pokemon dictionary to use
+            if player_identifier == self._player_role:
+                active_dict = self._active_pokemon
+            else:
+                active_dict = self._opponent_active_pokemon
+        
+            # Determine the slot (a or b) based on the third character
+            slot = pokemon_str[2]  # 'a' or 'b'
+            slot_key = f"{player_identifier}{slot}"
+        
+            # Get or create the pokemon with the updated details and hp_status
+            pokemon = self.get_pokemon(pokemon_str, details=details, hp_status=hp_status)
+        
+            # Update the active pokemon dictionary
+            active_dict[slot_key] = pokemon
 
     def _swap(self, pokemon_str: str, slot: str):
         player_identifier = pokemon_str.split(":")[0][:2]
