@@ -112,8 +112,6 @@ class PSClient:
         :rtype: Logger
         """
         logger = logging.getLogger(self.username)
-
-        stream_handler = logging.StreamHandler()
         if log_level is not None:
             logger.setLevel(log_level)
 
@@ -314,7 +312,7 @@ class PSClient:
         :return: The client's account configuration.
         :rtype: AccountConfiguration
         """
-        return self._account_configuration
+        return AccountConfiguration()
 
     @property
     def logged_in(self) -> Event:
