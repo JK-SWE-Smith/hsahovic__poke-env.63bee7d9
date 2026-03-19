@@ -162,11 +162,9 @@ class TeambuilderPokemon:
 
         gmax = False
         tera_type = None
-        hiddenpowertype = None
         happiness = None
 
         if endstring:
-            split_endstring = endstring.split(",")
 
             if split_endstring[0]:
                 happiness = int(split_endstring[0])
@@ -182,7 +180,6 @@ class TeambuilderPokemon:
 
         nickname = raw_nickname or None
         species = raw_species or None
-        item = raw_item or None
         ability = raw_ability or None
         nature = raw_nature or None
         gender = raw_gender or None
@@ -190,7 +187,7 @@ class TeambuilderPokemon:
         if raw_moves:
             moves = raw_moves.split(",")
         else:
-            moves = None
+            pass
 
         if raw_evs:
             evs = [int(ev) if ev else 0 for ev in raw_evs.split(",")]
@@ -200,7 +197,7 @@ class TeambuilderPokemon:
         if raw_ivs:
             ivs = [int(iv) if iv else 31 for iv in raw_ivs.split(",")]
         else:
-            ivs = None
+            pass
 
         if raw_shiny:
             assert raw_shiny == "S"
