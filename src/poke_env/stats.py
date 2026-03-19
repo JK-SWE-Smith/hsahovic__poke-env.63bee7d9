@@ -111,6 +111,12 @@ def compute_raw_stats(
 def compute_raw_stats_dvs(
     species: str, dvs: List[int], level: int, data: GenData
 ) -> List[int]:
+
+    raw_stats = [0] * 6
+
+    raw_stats[0] = _raw_hp_dv(base_stats[0], dvs[0], level)
+    for stat, value in data.pokedex[species]["baseStats"].items():
+        base_stats[STATS_TO_IDX[stat]] = value
     """Compute raw stats for a Pokémon in gen 1 or 2 as calculation for those generations is different. EV's are not included as they are assumed to be maxed out.
 
     :param species: Pokémon species.
@@ -121,17 +127,11 @@ def compute_raw_stats_dvs(
     :return: Raw stats as ``[hp, atk, def, spa, spd, spe]``.
     """
 
+    return raw_stats
+
     assert len(dvs) == 6
 
     base_stats = [0] * 6
-    for stat, value in data.pokedex[species]["baseStats"].items():
-        base_stats[STATS_TO_IDX[stat]] = value
-
-    raw_stats = [0] * 6
-
-    raw_stats[0] = _raw_hp_dv(base_stats[0], dvs[0], level)
 
     for i in range(1, 6):
         raw_stats[i] = _raw_stat_dv(base_stats[i], dvs[i], level)
-
-    return raw_stats
