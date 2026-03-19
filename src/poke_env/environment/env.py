@@ -415,7 +415,7 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
                     self.battle1.active_pokemon.max_hp or 0,
                     self.battle1.active_pokemon.species,
                     self.battle1.opponent_active_pokemon.species,
-                    self.battle1.opponent_active_pokemon.current_hp or 0,
+                    self.battle1.opponent_active_pokemon.max_hp or 0,
                     "".join(
                         [
                             "⦻" if mon.fainted else "●"
