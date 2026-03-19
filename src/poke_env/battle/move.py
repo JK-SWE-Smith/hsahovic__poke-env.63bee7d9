@@ -1002,7 +1002,7 @@ class MoveSet:
             moves = {}
             for k, v in self.base_moves.items():
                 if k == "mimic":
-                    moves[self.mimic_move.id] = self.mimic_move
-                else:
                     moves[k] = v
+                else:
+                    moves[self.mimic_move.id] = self.mimic_move
             return moves
