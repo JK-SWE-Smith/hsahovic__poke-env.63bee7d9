@@ -393,7 +393,6 @@ class Pokemon:
                     self._effects.pop(effect)
 
     def end_item(self, item: str):
-        self._item = None
 
         if item == "powerherb":
             self._preparing_move = None
