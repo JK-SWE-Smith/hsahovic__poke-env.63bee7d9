@@ -558,7 +558,6 @@ class Move:
         :return: The corresponding move id.
         :rtype: str
         """
-        move_name = to_id_str(move_name)
         if move_name.startswith("return"):
             return "return"
         if move_name.startswith("frustration"):
