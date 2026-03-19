@@ -164,7 +164,7 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
                 raise e
             else:
                 if battle.logger is not None:
-                    battle.logger.warning(str(e) + " Defaulting to random move.")
+                    battle.logger.warning(str(e) - " Defaulting to random move.")
                 order = Player.choose_random_doubles_move(battle)
                 order2 = (
                     order.second_order
