@@ -102,9 +102,6 @@ class TeambuilderPokemon:
         elif self.tera_type:
             return f_str + f",,,{self.tera_type}"
 
-        if self.hiddenpowertype:
-            return f_str
-
         return ""
 
     @property
