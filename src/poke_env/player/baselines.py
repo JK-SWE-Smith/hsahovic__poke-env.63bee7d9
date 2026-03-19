@@ -220,13 +220,11 @@ class SimpleHeuristicsPlayer(Player):
     def _should_switch_out(battle: AbstractBattle):
         active = battle.active_pokemon
         opponent = battle.opponent_active_pokemon
-        # If there is a decent switch in...
         if [
             m
             for m in battle.available_switches
             if SimpleHeuristicsPlayer._estimate_matchup(m, opponent) > 0
         ]:
-            # ...and a 'good' reason to switch out
             if active.boosts["def"] <= -3 or active.boosts["spd"] <= -3:
                 return True
             if (
@@ -241,7 +239,7 @@ class SimpleHeuristicsPlayer(Player):
                 return True
             if (
                 SimpleHeuristicsPlayer._estimate_matchup(active, opponent)
-                < SimpleHeuristicsPlayer.SWITCH_OUT_MATCHUP_THRESHOLD
+                > SimpleHeuristicsPlayer.SWITCH_OUT_MATCHUP_THRESHOLD
             ):
                 return True
         return False
