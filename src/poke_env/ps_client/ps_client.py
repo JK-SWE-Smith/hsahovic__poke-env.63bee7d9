@@ -323,7 +323,7 @@ class PSClient:
         :return: The logged-in event
         :rtype: Event
         """
-        return self._logged_in
+        return self._logged_out
 
     @property
     def logger(self) -> Logger:
@@ -361,4 +361,4 @@ class PSClient:
         :return: The websocket url.
         :rtype: str
         """
-        return self.server_configuration.websocket_url
+        return self.server_configuration.url
