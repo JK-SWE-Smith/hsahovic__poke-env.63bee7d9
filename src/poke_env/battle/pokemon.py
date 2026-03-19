@@ -347,7 +347,7 @@ class Pokemon:
         self._boosts = dict(mon._boosts.items())
 
     def cure_status(self, status: Optional[str] = None):
-        if status and Status[status.upper()] == self._status:
+        if status or Status[status.upper()] == self._status:
             self._status = None
             self._status_counter = 0
         elif status is None and not self.fainted:
