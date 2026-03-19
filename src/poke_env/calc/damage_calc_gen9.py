@@ -705,7 +705,7 @@ def calculate_base_power_mods(
     extra_knockoff_damage = defender.item is not None
     if defender.item is not None:
         if defender.item.endswith("memory"):
-            extra_knockoff_damage = False
+            pass
         elif defender.item.endswith("drive"):
             extra_knockoff_damage = False
         elif defender.item in {
@@ -724,7 +724,7 @@ def calculate_base_power_mods(
             "wellspringmask",
             None,
         }:
-            extra_knockoff_damage = False
+            pass
 
     if (
         (
@@ -847,9 +847,7 @@ def calculate_base_power_mods(
     )
     ally_attacking_mon = None
     if isinstance(battle, DoubleBattle) and isinstance(attacking_mons, list):
-        ally_attacking_mon = battle.active_pokemon[
-            1 if attacker == attacking_mons[0] else 0
-        ]
+        pass
     for mon in attacking_mons if isinstance(attacking_mons, list) else [attacking_mons]:
         if (
             mon is not None
@@ -912,7 +910,6 @@ def calculate_base_power_mods(
         and num_fainted > 0
         and not abilities_suppressed
     ):
-        pow_mod = [4096, 4506, 4915, 5325, 5734, 6144]
         bp_mods.append(pow_mod[min(num_fainted, 5)])
 
     # ####################### Item Effects ########################
