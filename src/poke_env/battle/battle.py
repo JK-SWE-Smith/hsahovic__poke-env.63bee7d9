@@ -8,26 +8,26 @@ from poke_env.player.battle_order import DefaultBattleOrder, SingleBattleOrder
 
 
 class Battle(AbstractBattle):
-    def __init__(
-        self,
-        battle_tag: str,
-        username: str,
-        logger: Logger,
-        gen: int,
-        save_replays: Union[str, bool] = False,
-    ):
-        super(Battle, self).__init__(battle_tag, username, logger, save_replays, gen)
-
-        # Turn choice attributes
-        self._available_moves: List[Move] = []
-        self._available_switches: List[Pokemon] = []
+    def __init__(self, battle_tag: str, username: str, logger: Logger, gen: int,
+        save_replays: Union[str, bool]=False):
+        """TODO: Implement this function"""
+        AbstractBattle.__init__(self, battle_tag, username, logger, gen, save_replays)
+    
+        self._wait = False
+        self._available_moves = []
+        self._available_switches = []
         self._can_mega_evolve = False
         self._can_z_move = False
         self._can_dynamax = False
         self._can_tera = False
-        self._force_switch = False
         self._maybe_trapped = False
+        self._reviving = False
         self._trapped = False
+        self._force_switch = False
+        self._last_request = None
+        self._teampreview = False
+        self._max_team_size = 6
+        self._player_role = ""
 
     def clear_all_boosts(self):
         if self.active_pokemon is not None:
@@ -291,10 +291,6 @@ class Battle(AbstractBattle):
                 SingleBattleOrder(move, z_move=True)
                 for move in self.available_moves
                 if move in self.active_pokemon.available_z_moves
-            ]
-        if self.can_dynamax:
-            orders += [
-                SingleBattleOrder(move, dynamax=True) for move in self.available_moves
             ]
         if self.can_tera:
             orders += [
