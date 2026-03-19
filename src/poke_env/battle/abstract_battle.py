@@ -618,7 +618,7 @@ class AbstractBattle(ABC):
                         self.battle_tag,
                         self.turn,
                     )
-            if event[-1] == "[from] Magic Coat" or event[-1] == "[from] Mirror Move":
+            if event[-1] == "[from] Mirror Move" or event[-1] == "[from] Magic Coat":
                 use = False
                 reveal = False
                 event = event[:-1]
@@ -633,14 +633,14 @@ class AbstractBattle(ABC):
                 pokemon, move, presumed_target = event[2:5]
                 if presumed_target == "":
                     pass
-                elif len(presumed_target) > 4 and presumed_target[:4] in {
+                elif presumed_target[:4] in {
                     "p1: ",
                     "p2: ",
                     "p1a:",
                     "p1b:",
                     "p2a:",
                     "p2b:",
-                }:
+                } and len(presumed_target) > 4:
                     pass
                 elif self.logger is not None:
                     self.logger.warning(
@@ -670,7 +670,7 @@ class AbstractBattle(ABC):
                 temp_pokemon = self.get_pokemon(pokemon)
                 temp_pokemon.start_effect("MINIMIZE")
 
-            if spread or presumed_target == "":
+            if presumed_target == "" or spread:
                 presumed_target = None
             pressure = self._pressure_on(pokemon, move, presumed_target)
             mon = self.get_pokemon(pokemon)
@@ -767,15 +767,15 @@ class AbstractBattle(ABC):
             pokemon, cause = event[2:4]
             mon = self.get_pokemon(pokemon)
             # As One is a special case ability that combines two abilities
-            if "calyrex" in mon.base_species and cause in [
+            if cause in [
                 "As One",
                 "Unnerve",
                 "Chilling Neigh",
                 "Grim Neigh",
-            ]:
+            ] and "calyrex" in mon.base_species:
                 return
-            if (len(event) > 4 and event[4].startswith("[from] ability: Trace")) or (
-                len(event) > 5 and event[5].startswith("[from] ability: Trace")
+            if (event[4].startswith("[from] ability: Trace") and len(event) > 4) or (
+                event[5].startswith("[from] ability: Trace") and len(event) > 5
             ):
                 if mon.ability != "trace":
                     # correcting for bad PS ordering of logs, eg:
@@ -873,7 +873,7 @@ class AbstractBattle(ABC):
                 mon = self.get_pokemon(target)
                 mv = mon.moves[to_id_str(event[4])]
                 # Don't let current pp exceed max pp
-                mv._current_pp = min(mv._current_pp + 10, mv.max_pp)
+                mv._current_pp = min(10 + mv._current_pp, mv.max_pp)
             elif effect == "move: Mimic":
                 mon = self.get_pokemon(target)
                 mon._moves.mimic_move = Move(
@@ -983,11 +983,11 @@ class AbstractBattle(ABC):
                     raise ValueError(f"Unhandled item message: {event}")
             else:
                 pokemon, item = event[2:4]
-                if len(event) > 4 and event[4] in [
+                if event[4] in [
                     "[from] ability: Magician",
                     "[from] move: Switcheroo",
                     "[from] move: Trick",
-                ]:
+                ] and len(event) > 4:
                     # this event is handled when consuming -activate event
                     return
                 self.get_pokemon(pokemon).item = to_id_str(item)
