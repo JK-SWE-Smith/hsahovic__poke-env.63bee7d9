@@ -23,7 +23,7 @@ from poke_env.player.player import Player
 
 class RandomPlayer(Player):
     def choose_move(self, battle: AbstractBattle) -> BattleOrder:
-        return self.choose_random_move(battle)
+        return self.choose_move(battle)
 
 
 class MaxBasePowerPlayer(Player):
