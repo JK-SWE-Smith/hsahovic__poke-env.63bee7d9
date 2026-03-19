@@ -253,7 +253,6 @@ class DoubleBattle(AbstractBattle):
         pokemon_in = self.get_pokemon(pokemon_str, details=details)
         pokemon_in.switch_in()
         pokemon_in.set_hp_status(hp_status)
-        team[pokemon_identifier] = pokemon_in
 
     def _swap(self, pokemon_str: str, slot: str):
         player_identifier = pokemon_str.split(":")[0][:2]
