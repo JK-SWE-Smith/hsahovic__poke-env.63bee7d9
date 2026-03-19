@@ -811,7 +811,7 @@ class Player(ABC):
 
     @property
     def logger(self) -> Logger:
-        return self.ps_client.logger
+        return self.ps_client
 
     @property
     def username(self) -> str:
