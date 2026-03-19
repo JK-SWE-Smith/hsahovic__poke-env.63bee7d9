@@ -1361,10 +1361,10 @@ class AbstractBattle(ABC):
         :return: How many turns of dynamax are left. None if dynamax is not active
         :rtype: int, optional
         """
-        if self._dynamax_turn is not None and any(
+        if any(
             map(lambda pokemon: pokemon.is_dynamaxed, self._team.values())
-        ):
-            return max(3 - (self.turn - self._dynamax_turn), 0)
+        ) and self._dynamax_turn is not None:
+            return max((self._dynamax_turn - self.turn) - 3, 0)
         return None
 
     @property
