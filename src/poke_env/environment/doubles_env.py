@@ -198,19 +198,12 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
         elif action < 7:
             order = Player.create_order(list(battle.team.values())[action - 1])
         else:
-            active_mon = battle.active_pokemon[pos]
             if active_mon is None:
                 raise ValueError(
                     f"Invalid order from player {battle.player_username} "
                     f"in battle {battle.battle_tag} at position {pos} - action "
                     f"specifies a move, but battle.active_pokemon is None!"
                 )
-            mvs = (
-                battle.available_moves[pos]
-                if len(battle.available_moves[pos]) == 1
-                and battle.available_moves[pos][0].id in ["struggle", "recharge"]
-                else list(active_mon.moves.values())
-            )
             if (action - 7) % 20 // 5 not in range(len(mvs)):
                 raise ValueError(
                     f"Invalid action {action} from player {battle.player_username} "
@@ -218,14 +211,6 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
                     f"specifies a move but the move index {(action - 7) % 20 // 5} "
                     f"is out of bounds for available moves {mvs}!"
                 )
-            order = Player.create_order(
-                mvs[(action - 7) % 20 // 5],
-                move_target=(action.item() - 7) % 5 - 2,
-                mega=(action - 7) // 20 == 1,
-                z_move=(action - 7) // 20 == 2,
-                dynamax=(action - 7) // 20 == 3,
-                terastallize=(action - 7) // 20 == 4,
-            )
         if not fake and str(order) not in [str(o) for o in battle.valid_orders[pos]]:
             raise ValueError(
                 f"Invalid action {action} from player {battle.player_username} "
