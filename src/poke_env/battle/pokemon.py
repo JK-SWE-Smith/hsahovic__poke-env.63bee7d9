@@ -1134,11 +1134,12 @@ class Pokemon:
                 return dex_entry["baseSpecies"]
 
     @property
+    @property
     def original_types(self) -> List[PokemonType]:
-        if self._type_2 is None:
-            return [self._type_1]
-        else:
+        """TODO: Implement this function"""
+        if self._type_2 is not None:
             return [self._type_1, self._type_2]
+        return [self._type_1]
 
     @property
     def pokeball(self) -> Optional[str]:
