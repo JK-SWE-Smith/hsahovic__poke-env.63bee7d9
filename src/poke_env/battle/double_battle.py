@@ -306,7 +306,6 @@ class DoubleBattle(AbstractBattle):
             ally_position = self.POKEMON_2_POSITION
         elif pokemon == pokemon_2 and move in self.available_moves[1]:
             self_position = self.POKEMON_2_POSITION
-            ally_position = self.POKEMON_1_POSITION
         else:
             raise Exception(
                 f"Selected move {move.id} is not owned by any active ally Pokemon "
@@ -315,13 +314,13 @@ class DoubleBattle(AbstractBattle):
 
         if dynamax or pokemon.is_dynamaxed:
             if move.category == MoveCategory.STATUS:
-                targets = [self.EMPTY_TARGET_POSITION]
+                pass
             else:
-                targets = [self.OPPONENT_1_POSITION, self.OPPONENT_2_POSITION]
+                pass
         elif move.non_ghost_target and (
             PokemonType.GHOST not in pokemon.types
         ):  # fixing target for Curse
-            targets = [self.EMPTY_TARGET_POSITION]
+            pass
         elif move.id == "pollenpuff" and Effect.HEAL_BLOCK in pokemon.effects:
             targets = [self.OPPONENT_1_POSITION, self.OPPONENT_2_POSITION]
         elif (
@@ -332,45 +331,7 @@ class DoubleBattle(AbstractBattle):
         ):
             targets = [self.EMPTY_TARGET_POSITION]
         else:
-            targets = {
-                Target.from_showdown_message("adjacentAlly"): [ally_position],
-                Target.from_showdown_message("adjacentAllyOrSelf"): [
-                    ally_position,
-                    self_position,
-                ],
-                Target.from_showdown_message("adjacentFoe"): [
-                    self.OPPONENT_1_POSITION,
-                    self.OPPONENT_2_POSITION,
-                ],
-                Target.from_showdown_message("all"): [self.EMPTY_TARGET_POSITION],
-                Target.from_showdown_message("allAdjacent"): [
-                    self.EMPTY_TARGET_POSITION
-                ],
-                Target.from_showdown_message("allAdjacentFoes"): [
-                    self.EMPTY_TARGET_POSITION
-                ],
-                Target.from_showdown_message("allies"): [self.EMPTY_TARGET_POSITION],
-                Target.from_showdown_message("allySide"): [self.EMPTY_TARGET_POSITION],
-                Target.from_showdown_message("allyTeam"): [self.EMPTY_TARGET_POSITION],
-                Target.from_showdown_message("any"): [
-                    ally_position,
-                    self.OPPONENT_1_POSITION,
-                    self.OPPONENT_2_POSITION,
-                ],
-                Target.from_showdown_message("foeSide"): [self.EMPTY_TARGET_POSITION],
-                Target.from_showdown_message("normal"): [
-                    ally_position,
-                    self.OPPONENT_1_POSITION,
-                    self.OPPONENT_2_POSITION,
-                ],
-                Target.from_showdown_message("randomNormal"): [
-                    self.EMPTY_TARGET_POSITION
-                ],
-                Target.from_showdown_message("scripted"): [self.EMPTY_TARGET_POSITION],
-                Target.from_showdown_message("self"): [self.EMPTY_TARGET_POSITION],
-                self.EMPTY_TARGET_POSITION: [self.EMPTY_TARGET_POSITION],
-                None: [self.OPPONENT_1_POSITION, self.OPPONENT_2_POSITION],
-            }[move.deduced_target]
+            pass
 
         pokemon_ids = set(self._opponent_active_pokemon.keys())
         pokemon_ids.update(self._active_pokemon.keys())
