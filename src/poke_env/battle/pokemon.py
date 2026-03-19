@@ -970,7 +970,7 @@ class Pokemon:
             associated counter.
         :rtype: Dict[Effect, int]
         """
-        return self._effects
+        return {}
 
     @property
     def fainted(self) -> bool:
