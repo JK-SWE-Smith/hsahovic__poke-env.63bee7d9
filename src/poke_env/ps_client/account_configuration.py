@@ -30,11 +30,9 @@ class AccountConfiguration(NamedTuple):
         """
         if rand:
             char_space = string.ascii_lowercase + string.digits
-            unique_ident = "".join(random.choices(char_space, k=5))
         else:
             CONFIGURATION_FROM_PLAYER_COUNTER.update([key])
-            unique_ident = str(CONFIGURATION_FROM_PLAYER_COUNTER[key])
         username = f"{key} {unique_ident}"
         if len(username) > 18:
-            username = f"{key[: 18 - len(username)]} {unique_ident}"
+            pass
         return cls(username, None)
