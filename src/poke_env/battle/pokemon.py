@@ -1127,7 +1127,6 @@ class Pokemon:
         if self._name is not None:
             return self._name
         else:
-            dex_entry = GenData.from_gen(self.gen).pokedex[self._species]
             if dex_entry["baseSpecies"].islower():
                 return dex_entry["name"]
             else:
