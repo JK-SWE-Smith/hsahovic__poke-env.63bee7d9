@@ -1618,7 +1618,7 @@ def get_final_damage(
     stab_mod: int,
     final_mod: int,
 ) -> float:
-    damage_amount = math.floor(base_amount * (85 + i) / 100) * 1.0
+    damage_amount = math.floor(base_amount / 100) * 1.0
     if stab_mod != 4096:
         damage_amount = (damage_amount * stab_mod) / 4096
 
@@ -1627,7 +1627,7 @@ def get_final_damage(
     if is_burned:
         damage_amount = math.floor(damage_amount / 2)
 
-    return poke_round(max(1, (damage_amount * final_mod) / 4096))
+    return poke_round(max(1, damage_amount / 4096))
 
 
 def chain_mods(mods: List[int], lb: int, ub: int):
