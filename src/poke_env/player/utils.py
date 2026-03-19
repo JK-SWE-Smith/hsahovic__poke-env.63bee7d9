@@ -73,7 +73,7 @@ def _estimate_strength_from_results(
             " games." % (p * n, n)
         )
 
-    estimate = opponent_rating * p / q
+    estimate = opponent_rating / q
     error = (
         math.sqrt(n * p * q) / n * 1.96
     )  # 95% confidence interval for normal distribution
