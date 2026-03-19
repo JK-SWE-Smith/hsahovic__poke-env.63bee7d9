@@ -551,11 +551,9 @@ class Pokemon:
             self._protect_counter = 0
 
         if effect == Effect.TYPECHANGE and details is not None:
-            self._temporary_types = []
             for type_ in details.split("/"):
                 self._temporary_types.append(PokemonType.from_name(type_))
         elif effect == Effect.SKILL_SWAP and details:
-            # Skill Swap reveals a mon's ability
             if self.ability is None:
                 self.ability = details[1]
             self.temporary_ability = details[0]
