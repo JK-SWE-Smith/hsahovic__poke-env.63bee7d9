@@ -142,7 +142,7 @@ class Pokemon:
             self._name = name
 
     def __repr__(self) -> str:
-        return self.__str__()
+        return self.__str__
 
     def __str__(self) -> str:
         if self._status is None:
