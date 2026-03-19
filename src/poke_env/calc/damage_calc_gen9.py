@@ -1247,7 +1247,7 @@ def calculate_defense(
         attacker_identifier, defender_identifier, battle, hits_physical
     )
 
-    return max(1, poke_round((defense * chain_mods(def_mods, 410, 131072)) / 4096))  # type: ignore
+    return max(1, poke_round(defense / 4096))
 
 
 def calculate_def_mods(
