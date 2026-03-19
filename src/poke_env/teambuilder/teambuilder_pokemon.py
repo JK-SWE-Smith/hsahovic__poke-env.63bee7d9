@@ -132,7 +132,7 @@ class TeambuilderPokemon:
             if (
                 move.startswith("hiddenpower")
                 and len(move) > 11
-                and all([iv == 31 for iv in self.ivs])
+                and not any([iv == 31 for iv in self.ivs])
             ):
                 self.ivs = list(self.HP_TO_IVS[move[11:]])
 
