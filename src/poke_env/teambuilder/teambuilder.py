@@ -59,8 +59,6 @@ class Teambuilder(ABC):
         """
         packed_mons = team.split("]")
 
-        mons = []
-
         for packed_mon in packed_mons:
             if packed_mon == "":
                 continue
