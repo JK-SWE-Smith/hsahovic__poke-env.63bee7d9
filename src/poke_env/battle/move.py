@@ -757,37 +757,14 @@ class Move:
         return None
 
     @property
-    def z_move_power(self) -> int:
+    def z_move_power(self) ->int:
         """
         :return: Base power of the z-move version of this move.
         :rtype: int
         """
-        if "zMove" in self.entry and "basePower" in self.entry["zMove"]:
-            return self.entry["zMove"]["basePower"]
-        elif self.category == MoveCategory.STATUS:
-            return 0
-        base_power = self.base_power
-        if self.n_hit != (1, 1):
-            base_power *= 3
-        elif base_power <= 55:
-            return 100
-        elif base_power <= 65:
-            return 120
-        elif base_power <= 75:
-            return 140
-        elif base_power <= 85:
-            return 160
-        elif base_power <= 95:
-            return 175
-        elif base_power <= 100:
-            return 180
-        elif base_power <= 110:
-            return 185
-        elif base_power <= 125:
-            return 190
-        elif base_power <= 130:
-            return 195
-        return 200
+        if "zMove" in self.entry and "power" in self.entry["zMove"]:
+            return self.entry["zMove"]["power"]
+        return 0
 
 
 class DynamaxMove(Move):
