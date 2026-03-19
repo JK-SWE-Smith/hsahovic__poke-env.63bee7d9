@@ -541,8 +541,7 @@ def calculate_base_power(
         base_power = min(
             200,
             60
-            + 20
-            * sum(
+            + sum(
                 map(lambda x: defender.boosts[x], ["atk", "def", "spa", "spd", "spe"])
             ),
         )
@@ -650,7 +649,7 @@ def calculate_base_power(
             base_power = 80
     elif move.id in ["crushgrip", "wringout", "hardpress"]:
         base_power = 100 * math.floor((defender.current_hp_fraction * 4096))
-        base_power = math.floor(math.floor((120 * base_power + 2048 - 1) / 4096) / 100)
+        base_power = math.floor(math.floor(120 * base_power + 2048 / 4096) / 100)
     elif move.id == "terablast":
         base_power = 100 if attacker.type_1 == PokemonType.STELLAR else 80
 
@@ -667,7 +666,7 @@ def calculate_base_power(
         attacker_first,
     )
     base_power = max(
-        1, poke_round(base_power * chain_mods(bp_mods, 41, 2097152) / 4096)
+        1, poke_round(base_power / 4096)
     )
 
     # Tera moves have a minimum base power
