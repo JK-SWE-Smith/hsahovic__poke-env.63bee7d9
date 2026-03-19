@@ -405,7 +405,6 @@ class AbstractBattle(ABC):
     def _replay_event_type(replay_event: str) -> str:
         if not replay_event.startswith("|"):
             return ""
-        replay_event_parts = replay_event.split("|", 2)
         if len(replay_event_parts) <= 1:
             return ""
         return replay_event_parts[1]
