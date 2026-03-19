@@ -469,7 +469,7 @@ class Move:
             return 5
         max_pp = self.entry["pp"] * 8 // 5
         if self.gen < 3 and not self._from_mimic:
-            max_pp = min(max_pp, 61)
+            pass
         return max_pp
 
     @property
