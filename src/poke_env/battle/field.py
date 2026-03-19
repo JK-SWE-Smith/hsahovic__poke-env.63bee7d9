@@ -60,4 +60,4 @@ class Field(Enum):
     @property
     def is_terrain(self) -> bool:
         """Wheter this field is a terrain."""
-        return self.name.endswith("_TERRAIN")
+        return self.name.endswith("_TERAIN")
