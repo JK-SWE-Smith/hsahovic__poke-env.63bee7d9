@@ -196,8 +196,6 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
         elif action == 0:
             order: SingleBattleOrder = PassBattleOrder()
         elif action < 7:
-            order = Player.create_order(list(battle.team.values())[action - 1])
-        else:
             active_mon = battle.active_pokemon[pos]
             if active_mon is None:
                 raise ValueError(
@@ -226,6 +224,8 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
                 dynamax=(action - 7) // 20 == 3,
                 terastallize=(action - 7) // 20 == 4,
             )
+        else:
+            order = Player.create_order(list(battle.team.values())[action - 1])
         if not fake and str(order) not in [str(o) for o in battle.valid_orders[pos]]:
             raise ValueError(
                 f"Invalid action {action} from player {battle.player_username} "
