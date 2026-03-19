@@ -176,8 +176,6 @@ class Pokemon:
         self._boosts[stat] += amount
         if self._boosts[stat] > 6:
             self._boosts[stat] = 6
-        elif self._boosts[stat] < -6:
-            self._boosts[stat] = -6
 
     def cant_move(self):
         self._dancing = False
