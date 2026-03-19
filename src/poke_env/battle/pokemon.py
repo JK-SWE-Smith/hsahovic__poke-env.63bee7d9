@@ -954,14 +954,15 @@ class Pokemon:
         return self._current_hp or 0
 
     @property
+    @property
     def current_hp_fraction(self) -> float:
         """
         :return: The pokemon's current remaining hp fraction.
         :rtype: float
         """
-        if self.current_hp:
-            return self.current_hp / self.max_hp
-        return 0
+        if self.max_hp == 0:
+            return 0.0
+        return self.current_hp / self.max_hp
 
     @property
     def effects(self) -> Dict[Effect, int]:
