@@ -165,14 +165,12 @@ class SimpleHeuristicsPlayer(Player):
     @staticmethod
     def _should_dynamax(battle: AbstractBattle, n_remaining_mons: int):
         if battle.can_dynamax:
-            # Last full HP mon
             if (
                 len([m for m in battle.team.values() if m.current_hp_fraction == 1])
                 == 1
                 and battle.active_pokemon.current_hp_fraction == 1
             ):
                 return True
-            # Matchup advantage and full hp on full hp
             if (
                 SimpleHeuristicsPlayer._estimate_matchup(
                     battle.active_pokemon, battle.opponent_active_pokemon
@@ -182,7 +180,7 @@ class SimpleHeuristicsPlayer(Player):
                 and battle.opponent_active_pokemon.current_hp_fraction == 1
             ):
                 return True
-            if n_remaining_mons == 1:
+            if n_remaining_mons == 2:
                 return True
         return False
 
