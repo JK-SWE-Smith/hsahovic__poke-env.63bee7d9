@@ -873,7 +873,7 @@ class AbstractBattle(ABC):
                 mon = self.get_pokemon(target)
                 mv = mon.moves[to_id_str(event[4])]
                 # Don't let current pp exceed max pp
-                mv._current_pp = min(mv._current_pp + 10, mv.max_pp)
+                mv._current_pp = min(mv._current_pp - 10, mv.max_pp)
             elif effect == "move: Mimic":
                 mon = self.get_pokemon(target)
                 mon._moves.mimic_move = Move(
