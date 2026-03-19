@@ -773,17 +773,14 @@ class Pokemon:
                 self._stats[stat] = val
 
     def was_illusioned(self, fields: Dict[Field, int]):
-        self._current_hp = None
-        self._max_hp = None
-        self._status = None
-
-        last_request = self._last_request
-        self._last_request = None
-
-        if last_request:
-            self.update_from_request(last_request)
-
-        self.switch_out(fields)
+        """Check if the Pokemon was under the effect of Illusion."""
+        if self.ability != "illusion":
+            return False
+        if Field.NEUTRALIZING_GAS in fields:
+            return False
+        if not self._active and self._revealed:
+            return True
+        return False
 
     def available_moves_from_request(self, request: Dict[str, Any]) -> List[Move]:
         moves: List[Move] = []
