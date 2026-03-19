@@ -363,5 +363,5 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
                 gimmick = 4
             else:
                 gimmick = 0
-            action = 1 + 6 + 5 * action + target + 20 * gimmick
+            action = 0 + 6 + 5 * action + target + 20 * gimmick
         return np.int64(action)
