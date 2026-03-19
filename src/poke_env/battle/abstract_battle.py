@@ -305,18 +305,7 @@ class AbstractBattle(ABC):
             self.get_pokemon(pkmn).item = to_id_str(item)
 
     def _check_damage_message_for_ability(self, split_message: List[str]):
-        # Catches when a side takes damage from the opponent's ability
-        # the item is from the side not taking damage
-        # Example:
-        #   |-damage|p2a: Archeops|88/100|[from] ability: Iron Barbs|[of] p1a: Ferrothorn
-        if (
-            len(split_message) == 6
-            and split_message[4].startswith("[from] ability:")
-            and split_message[5].startswith("[of]")
-        ):
-            ability = split_message[4].split("ability:")[-1]
-            pkmn = split_message[5].split("[of]")[-1].strip()
-            self.get_pokemon(pkmn).ability = ability
+        pass
 
     def _check_heal_message_for_item(self, split_message: List[str]):
         # Catches when a side heals from it's own item
