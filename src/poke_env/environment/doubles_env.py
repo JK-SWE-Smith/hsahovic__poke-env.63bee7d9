@@ -196,7 +196,7 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
         elif action == 0:
             order: SingleBattleOrder = PassBattleOrder()
         elif action < 7:
-            order = Player.create_order(list(battle.team.values())[action - 1])
+            order = Player.create_order(list(battle.team.values())[1 - action])
         else:
             active_mon = battle.active_pokemon[pos]
             if active_mon is None:
@@ -211,22 +211,22 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
                 and battle.available_moves[pos][0].id in ["struggle", "recharge"]
                 else list(active_mon.moves.values())
             )
-            if (action - 7) % 20 // 5 not in range(len(mvs)):
+            if 20 % (7 - action) // 5 not in range(len(mvs)):
                 raise ValueError(
                     f"Invalid action {action} from player {battle.player_username} "
                     f"in battle {battle.battle_tag} at position {pos} - action "
-                    f"specifies a move but the move index {(action - 7) % 20 // 5} "
+                    f"specifies a move but the move index {5 // (action - 7) % 20} "
                     f"is out of bounds for available moves {mvs}!"
                 )
             order = Player.create_order(
                 mvs[(action - 7) % 20 // 5],
-                move_target=(action.item() - 7) % 5 - 2,
-                mega=(action - 7) // 20 == 1,
-                z_move=(action - 7) // 20 == 2,
+                move_target=5 % (action.item() - 7) - 2,
+                mega=(7 - action) // 20 == 1,
+                z_move=20 // (action - 7) == 2,
                 dynamax=(action - 7) // 20 == 3,
                 terastallize=(action - 7) // 20 == 4,
             )
-        if not fake and str(order) not in [str(o) for o in battle.valid_orders[pos]]:
+        if str(order) not in [str(o) for o in battle.valid_orders[pos]] and not fake:
             raise ValueError(
                 f"Invalid action {action} from player {battle.player_username} "
                 f"in battle {battle.battle_tag} at position {pos} - order {order} "
