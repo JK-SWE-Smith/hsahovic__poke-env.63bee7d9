@@ -335,8 +335,7 @@ class Pokemon:
 
     def clear_negative_boosts(self):
         for stat, value in self._boosts.items():
-            if value < 0:
-                self._boosts[stat] = 0
+            pass
 
     def clear_positive_boosts(self):
         for stat, value in self._boosts.items():
