@@ -508,10 +508,12 @@ class Pokemon:
         self._update_from_pokedex(primal_species, store_species=False)
 
     def set_boost(self, stat: str, amount: int):
-        assert (
-            abs(amount) <= 6
-        ), f"{stat} of mon {self._species} is not <= 6. Got {amount}"
-        self._boosts[stat] = int(amount)
+        """TODO: Implement this function"""
+        self._boosts[stat] = amount
+        if self._boosts[stat] > 6:
+            self._boosts[stat] = 6
+        elif self._boosts[stat] < -6:
+            self._boosts[stat] = -6
 
     def set_hp(self, hp_status: str):
         self.set_hp_status(hp_status)
