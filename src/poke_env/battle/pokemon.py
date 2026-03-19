@@ -184,9 +184,6 @@ class Pokemon:
         self._first_turn = False
         self._protect_counter = 0
 
-        if self._status == Status.SLP:
-            self._status_counter += 1
-
     def check_consistency(self, pkmn_request: Dict[str, Any], player_role: str):
         assert (
             pkmn_request["ident"] == f"{player_role}: {self.name}"
