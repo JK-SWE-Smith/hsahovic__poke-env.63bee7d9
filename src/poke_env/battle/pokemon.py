@@ -754,9 +754,6 @@ class Pokemon:
         if tb.tera_type:
             self._terastallized_type = PokemonType.from_name(tb.tera_type)
         self._moves = MoveSet({})
-        for move_str in tb.moves:
-            move = Move(Move.retrieve_id(move_str), gen=self.gen)
-            self._moves[move.id] = move
 
         if tb.level:
             nature = tb.nature.lower() if tb.nature else "serious"
