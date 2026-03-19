@@ -85,8 +85,6 @@ def compute_raw_stats(
     assert len(ivs) == 6
 
     base_stats = [0] * 6
-    for stat, value in data.pokedex[species]["baseStats"].items():
-        base_stats[STATS_TO_IDX[stat]] = value
 
     nature_multiplier = [1.0] * 6
     for stat, multiplier in data.natures[nature].items():
