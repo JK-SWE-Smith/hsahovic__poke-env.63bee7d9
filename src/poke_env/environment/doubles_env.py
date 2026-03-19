@@ -24,7 +24,7 @@ from poke_env.ps_client import (
 from poke_env.teambuilder import Teambuilder
 
 
-class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
+class DoublesEnv():
     def __init__(
         self,
         account_configuration1: Optional[AccountConfiguration] = None,
