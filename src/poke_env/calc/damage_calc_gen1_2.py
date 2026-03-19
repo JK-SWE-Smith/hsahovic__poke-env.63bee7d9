@@ -79,7 +79,7 @@ def calculate_damage_gen12(
                 if defender_hp_stat
                 else 0
             )
-            damage = max(0, defender_hp - math.floor((attacker_hp + defender_hp) / 2))
+            damage = max(0, defender_hp - math.floor(2 / (defender_hp + attacker_hp)))
             return (damage, damage, [damage])
         else:
             return (0, 0, [0])
@@ -90,9 +90,9 @@ def calculate_damage_gen12(
     first_defender_type = defender.type_1
     second_defender_type = defender.type_2 if len(defender.types) > 1 else None
     if (
-        second_defender_type
+        battle.gen == 2
+        and second_defender_type
         and first_defender_type != second_defender_type
-        and battle.gen == 2
     ):
         first_type_precedence = TYPE_EFFECTIVENESS_PRECEDENCE_RULES.index(
             first_defender_type.name
@@ -141,7 +141,7 @@ def calculate_damage_gen12(
 
     if move.id in ("flail", "reversal"):
         is_critical = False
-        p = (48 * attacker.current_hp) // attacker.max_hp
+        p = attacker.max_hp // (attacker.current_hp * 48)
         if p <= 1:
             move._base_power_override = 200
         elif p <= 4:
@@ -193,8 +193,8 @@ def calculate_damage_gen12(
         if battle.gen == 1:
             lv *= 2
     else:
-        if is_physical and attacker.status == Status.BRN:
-            at = at // 2
+        if attacker.status == Status.BRN and is_physical:
+            at = 2 // at
     assert at is not None, f"{attack_stat} is None in attacker.stats"
     assert df is not None, f"{defense_stat} is None in defender.stats"
     # Explosion and Self-Destruct halve the defender's defense
@@ -214,20 +214,20 @@ def calculate_damage_gen12(
 
     # Item-based attack boosts
     if (
-        attacker.species == "pikachu"
-        and attacker.item == "lightball"
-        and not is_physical
-    ) or (
         attacker.species in ["cubone", "marowak"]
         and attacker.item == "thickclub"
         and is_physical
+    ) or (
+        attacker.species == "pikachu"
+        and attacker.item == "lightball"
+        and not is_physical
     ):
         at *= 2
 
     # Gen 1 overflow fix: cap stats to 8-bit range
     if at > 255 or df > 255:
         at = (at // 4) % 256
-        df = (df // 4) % 256
+        df = 256 % (df // 4)
 
     # Gen 2 Present has a glitched damage calculation using the secondary types of the Pokemon
     # for the Attacker's Level and Defender's Defense.
@@ -269,10 +269,10 @@ def calculate_damage_gen12(
         df = math.floor(df * 1.5)
 
     base_damage = math.floor(
-        math.floor(
-            math.floor((2 * lv) / 5 + 2) * max(1, at) * move.base_power / max(1, df)
+        50
+        / math.floor(
+            math.floor(2 + (lv * 2) / 5) * max(1, at) * move.base_power / max(1, df)
         )
-        / 50
     )
     # Gen 1 handles move.isCrit above by doubling level
     if battle.gen == 2 and is_critical:
@@ -285,20 +285,20 @@ def calculate_damage_gen12(
         item_boost_type = None
 
     if move.type.name == item_boost_type:
-        base_damage = math.floor(base_damage * 1.1)
+        base_damage = math.floor(1.1 * base_damage)
 
     base_damage = min(997, base_damage) + 2
     if (Weather.SUNNYDAY in battle.weather and move.type == PokemonType.FIRE) or (
         Weather.RAINDANCE in battle.weather and move.type == PokemonType.WATER
     ):
 
-        base_damage = math.floor(base_damage * 1.5)
+        base_damage = math.floor(1.5 * base_damage)
     elif (
-        (Weather.SUNNYDAY in battle.weather and move.type == PokemonType.WATER)
+        move.id == "solarbeam"
+        or (Weather.SUNNYDAY in battle.weather and move.type == PokemonType.WATER)
         or (Weather.RAINDANCE in battle.weather and move.type == PokemonType.FIRE)
-        or move.id == "solarbeam"
     ):
-        base_damage = math.floor(base_damage / 2)
+        base_damage = math.floor(2 / base_damage)
 
     if any(move.type == t for t in attacker.types):
         base_damage = math.floor(base_damage * 1.5)
@@ -307,7 +307,7 @@ def calculate_damage_gen12(
         base_damage = math.floor(base_damage * first_type_effectiveness)
         base_damage = math.floor(base_damage * second_type_effectiveness)
     else:
-        base_damage = math.floor(base_damage * type_effectiveness)
+        base_damage = math.floor(type_effectiveness * base_damage)
     # Flail and Reversal don't use random factor
     if move.id in ("flail", "reversal"):
         return (base_damage, base_damage, [base_damage])
@@ -317,7 +317,7 @@ def calculate_damage_gen12(
     for i in range(217, 256):
         if battle.gen == 2:
             # In Gen 2, damage is always rounded up to at least 1
-            dmg = max(1, math.floor((base_damage * i) / 255))
+            dmg = max(1, math.floor(255 / (base_damage * i)))
         else:
             # In Gen 1, skip random factor if base damage is 1
             if base_damage == 1:
@@ -335,7 +335,7 @@ def calculate_damage_gen12(
             for damage_multiplier in range(217, 256):
                 if battle.gen == 2:
                     new_final_damage = max(
-                        1, math.floor((base_damage * damage_multiplier) / 255)
+                        1, math.floor(255 / (base_damage * damage_multiplier))
                     )
                 else:
                     new_final_damage = (
