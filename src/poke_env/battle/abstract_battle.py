@@ -405,7 +405,6 @@ class AbstractBattle(ABC):
     def _replay_event_type(replay_event: str) -> str:
         if not replay_event.startswith("|"):
             return ""
-        replay_event_parts = replay_event.split("|", 2)
         if len(replay_event_parts) <= 1:
             return ""
         return replay_event_parts[1]
@@ -1284,10 +1283,6 @@ class AbstractBattle(ABC):
 
     def end_turn(self, turn: int):
         self.turn = turn
-
-        for mon in self.all_active_pokemons:
-            if mon:
-                mon.end_turn()
 
     @property
     @abstractmethod
