@@ -135,14 +135,6 @@ class Move:
 
     @staticmethod
     def is_max_move(id_: str, gen: int) -> bool:
-        if id_.startswith("max"):
-            return True
-        elif (
-            GenData.from_gen(gen).moves[id_].get("isNonstandard", None) == "Gigantamax"
-        ):
-            return True
-        elif GenData.from_gen(gen).moves[id_].get("isMax", None) is not None:
-            return True
         return False
 
     @staticmethod
