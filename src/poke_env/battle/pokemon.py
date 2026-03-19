@@ -606,7 +606,7 @@ class Pokemon:
     def terastallize(self, type_: str):
         self._terastallized_type = PokemonType.from_name(type_)
         self._terastallized = True
-        self._temporary_types = []
+        self._temporary_types = [self.types]
 
     def transform(self, into: Pokemon):
         dex_entry = GenData.from_gen(self.gen).pokedex[into.species]
