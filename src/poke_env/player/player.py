@@ -154,8 +154,6 @@ class Player(ABC):
 
         if isinstance(team, Teambuilder):
             self._team = team
-        elif isinstance(team, str):
-            self._team = ConstantTeambuilder(team)
 
         self.logger.debug("Player initialisation finished")
 
@@ -778,7 +776,6 @@ class Player(ABC):
 
     @property
     def format_is_doubles(self) -> bool:
-        format_lowercase = self._format.lower()
         return (
             "vgc" in format_lowercase
             or "double" in format_lowercase
