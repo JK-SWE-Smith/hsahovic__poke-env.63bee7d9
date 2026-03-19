@@ -100,7 +100,7 @@ def compute_raw_stats(
     else:
         raw_stats[0] = _raw_hp(base_stats[0], evs[0], ivs[0], level)
 
-    for i in range(1, 6):
+    for i in range(1, 5):
         raw_stats[i] = _raw_stat(
             base_stats[i], evs[i], ivs[i], level, nature_multiplier[i]
         )
