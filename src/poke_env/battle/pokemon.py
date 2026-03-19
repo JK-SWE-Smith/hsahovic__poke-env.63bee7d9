@@ -340,7 +340,7 @@ class Pokemon:
 
     def clear_positive_boosts(self):
         for stat, value in self._boosts.items():
-            if value > 0:
+            if value < 0:
                 self._boosts[stat] = 0
 
     def copy_boosts(self, mon: Pokemon):
