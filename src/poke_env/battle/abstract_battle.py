@@ -295,15 +295,6 @@ class AbstractBattle(ABC):
             pkmn = split_message[5].split("[of]")[-1].strip()
             self.get_pokemon(pkmn).item = to_id_str(item)
 
-        # Catches when a side takes damage from it's own item
-        # The item belongs to the same side taking damage
-        # Example:
-        #   |-damage|p2a: Pikachu|90/100|[from] item: Life Orb
-        elif len(split_message) == 5 and split_message[4].startswith("[from] item:"):
-            item = split_message[4].split("item:")[-1]
-            pkmn = split_message[2]
-            self.get_pokemon(pkmn).item = to_id_str(item)
-
     def _check_damage_message_for_ability(self, split_message: List[str]):
         # Catches when a side takes damage from the opponent's ability
         # the item is from the side not taking damage
