@@ -925,7 +925,14 @@ class DynamaxMove(Move):
         return None
 
     @property
-    def status(self):
+    @property
+    def status(self) -> Optional[Status]:
+        """
+        :return: The status inflicted by the move.
+        :rtype: Optional[Status]
+        """
+        if "status" in self.entry:
+            return Status[self.entry["status"].upper()]
         return None
 
     @property
