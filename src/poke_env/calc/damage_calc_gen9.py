@@ -86,9 +86,6 @@ def calculate_damage(
             else MoveCategory.SPECIAL
         )
 
-    if move_category == MoveCategory.STATUS and not move.id == "naturepower":
-        return 0, 0
-
     if flags.get("punch", 0) and attacker.item == "punchingglove":
         flags["contact"] = 0
 
@@ -156,64 +153,10 @@ def calculate_damage(
         defender_weight *= 0.5
     elif defender_ability == "heavymetal":
         defender_weight *= 2
-    if defender.item == "floatstone":
-        defender_weight *= 0.5
 
     # NOTE: no support for technoblast or multiattack or naturalgift, or aurawheel
     move_type: Optional[PokemonType] = move.type
     move_target: Target = move.target if move.target is not None else Target.SELF
-    if move.id == "weatherball":
-        if Weather.SUNNYDAY in battle.weather and attacker.item != "utilityumbrella":
-            move_type = PokemonType.FIRE
-        elif Weather.RAINDANCE in battle.weather and attacker.item != "utilityumbrella":
-            move_type = PokemonType.WATER
-        elif Weather.SANDSTORM in battle.weather:
-            move_type = PokemonType.ROCK
-        elif Weather.HAIL in battle.weather or Weather.SNOW in battle.weather:
-            move_type = PokemonType.ICE
-        else:
-            move_type = PokemonType.NORMAL
-    elif move.id == "judgment" and attacker.item and attacker.item.endswith("plate"):
-        move_type = get_item_boost_type(attacker.item)
-    elif move.id == "naturepower" or (
-        move.id == "terrainpulse" and battle.is_grounded(attacker)
-    ):
-        if Field.ELECTRIC_TERRAIN in battle.fields:
-            move_type = PokemonType.ELECTRIC
-        elif Field.GRASSY_TERRAIN in battle.fields:
-            move_type = PokemonType.GRASS
-        elif Field.MISTY_TERRAIN in battle.fields:
-            move_type = PokemonType.FAIRY
-        elif Field.PSYCHIC_TERRAIN in battle.fields:
-            move_type = PokemonType.PSYCHIC
-        else:
-            move_type = PokemonType.NORMAL
-    elif move.id == "revelationdance":
-        move_type = attacker.type_1
-    elif move.id == "ragingbull":
-        if attacker.species == "taurospaldeacombat":
-            move_type = PokemonType.FIGHTING
-        elif attacker.species == "taurospaldeablaze":
-            move_type = PokemonType.FIRE
-        elif attacker.species == "taurospaldeaaqua":
-            move_type = PokemonType.WATER
-
-        flags["ignorescreens"] = 1
-    elif move.id == "ivycudgel":
-        if attacker.species == "ogerponcornerstone":
-            move_type = PokemonType.ROCK
-        elif attacker.species == "ogerponhearthflame":
-            move_type = PokemonType.FIRE
-        elif attacker.species == "ogerponwellspring":
-            move_type = PokemonType.WATER
-    elif move.id == "terastarstorm" and attacker.species == "terapagosstellar":
-        move_target = Target.ALL_ADJACENT_FOES
-        move_type = PokemonType.STELLAR
-    elif move.id in ["brickbreak", "psychicfangs"]:
-        flags["ignorescreens"] = 1
-    # NOTE: had to add this; not present in showdown file
-    elif move.id == "expandingforce" and Field.PSYCHIC_TERRAIN in battle.fields:
-        move_target = Target.ALL_ADJACENT_FOES
 
     has_ate_ability_type_change = False  # measures whether the move type has changed by an -ate ability (eg pixilate)
     no_type_change = move.id in {
@@ -229,23 +172,7 @@ def calculate_damage(
     } or (move.id == "terablast" and attacker.is_terastallized)
 
     if not no_type_change:
-        if attacker_ability == "aerilate" and move_type == PokemonType.NORMAL:
-            move_type = PokemonType.FLYING
-            has_ate_ability_type_change = True
-        elif attacker_ability == "galvanize" and move_type == PokemonType.NORMAL:
-            move_type = PokemonType.ELECTRIC
-            has_ate_ability_type_change = True
-        elif attacker_ability == "liquidvoice" and flags.get("sound", 0) == 1:
-            move_type = PokemonType.WATER
-        elif attacker_ability == "pixilate" and move_type == PokemonType.NORMAL:
-            move_type = PokemonType.FAIRY
-            has_ate_ability_type_change = True
-        elif attacker_ability == "refrigerate" and move_type == PokemonType.NORMAL:
-            move_type = PokemonType.ICE
-            has_ate_ability_type_change = True
-        elif attacker_ability == "normalize":
-            move_type = PokemonType.NORMAL
-            has_ate_ability_type_change = True
+        pass
 
     if move.id == "terablast" and attacker.is_terastallized:
         move_type = attacker.type_1
@@ -281,13 +208,6 @@ def calculate_damage(
 
     type_effectiveness = first_type_effectiveness * second_type_effectiveness
 
-    if (
-        type_effectiveness == 0
-        and move_type == PokemonType.GROUND
-        and defender.item == "ironball"
-    ):
-        type_effectiveness = 1
-
     if type_effectiveness == 0 and move.id == "thousandarrows":
         type_effectiveness = 1
 
@@ -317,70 +237,6 @@ def calculate_damage(
 
     if move_type == PokemonType.STELLAR:
         type_effectiveness = 2 if defender.is_terastallized else 1
-
-    if defender_ability == "terashell" and defender.current_hp_fraction == 100:
-        type_effectiveness = 0.5
-
-    if defender_ability == "wonderguard" and type_effectiveness <= 1:
-        return 0, 0
-    elif move_type == PokemonType.GRASS and defender_ability == "sapsipper":
-        return 0, 0
-    elif move_type == PokemonType.FIRE and defender_ability in [
-        "flashfire",
-        "wellbakedbody",
-    ]:
-        return 0, 0
-    elif move_type == PokemonType.WATER and defender_ability in [
-        "dryskin",
-        "stormdrain",
-        "waterabsorb",
-    ]:
-        return 0, 0
-    elif move_type == PokemonType.ELECTRIC and defender_ability in [
-        "lightningrod",
-        "motordrive",
-        "voltabsorb",
-    ]:
-        return 0, 0
-    elif (
-        move_type == PokemonType.GROUND
-        and Field.GRAVITY not in battle.fields
-        and not move.id == "thousandarrows"
-        and not defender.item == "ironball"
-        and defender.ability == "levitate"
-    ):
-        return 0, 0
-    elif flags.get("bullet", 0) == 1 and defender_ability == "bulletproof":
-        return 0, 0
-    elif (
-        flags.get("sound", 0) == 1
-        and not move.id == "clangoroussoul"
-        and defender_ability == "soundproof"
-    ):
-        return 0, 0
-    elif move.priority > 0 and defender_ability in [
-        "queenlymajesty",
-        "dazzling",
-        "armortail",
-    ]:
-        return 0, 0
-    elif move_type == PokemonType.GROUND and defender_ability == "eartheater":
-        return 0, 0
-    elif flags.get("wind", 0) == 1 and defender_ability == "windrider":
-        return 0, 0
-    elif (
-        move_type == PokemonType.GROUND
-        and move.id != "thousandarrows"
-        and Field.GRAVITY not in battle.fields
-        and defender.item == "airballoon"
-    ):
-        return 0, 0
-    elif (
-        move_priority > 0
-        and Field.PSYCHIC_TERRAIN in battle.fields
-        and battle.is_grounded(defender)
-    ):
-        return 0, 0
 
     if move.id in ["seismictoss", "nightshade"]:
         return attacker.level, attacker.level
