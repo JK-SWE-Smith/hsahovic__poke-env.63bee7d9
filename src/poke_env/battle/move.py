@@ -323,11 +323,6 @@ class Move:
             constant.
         :rtype: float
         """
-
-        if self._id == "triplekick" or self._id == "tripleaxel":
-            # Triple Kick and Triple Axel have an accuracy check for each hit, and also
-            # rise in BP for each hit
-            return 1 + 2 * 0.9 + 3 * 0.81
         min_hits, max_hits = self.n_hit
         if min_hits == max_hits:
             return min_hits
