@@ -395,10 +395,6 @@ class Pokemon:
     def end_item(self, item: str):
         self._item = None
 
-        if item == "powerherb":
-            self._preparing_move = None
-            self._preparing_target = False
-
     def end_turn(self):
         if self._status == Status.TOX:
             self._status_counter += 1
