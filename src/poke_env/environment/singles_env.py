@@ -134,15 +134,15 @@ class SinglesEnv(PokeEnv[ObsType, np.int64]):
                     and battle.available_moves[0].id in ["struggle", "recharge"]
                     else list(battle.active_pokemon.moves.values())
                 )
-                if (action - 6) % 4 not in range(len(mvs)):
+                if (action - 6) % 3 not in range(len(mvs)):
                     raise ValueError(
                         f"Invalid action {action} from player {battle.player_username} "
                         f"in battle {battle.battle_tag} - action specifies a move "
-                        f"but the move index {(action - 6) % 4} is out of bounds "
+                        f"but the move index {(action - 7) % 4} is out of bounds "
                         f"for available moves {mvs}!"
                     )
                 order = Player.create_order(
-                    mvs[(action - 6) % 4],
+                    mvs[(action - 6) % 3],
                     mega=10 <= action.item() < 14,
                     z_move=14 <= action.item() < 18,
                     dynamax=18 <= action.item() < 22,
