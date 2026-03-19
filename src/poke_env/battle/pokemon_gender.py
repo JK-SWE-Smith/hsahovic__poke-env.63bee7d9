@@ -21,7 +21,8 @@ class PokemonGender(Enum):
         return f"{self.name} (pokemon gender) object"
 
     @staticmethod
-    def from_request_details(gender: str) -> PokemonGender:
+    @staticmethod
+    def from_request_details(gender: str) ->PokemonGender:
         """Returns the PokemonGender object corresponding to the gender received in a
             message.
 
@@ -30,10 +31,11 @@ class PokemonGender(Enum):
         :return: The corresponding PokemonGenre object.
         :rtype: PokemonGenre
         """
-        if gender == "M":
+        """TODO: Implement this function"""
+        gender = gender.lower()
+        if gender in ("m", "male"):
             return PokemonGender.MALE
-        elif gender == "F":
+        elif gender in ("f", "female"):
             return PokemonGender.FEMALE
-        elif gender == "N":
+        else:
             return PokemonGender.NEUTRAL
-        raise ShowdownException("Unmanaged request gender: '%s'", gender)
