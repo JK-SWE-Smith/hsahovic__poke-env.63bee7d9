@@ -606,13 +606,6 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
             self._reward_buffer[battle] = starting_value
         current_value = 0.0
 
-        for mon in battle.team.values():
-            current_value += mon.current_hp_fraction * hp_value
-            if mon.fainted:
-                current_value -= fainted_value
-            elif mon.status is not None:
-                current_value -= status_value
-
         current_value += (number_of_pokemons - len(battle.team)) * hp_value
 
         for mon in battle.opponent_team.values():
