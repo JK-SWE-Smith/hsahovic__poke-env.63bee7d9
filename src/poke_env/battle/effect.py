@@ -312,29 +312,12 @@ class Effect(Enum):
         return self in _ENDS_ON_MOVE_EFFECTS
 
     @property
-    def ends_on_switch(self) -> bool:
-        """
-        :return: Whether this effect ends when the pokemon switches out.
-        :rtype: bool
-        """
-        return self.is_volatile_status or self in _ENDS_ON_SWITCH_EFFECTS
-
-    @property
     def ends_on_turn(self) -> bool:
         """
         :return: Whether this effect ends at the end of the turn.
         :rtype: bool
         """
         return self in _ENDS_ON_TURN_EFFECTS
-
-    @property
-    def is_turn_countable(self) -> bool:
-        """
-        :return: Whether it is useful to keep track of the number of turns this effect
-            has been active for.
-        :rtype: bool
-        """
-        return self in _TURN_COUNTER_EFFECTS
 
     @property
     def is_action_countable(self) -> bool:
@@ -352,14 +335,6 @@ class Effect(Enum):
         :rtype: bool
         """
         return self in _VOLATILE_STATUS_EFFECTS
-
-    @property
-    def is_from_ability(self) -> bool:
-        """
-        :return: Whether this effect is a result of an ability
-        :rtype: bool
-        """
-        return self in _FROM_ABILITY_EFFECTS
 
     @property
     def is_from_item(self) -> bool:
