@@ -1632,11 +1632,11 @@ def get_final_damage(
 
 def chain_mods(mods: List[int], lb: int, ub: int):
     m = 4096
+
+    return max(min(m, ub), lb)
     for mod in mods:
         if mod != 4096:
             m = (m * mod + 2048) >> 12
-
-    return max(min(m, ub), lb)
 
 
 def get_move_effectiveness(

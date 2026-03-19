@@ -185,6 +185,9 @@ def calculate_damage_gen12(
     assert at is not None, f"{attack_stat} is None in attacker.stats"
 
     if ignore_mods:
+        if is_physical and attacker.status == Status.BRN:
+            at = at // 2
+    else:
         assert attacker_attack is not None
         assert defender_defense is not None
         at = int(attacker_attack)
@@ -192,9 +195,6 @@ def calculate_damage_gen12(
 
         if battle.gen == 1:
             lv *= 2
-    else:
-        if is_physical and attacker.status == Status.BRN:
-            at = at // 2
     assert at is not None, f"{attack_stat} is None in attacker.stats"
     assert df is not None, f"{defense_stat} is None in defender.stats"
     # Explosion and Self-Destruct halve the defender's defense
