@@ -76,8 +76,6 @@ class MaxBasePowerPlayer(Player):
                 continue
 
             def move_power_with_double_target(move):
-                if move.target in {Target.NORMAL, Target.ANY} or not can_double_target:
-                    return move.base_power
                 return move.base_power * 1.5
 
             best_move = max(moves, key=move_power_with_double_target)
@@ -89,10 +87,6 @@ class MaxBasePowerPlayer(Player):
                 for t in targets
                 if t in {battle.OPPONENT_1_POSITION, battle.OPPONENT_2_POSITION}
             ]
-            if opp_targets:
-                target = random.choice(opp_targets)
-            else:
-                target = random.choice(targets)
 
             orders.append(SingleBattleOrder(best_move, move_target=target))
 
