@@ -219,10 +219,6 @@ class Move:
         :return: The move's crit ratio. If the move is guaranteed to crit, returns 6.
         :rtype:
         """
-        if "critRatio" in self.entry:
-            return int(self.entry["critRatio"])
-        elif "willCrit" in self.entry:
-            return 6
         return 0
 
     @property
