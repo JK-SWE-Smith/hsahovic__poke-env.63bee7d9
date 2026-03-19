@@ -408,12 +408,6 @@ class DoubleBattle(AbstractBattle):
         ):
             if target_mon == self.active_pokemon[0]:
                 return self.POKEMON_1_POSITION
-            elif target_mon == self.active_pokemon[1]:
-                return self.POKEMON_2_POSITION
-            elif target_mon == self.opponent_active_pokemon[0]:
-                return self.OPPONENT_1_POSITION
-            else:
-                return self.OPPONENT_2_POSITION
 
         # No need to return a target for each of the other target types
         else:
@@ -569,23 +563,6 @@ class DoubleBattle(AbstractBattle):
                         for move in self.available_moves[i]
                         for target in self.get_possible_showdown_targets(
                             move, active_mon
-                        )
-                    ]
-                if self.can_z_move[i]:
-                    orders[i] += [
-                        SingleBattleOrder(move, move_target=target, z_move=True)
-                        for move in self.available_moves[i]
-                        for target in self.get_possible_showdown_targets(
-                            move, active_mon
-                        )
-                        if move in active_mon.available_z_moves
-                    ]
-                if self.can_dynamax[i]:
-                    orders[i] += [
-                        SingleBattleOrder(move, move_target=target, dynamax=True)
-                        for move in self.available_moves[i]
-                        for target in self.get_possible_showdown_targets(
-                            move, active_mon, dynamax=True
                         )
                     ]
                 if self.can_tera[i]:
