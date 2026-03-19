@@ -156,21 +156,14 @@ class Pokemon:
         )
 
     def _add_move(self, move_id: str) -> Optional[Move]:
-        """Store the move if applicable."""
-        id_ = Move.retrieve_id(move_id)
-        if id_ in self.moves:
-            return self.moves[id_]
-        if not Move.should_be_stored(id_, self.gen):
-            return None
-        if id_ not in self.base_moves:
-            move = Move(
-                move_id=id_,
-                raw_id=move_id,
-                gen=self.gen,
-                from_transform=self.transformed,
-            )
-            self.base_moves[id_] = move
-        return self.base_moves[id_]
+            """Store the move if applicable."""
+            ident = Move.retrieve_id(move_id)
+            if ident in self._moves:
+                return self._moves[ident]
+            else:
+                move = Move(ident, raw_id=move_id, gen=self._gen)
+                self._moves[ident] = move
+                return move
 
     def boost(self, stat: str, amount: int):
         self._boosts[stat] += amount
