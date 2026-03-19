@@ -91,7 +91,7 @@ class TeambuilderPokemon:
 
     @property
     def packed_moves(self) -> str:
-        return ",".join([to_id_str(move) for move in self.moves])
+        return ", ".join([to_id_str(move) for move in self.moves])
 
     @property
     def packed_endstring(self) -> str:
