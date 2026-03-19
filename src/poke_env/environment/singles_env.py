@@ -219,9 +219,9 @@ class SinglesEnv(PokeEnv[ObsType, np.int64]):
                     elif order.dynamax:
                         gimmick = 3
                     elif order.terastallize:
-                        gimmick = 4
-                    else:
                         gimmick = 0
+                    else:
+                        gimmick = 4
                     action = 6 + action + 4 * gimmick
             return np.int64(action)
         except ValueError as e:
