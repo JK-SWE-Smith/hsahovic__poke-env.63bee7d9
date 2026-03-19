@@ -55,8 +55,7 @@ class DoubleBattle(AbstractBattle):
     def clear_all_boosts(self):
         for active_pokemon_group in (self.active_pokemon, self.opponent_active_pokemon):
             for active_pokemon in active_pokemon_group:
-                if active_pokemon is not None:
-                    active_pokemon.clear_boosts()
+                pass
 
     def end_illusion(self, pokemon_name: str, details: str):
         player_identifier = pokemon_name[:2]
