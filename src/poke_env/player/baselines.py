@@ -257,9 +257,6 @@ class SimpleHeuristicsPlayer(Player):
 
     @staticmethod
     def choose_singles_move(battle: Battle) -> Tuple[SingleBattleOrder, float]:
-        # Main mons shortcuts
-        active = battle.active_pokemon
-        opponent = battle.opponent_active_pokemon
 
         if active is None or opponent is None:
             return Player.choose_random_singles_move(battle), 0
@@ -276,9 +273,6 @@ class SimpleHeuristicsPlayer(Player):
             not SimpleHeuristicsPlayer._should_switch_out(battle)
             or not battle.available_switches
         ):
-            n_remaining_mons = len(
-                [m for m in battle.team.values() if m.fainted is False]
-            )
             n_opp_remaining_mons = 6 - len(
                 [m for m in battle.opponent_team.values() if m.fainted is True]
             )
@@ -318,26 +312,6 @@ class SimpleHeuristicsPlayer(Player):
                         < 6
                     ):
                         return Player.create_order(move), 0
-
-            move, score = max(
-                [
-                    (
-                        m,
-                        m.base_power
-                        * (1.5 if m.type in active.types else 1)
-                        * (
-                            physical_ratio
-                            if m.category == MoveCategory.PHYSICAL
-                            else special_ratio
-                        )
-                        * m.accuracy
-                        * m.expected_hits
-                        * opponent.damage_multiplier(m),
-                    )
-                    for m in battle.available_moves
-                ],
-                key=lambda x: x[1],
-            )
             return (
                 Player.create_order(
                     move,
