@@ -388,56 +388,127 @@ class SimpleHeuristicsPlayer(Player):
         )
 
     def choose_move(self, battle: AbstractBattle):
-        if not isinstance(battle, DoubleBattle):
-            return self.choose_singles_move(battle)[0]  # type: ignore
-        orders: List[SingleBattleOrder] = []
-        for active_id in [0, 1]:
-            mon = battle.active_pokemon[active_id]
-            if mon is not None and Effect.COMMANDER in mon.effects:
-                orders += [PassBattleOrder()]
-                continue
-            if mon is None and not battle.available_switches[active_id]:
-                orders += [PassBattleOrder()]
-                continue
-            results = [
-                self.choose_singles_move(PseudoBattle(battle, active_id, opp_id))
-                for opp_id in [0, 1]
-            ]
-            possible_orders = [r[0] for r in results]
-            scores = [r[1] for r in results]
-            for order in possible_orders:
-                if (
-                    order is not None
-                    and hasattr(order, "order")
-                    and isinstance(order.order, Move)
-                    and mon is not None
-                ):
-                    target = [o for o in possible_orders].index(order) + 1
-                    possible_targets = battle.get_possible_showdown_targets(
-                        order.order, mon
-                    )
-                    if target not in possible_targets:
-                        target = possible_targets[0]
-                    order.move_target = target
-            scores = [
-                scores[i]
-                * self.get_double_target_multiplier(battle, possible_orders[i])
-                for i in [0, 1]
-            ]
-            orders += [
-                (
-                    max(results, key=lambda a: a[1])[0]
-                    if battle.force_switch != [[False, True], [True, False]][active_id]
-                    and not (
-                        len(battle.available_switches[active_id]) == 1
-                        and battle.force_switch == [True, True]
-                        and active_id == 1
-                    )
-                    else PassBattleOrder()
-                )
-            ]
-        joined_orders = DoubleBattleOrder.join_orders([orders[0]], [orders[1]])
-        if joined_orders:
-            return joined_orders[0]
+        if self.format_is_doubles:
+            return self._choose_doubles_move(battle)  # type: ignore
         else:
-            return DoubleBattleOrder(orders[0], DefaultBattleOrder())
+            return self.choose_singles_move(battle)[0]
+
+        def _choose_doubles_move(self, battle: DoubleBattle):
+            orders: List[SingleBattleOrder] = []
+            switched_in = None
+
+            if any(battle.force_switch):
+                return Player.choose_random_doubles_move(battle)
+
+            for mon, moves, switches in zip(
+                battle.active_pokemon, battle.available_moves, battle.available_switches
+            ):
+                switches = [s for s in switches if s != switched_in]
+
+                if not mon or mon.fainted:
+                    orders.append(PassBattleOrder())
+                    continue
+                elif not moves and switches:
+                    mon_to_switch_in = random.choice(switches)
+                    orders.append(SingleBattleOrder(mon_to_switch_in))
+                    switched_in = mon_to_switch_in
+                    continue
+                elif not moves:
+                    orders.append(DefaultBattleOrder())
+                    continue
+
+                # Get opponent for heuristics
+                opp_active = None
+                for opp in battle.opponent_active_pokemon:
+                    if opp and not opp.fainted:
+                        opp_active = opp
+                        break
+
+                # Estimate damage ratios
+                if opp_active:
+                    physical_ratio = SimpleHeuristicsPlayer._stat_estimation(
+                        mon, "atk"
+                    ) / SimpleHeuristicsPlayer._stat_estimation(opp_active, "def")
+                    special_ratio = SimpleHeuristicsPlayer._stat_estimation(
+                        mon, "spa"
+                    ) / SimpleHeuristicsPlayer._stat_estimation(opp_active, "spd")
+                else:
+                    physical_ratio = 1
+                    special_ratio = 1
+
+                # Choose best move using heuristics
+                move, score = max(
+                    [
+                        (
+                            m,
+                            m.base_power
+                            * (1.5 if m.type in mon.types else 1)
+                            * (
+                                physical_ratio
+                                if m.category == MoveCategory.PHYSICAL
+                                else special_ratio
+                            )
+                            * m.accuracy
+                            * m.expected_hits
+                            * (
+                                max(
+                                    [
+                                        opp.damage_multiplier(m)
+                                        for opp in battle.opponent_active_pokemon
+                                        if opp and not opp.fainted
+                                    ]
+                                )
+                                if opp_active
+                                else 1
+                            ),
+                        )
+                        for m in moves
+                    ],
+                    key=lambda x: x[1],
+                )
+
+                # Check if move can target both opponents
+                can_target_first_opponent = (
+                    battle.opponent_active_pokemon[0]
+                    and not battle.opponent_active_pokemon[0].fainted
+                )
+                can_target_second_opponent = (
+                    battle.opponent_active_pokemon[1]
+                    and not battle.opponent_active_pokemon[1].fainted
+                )
+                can_double_target = can_target_first_opponent and can_target_second_opponent
+
+                # Determine if we should dynamax
+                n_remaining_mons = len(
+                    [m for m in battle.team.values() if m.fainted is False]
+                )
+                should_dynamax = SimpleHeuristicsPlayer._should_dynamax(battle, n_remaining_mons)
+
+                # Determine if we should terastallize
+                should_tera = SimpleHeuristicsPlayer._should_terastallize(battle, move)
+
+                # Get possible targets
+                targets = battle.get_possible_showdown_targets(move, mon)
+                opp_targets = [
+                    t
+                    for t in targets
+                    if t in {battle.OPPONENT_1_POSITION, battle.OPPONENT_2_POSITION}
+                ]
+                if opp_targets:
+                    target = random.choice(opp_targets)
+                else:
+                    target = random.choice(targets)
+
+                orders.append(
+                    SingleBattleOrder(
+                        move,
+                        move_target=target,
+                        dynamax=should_dynamax,
+                        terastallize=should_tera,
+                    )
+                )
+
+            if orders[0] or orders[1]:
+                return DoubleBattleOrder(orders[0], orders[1])
+
+            return Player.choose_random_move(battle)
