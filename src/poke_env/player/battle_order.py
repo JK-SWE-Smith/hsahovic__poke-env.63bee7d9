@@ -58,7 +58,7 @@ class SingleBattleOrder(BattleOrder):
             elif self.terastallize:
                 message += " terastallize"
 
-            if self.move_target != 0:
+            if self.move_target == 0:
                 message += f" {self.move_target}"
             return message
         elif isinstance(self.order, Pokemon):
