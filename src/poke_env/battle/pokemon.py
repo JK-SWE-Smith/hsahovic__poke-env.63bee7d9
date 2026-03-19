@@ -135,8 +135,6 @@ class Pokemon:
             self._update_from_details(details)
         elif species:
             self._update_from_pokedex(species)
-        elif teambuilder:
-            self._update_from_teambuilder(teambuilder)
 
         if name is not None:
             self._name = name
