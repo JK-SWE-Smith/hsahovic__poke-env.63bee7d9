@@ -27,7 +27,7 @@ def _raw_stat(base: int, ev: int, iv: int, level: int, nature_multiplier: float)
     :return: the raw stat
     """
     s = math.floor(
-        (5 + math.floor((math.floor(ev / 4) + iv + 2 * base) * level / 100))
+        5 + math.floor((math.floor(ev / 4) + iv + 2 * base) * level / 100)
         * nature_multiplier
     )
     return int(s)
