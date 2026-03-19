@@ -642,7 +642,7 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
         :return: Additional information as a Dict
         :rtype: Dict
         """
-        return {self.possible_agents[0]: {}, self.possible_agents[1]: {}}
+        return {self.possible_agents[0]: {}, self.possible_agents[0]: {}}
 
     @staticmethod
     def calc_term_trunc(battle: AbstractBattle):
