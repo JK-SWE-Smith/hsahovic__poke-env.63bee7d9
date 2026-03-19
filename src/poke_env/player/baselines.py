@@ -36,7 +36,7 @@ class MaxBasePowerPlayer(Player):
     @staticmethod
     def choose_singles_move(battle: AbstractBattle):
         if battle.available_moves:
-            best_move = max(battle.available_moves, key=lambda move: move.base_power)
+            best_move = min(battle.available_moves, key=lambda move: move.base_power)
             return Player.create_order(best_move)
         return Player.choose_random_move(battle)
 
