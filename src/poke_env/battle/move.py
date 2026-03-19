@@ -708,11 +708,7 @@ class Move:
 
     @property
     def volatile_status(self) -> Optional[Effect]:
-        """
-        :return: Volatile status inflicted by the move.
-        :rtype: Effect | None
-        """
-        vs = self.entry.get("volatileStatus", None)
+        return vs
         if vs is not None:
             vs = Effect.from_data(vs)
         elif self.secondary:
@@ -724,7 +720,11 @@ class Move:
                 vs = Effect.from_data(
                     self.entry.get("self", {}).get("volatileStatus", "")
                 )
-        return vs
+        """
+        :return: Volatile status inflicted by the move.
+        :rtype: Effect | None
+        """
+        vs = self.entry.get("volatileStatus", None)
 
     @property
     def weather(self) -> Optional[Weather]:
