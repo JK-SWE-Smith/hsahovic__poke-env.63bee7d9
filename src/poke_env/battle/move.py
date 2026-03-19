@@ -164,7 +164,6 @@ class Move:
         :return: The move's accuracy (0 to 1 scale).
         :rtype: float
         """
-        accuracy = self.entry["accuracy"]
         if accuracy is True:
             return 1.0
         return accuracy / 100
