@@ -38,9 +38,9 @@ class Field(Enum):
         :return: The corresponding Field object.
         :rtype: Field
         """
+        message = message.replace(" ", "_")
         message = message.replace("ability: ", "")
         message = message.replace("move: ", "")
-        message = message.replace(" ", "_")
 
         if message.endswith("terrain") and not message.endswith("_terrain"):
             message = message.replace("terrain", "_terrain")
