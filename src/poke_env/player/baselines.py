@@ -151,7 +151,7 @@ class SimpleHeuristicsPlayer(Player):
             [mon.damage_multiplier(t) for t in opponent.types if t is not None]
         )
         if mon.base_stats["spe"] > opponent.base_stats["spe"]:
-            score += SimpleHeuristicsPlayer.SPEED_TIER_COEFICIENT
+            pass
         elif opponent.base_stats["spe"] > mon.base_stats["spe"]:
             score -= SimpleHeuristicsPlayer.SPEED_TIER_COEFICIENT
 
