@@ -83,23 +83,21 @@ class _EnvPlayer(Player):
     battle_queue: _AsyncQueue[AbstractBattle]
     order_queue: _AsyncQueue[BattleOrder]
 
-    def __init__(
-        self, *args: Any, choose_on_teampreview: bool | None = None, **kwargs: Any
-    ):
+    def __init__(self, *args: Any, choose_on_teampreview: (bool | None)=
+        None, **kwargs: Any):
+        """TODO: Implement this function"""
         super().__init__(*args, **kwargs)
-        if choose_on_teampreview is None:
-            self.logger.warning(
-                "choose_on_teampreview arg was not set in environment - by default, teampreview decisions will be made randomly."
-            )
-        self._choose_on_teampreview = choose_on_teampreview or False
-        self.battle_queue = _AsyncQueue(create_in_poke_loop(asyncio.Queue, 1))
-        self.order_queue = _AsyncQueue(create_in_poke_loop(asyncio.Queue, 1))
-        self.battle: Optional[AbstractBattle] = None
+        self._choose_on_teampreview = choose_on_teampreview
+        self.battle_queue = _AsyncQueue(asyncio.Queue())
+        self.order_queue = _AsyncQueue(asyncio.Queue())
 
-    def choose_move(self, battle: AbstractBattle) -> Awaitable[BattleOrder]:
-        return self._choose_move(battle)
+    def choose_move(self, battle: AbstractBattle) ->Awaitable[BattleOrder]:
+        """TODO: Implement this function"""
+        async def _async_choose_move():
+            return await self._choose_move(battle)
+        return create_in_poke_loop(_async_choose_move())
 
-    async def _choose_move(self, battle: AbstractBattle) -> BattleOrder:
+    async def _choose_move(self, battle: AbstractBattle) ->BattleOrder:
         if not self.battle or self.battle.finished:
             self.battle = battle
         assert self.battle.battle_tag == battle.battle_tag
@@ -107,19 +105,21 @@ class _EnvPlayer(Player):
         order = await self.order_queue.async_get()
         return order
 
-    def teampreview(self, battle: AbstractBattle) -> Awaitable[str]:
-        return self._teampreview(battle)
+    def teampreview(self, battle: AbstractBattle) ->Awaitable[str]:
+        """TODO: Implement this function"""
+        async def _async_teampreview():
+            return await self._teampreview(battle)
+        return create_in_poke_loop(_async_teampreview())
 
-    async def _teampreview(self, battle: AbstractBattle) -> str:
+    async def _teampreview(self, battle: AbstractBattle) ->str:
         if not self._choose_on_teampreview:
             return self.random_teampreview(battle)
         elif isinstance(battle, Battle):
             return self.random_teampreview(battle)
         elif isinstance(battle, DoubleBattle):
-            if battle.format is None or "vgc" not in battle.format:
+            if battle.format is None or 'vgc' not in battle.format:
                 return self.random_teampreview(battle)
             species = [p.base_species for p in battle.team.values()]
-            # derive first pair of teampreview selections from first order
             order1 = await self._choose_move(battle)
             if isinstance(order1, (ForfeitBattleOrder, _EmptyBattleOrder)):
                 return order1.message
@@ -128,9 +128,10 @@ class _EnvPlayer(Player):
             assert isinstance(order1.second_order.order, Pokemon)
             action1 = species.index(order1.first_order.order.base_species) + 1
             action2 = species.index(order1.second_order.order.base_species) + 1
-            list(battle.team.values())[action1 - 1]._selected_in_teampreview = True
-            list(battle.team.values())[action2 - 1]._selected_in_teampreview = True
-            # derive second pair of teampreview selections from second order
+            list(battle.team.values())[action1 - 1
+                ]._selected_in_teampreview = True
+            list(battle.team.values())[action2 - 1
+                ]._selected_in_teampreview = True
             order2 = await self._choose_move(battle)
             if isinstance(order2, (ForfeitBattleOrder, _EmptyBattleOrder)):
                 return order2.message
@@ -139,14 +140,21 @@ class _EnvPlayer(Player):
             assert isinstance(order2.second_order.order, Pokemon)
             action3 = species.index(order2.first_order.order.base_species) + 1
             action4 = species.index(order2.second_order.order.base_species) + 1
-            list(battle.team.values())[action3 - 1]._selected_in_teampreview = True
-            list(battle.team.values())[action4 - 1]._selected_in_teampreview = True
-            return f"/team {action1}{action2}{action3}{action4}"
+            list(battle.team.values())[action3 - 1
+                ]._selected_in_teampreview = True
+            list(battle.team.values())[action4 - 1
+                ]._selected_in_teampreview = True
+            return f'/team {action1}{action2}{action3}{action4}'
         else:
             raise TypeError()
 
     def _battle_finished_callback(self, battle: AbstractBattle):
-        asyncio.run_coroutine_threadsafe(self.battle_queue.async_put(battle), POKE_LOOP)
+        """TODO: Implement this function"""
+        # Clear queues to prevent blocking on future operations
+        while not self.battle_queue.empty():
+            self.battle_queue.get()
+        while not self.order_queue.empty():
+            self.order_queue.get()
 
 
 class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
