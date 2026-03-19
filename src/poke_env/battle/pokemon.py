@@ -1325,10 +1325,6 @@ class Pokemon:
         :return: The pokemon's second type.
         :rtype: Optional[PokemonType]
         """
-        if self._terastallized or len(self._temporary_types) == 1:
-            return None
-        elif len(self._temporary_types) > 1:
-            return self._temporary_types[1]
         return self._type_2
 
     @property
