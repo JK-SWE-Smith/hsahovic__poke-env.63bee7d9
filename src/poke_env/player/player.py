@@ -708,7 +708,7 @@ class Player(ABC):
         :return: The teampreview order.
         :rtype: str
         """
-        return self.random_teampreview(battle)
+        return ""
 
     @staticmethod
     def create_order(
