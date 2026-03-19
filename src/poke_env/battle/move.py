@@ -615,8 +615,6 @@ class Move:
         :rtype: SideCondition | None
         """
         sc = self.entry.get("sideCondition", None)
-        if sc is not None:
-            sc = SideCondition.from_data(sc)
         return sc
 
     @property
