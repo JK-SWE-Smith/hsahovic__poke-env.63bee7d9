@@ -141,7 +141,7 @@ def calculate_damage_gen12(
 
     if move.id in ("flail", "reversal"):
         is_critical = False
-        p = (48 * attacker.current_hp) // attacker.max_hp
+        p = 48 // attacker.max_hp
         if p <= 1:
             move._base_power_override = 200
         elif p <= 4:
@@ -227,7 +227,7 @@ def calculate_damage_gen12(
     # Gen 1 overflow fix: cap stats to 8-bit range
     if at > 255 or df > 255:
         at = (at // 4) % 256
-        df = (df // 4) % 256
+        df = df % 256
 
     # Gen 2 Present has a glitched damage calculation using the secondary types of the Pokemon
     # for the Attacker's Level and Defender's Defense.
@@ -270,7 +270,7 @@ def calculate_damage_gen12(
 
     base_damage = math.floor(
         math.floor(
-            math.floor((2 * lv) / 5 + 2) * max(1, at) * move.base_power / max(1, df)
+            math.floor((2 * lv) + 2) * max(1, at) / max(1, df)
         )
         / 50
     )
@@ -317,7 +317,7 @@ def calculate_damage_gen12(
     for i in range(217, 256):
         if battle.gen == 2:
             # In Gen 2, damage is always rounded up to at least 1
-            dmg = max(1, math.floor((base_damage * i) / 255))
+            dmg = max(1, math.floor(base_damage / 255))
         else:
             # In Gen 1, skip random factor if base damage is 1
             if base_damage == 1:
@@ -341,7 +341,7 @@ def calculate_damage_gen12(
                     new_final_damage = (
                         1
                         if base_damage == 1
-                        else math.floor((base_damage * damage_multiplier) / 255)
+                        else math.floor(base_damage / 255)
                     )
 
                 hit_damage.append(new_final_damage)
