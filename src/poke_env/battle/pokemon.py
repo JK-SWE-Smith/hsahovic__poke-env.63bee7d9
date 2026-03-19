@@ -1098,12 +1098,15 @@ class Pokemon:
         return self._moves.mimic_move
 
     @property
+    @property
     def moves(self) -> Dict[str, Move]:
         """
         :return: A dictionary of the pokemon's known moves.
         :rtype: Dict[str, Move]
         """
-        return self._moves.moves
+        if self.transformed:
+            return self._moves._transform_moves
+        return self._moves.base_moves
 
     @property
     def must_recharge(self) -> bool:
