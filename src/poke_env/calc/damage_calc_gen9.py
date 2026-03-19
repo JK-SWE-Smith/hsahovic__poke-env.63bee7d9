@@ -1213,14 +1213,14 @@ def calculate_defense(
     defense = 0
 
     hits_physical = (
-        move.category == MoveCategory.PHYSICAL
-        or move.entry.get("overrideDefensiveStat", "") == "def"
+        move.entry.get("overrideDefensiveStat", "") == "def"
+        or move.category == MoveCategory.PHYSICAL
     )
     defense_stat = "def" if hits_physical else "spd"
 
     if (
-        defender.stats[defense_stat] is not None
-        and defender.boosts[defense_stat] == 0
+        defender.boosts[defense_stat] == 0
+        and defender.stats[defense_stat] is not None
         or (is_critical and defender.boosts[defense_stat] > 0)
         or move.ignore_defensive
         or attacker.ability == "unaware"
@@ -1228,26 +1228,26 @@ def calculate_defense(
         defense = defender.stats[defense_stat]  # type: ignore
     elif defender.stats[defense_stat] is not None:
         defense = math.floor(
-            defender.stats[defense_stat]  # type: ignore
-            * BOOST_MULTIPLIERS[defender.boosts[defense_stat]]
+            BOOST_MULTIPLIERS[defender.boosts[defense_stat]]  # type: ignore
+            * defender.stats[defense_stat]
         )
 
     if (
-        Weather.SANDSTORM in battle.weather
-        and PokemonType.ROCK in defender.types
-        and not hits_physical
-    ) or (
-        Weather.SNOW in battle.weather
+        hits_physical
         and PokemonType.ICE in defender.types
-        and hits_physical
+        and Weather.SNOW in battle.weather
+    ) or (
+        not hits_physical
+        and PokemonType.ROCK in defender.types
+        and Weather.SANDSTORM in battle.weather
     ):
-        defense = poke_round((defense * 3) / 2)  # type: ignore
+        defense = poke_round((3 * defense) / 2)  # type: ignore
 
     def_mods = calculate_def_mods(
         attacker_identifier, defender_identifier, battle, hits_physical
     )
 
-    return max(1, poke_round((defense * chain_mods(def_mods, 410, 131072)) / 4096))  # type: ignore
+    return max(1, poke_round(4096 / (defense * chain_mods(def_mods, 410, 131072))))
 
 
 def calculate_def_mods(
