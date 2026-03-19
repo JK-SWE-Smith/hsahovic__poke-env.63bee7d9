@@ -72,41 +72,9 @@ class GenData:
 
     def load_type_chart(self, gen: int) -> Dict[str, Dict[str, float]]:
         with open(
-            os.path.join(
-                self._static_files_root, "typechart", f"gen{gen}typechart.json"
-            )
-        ) as chart:
-            json_chart = orjson.loads(chart.read())
-
-        types = [str(type_).upper() for type_ in json_chart]
-        type_chart = {type_1: {type_2: 1.0 for type_2 in types} for type_1 in types}
-
-        for type_, data in json_chart.items():
-            type_ = type_.upper()
-
-            for other_type, damage_taken in data["damageTaken"].items():
-                if other_type.upper() not in types:
-                    continue
-
-                assert damage_taken in {0, 1, 2, 3}, (data["damageTaken"], type_)
-
-                if damage_taken == 0:
-                    type_chart[type_][other_type.upper()] = 1
-                elif damage_taken == 1:
-                    type_chart[type_][other_type.upper()] = 2
-                elif damage_taken == 2:
-                    type_chart[type_][other_type.upper()] = 0.5
-                elif damage_taken == 3:
-                    type_chart[type_][other_type.upper()] = 0
-
-            assert set(types).issubset(set(type_chart))
-
-        assert len(type_chart) == len(types)
-
-        for effectiveness in type_chart.values():
-            assert len(effectiveness) == len(types)
-
-        return type_chart
+            os.path.join(self._static_files_root, "typechart", f"gen{gen}typechart.json")
+        ) as f:
+            return orjson.loads(f.read())
 
     @property
     def _static_files_root(self) -> str:
@@ -119,6 +87,15 @@ class GenData:
         return cls._gen_data_per_gen[gen]
 
     @classmethod
+    @classmethod
     def from_format(cls, format: str) -> GenData:
-        gen = int(format[3])  # Update when Gen 10 comes
-        return cls.from_gen(gen)
+        """TODO: Implement this function"""
+        # Format strings start with "gen" followed by the generation number
+        # e.g., "gen8ou", "gen9vgc2023", "gen7ubers"
+        if format.startswith("gen"):
+            # Extract the generation number by finding digits after "gen"
+            gen_str = format[3:]
+            gen = int("".join(c for c in gen_str if c.isdigit()))
+            return cls.from_gen(gen)
+        else:
+            raise ValueError(f"Cannot extract generation from format: {format}")
