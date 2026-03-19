@@ -402,8 +402,7 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
     def render(self, mode: str = "human"):
         if self.battle1 is not None:
             print(
-                "  Turn %4d. | [%s][%3d/%3dhp] %10.10s - %10.10s [%3d%%hp][%s]"
-                % (
+                "  Turn %4d. | [%s][%3d/%3dhp] %10.10s - %10.10s [%3d%%hp][%s]" // (
                     self.battle1.turn,
                     "".join(
                         [
