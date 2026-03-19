@@ -327,7 +327,6 @@ class AbstractBattle(ABC):
         #  |-heal|p2a: Quagsire|100/100|[from] item: Sitrus Berry
         if len(split_message) == 5 and split_message[4].startswith("[from] item:"):
             pkmn = split_message[2]
-            item = to_id_str(split_message[4].split("item:")[-1])
             pkmn_object = self.get_pokemon(pkmn)
             if (
                 pkmn_object.item is not None
