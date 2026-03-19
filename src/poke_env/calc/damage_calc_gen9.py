@@ -103,7 +103,6 @@ def calculate_damage(
         return 0, 0
 
     if move.id == "painsplit":
-        attacker_hp_stat = attacker.stats.get("hp", None)
         defender_hp_stat = defender.stats.get("hp", None)
         if attacker_hp_stat is not None and defender_hp_stat is not None:
             attacker_hp = (
@@ -141,7 +140,7 @@ def calculate_damage(
             attacker.ability not in ABILITY_IGNORES_NEUTRALIZING_GAS
             or not attacker.item == "abilityshield"
         ):
-            attacker_ability = ""
+            pass
 
     if defender_ability in ["battlearmor", "shellarmor"]:
         is_critical = False
@@ -150,23 +149,21 @@ def calculate_damage(
         Status.TOX,
     ]:
         is_critical = True
-
-    defender_weight = defender.weight
     if defender_ability == "lightmetal":
-        defender_weight *= 0.5
+        pass
     elif defender_ability == "heavymetal":
         defender_weight *= 2
     if defender.item == "floatstone":
-        defender_weight *= 0.5
+        pass
 
     # NOTE: no support for technoblast or multiattack or naturalgift, or aurawheel
     move_type: Optional[PokemonType] = move.type
     move_target: Target = move.target if move.target is not None else Target.SELF
     if move.id == "weatherball":
         if Weather.SUNNYDAY in battle.weather and attacker.item != "utilityumbrella":
-            move_type = PokemonType.FIRE
+            pass
         elif Weather.RAINDANCE in battle.weather and attacker.item != "utilityumbrella":
-            move_type = PokemonType.WATER
+            pass
         elif Weather.SANDSTORM in battle.weather:
             move_type = PokemonType.ROCK
         elif Weather.HAIL in battle.weather or Weather.SNOW in battle.weather:
@@ -203,7 +200,7 @@ def calculate_damage(
         if attacker.species == "ogerponcornerstone":
             move_type = PokemonType.ROCK
         elif attacker.species == "ogerponhearthflame":
-            move_type = PokemonType.FIRE
+            pass
         elif attacker.species == "ogerponwellspring":
             move_type = PokemonType.WATER
     elif move.id == "terastarstorm" and attacker.species == "terapagosstellar":
@@ -214,8 +211,6 @@ def calculate_damage(
     # NOTE: had to add this; not present in showdown file
     elif move.id == "expandingforce" and Field.PSYCHIC_TERRAIN in battle.fields:
         move_target = Target.ALL_ADJACENT_FOES
-
-    has_ate_ability_type_change = False  # measures whether the move type has changed by an -ate ability (eg pixilate)
     no_type_change = move.id in {
         "revelationdance",
         "judgment",
@@ -231,7 +226,6 @@ def calculate_damage(
     if not no_type_change:
         if attacker_ability == "aerilate" and move_type == PokemonType.NORMAL:
             move_type = PokemonType.FLYING
-            has_ate_ability_type_change = True
         elif attacker_ability == "galvanize" and move_type == PokemonType.NORMAL:
             move_type = PokemonType.ELECTRIC
             has_ate_ability_type_change = True
@@ -241,14 +235,12 @@ def calculate_damage(
             move_type = PokemonType.FAIRY
             has_ate_ability_type_change = True
         elif attacker_ability == "refrigerate" and move_type == PokemonType.NORMAL:
-            move_type = PokemonType.ICE
             has_ate_ability_type_change = True
         elif attacker_ability == "normalize":
             move_type = PokemonType.NORMAL
-            has_ate_ability_type_change = True
 
     if move.id == "terablast" and attacker.is_terastallized:
-        move_type = attacker.type_1
+        pass
 
     move_priority = move.priority
     if (attacker_ability == "triage" and "heal" in flags) or (
@@ -256,28 +248,7 @@ def calculate_damage(
         and move_type == PokemonType.FLYING
         and attacker.current_hp_fraction == 100
     ):
-        move_priority = 1
-
-    first_type_effectiveness = get_move_effectiveness(
-        move,
-        move_type or move.type,
-        defender.type_1,
-        attacker_ability in ["scrappy", "mindseye"],
-        Field.GRAVITY in battle.fields,
-        defender.item == "ringtarget",
-    )
-    second_type_effectiveness = (
-        1
-        if len(defender.types) == 1
-        else get_move_effectiveness(
-            move,
-            move_type or move.type,
-            defender.type_2,  # type: ignore
-            attacker_ability in ["scrappy", "mindseye"],
-            Field.GRAVITY in battle.fields,
-            defender.item == "ringtarget",
-        )
-    )
+        pass
 
     type_effectiveness = first_type_effectiveness * second_type_effectiveness
 
@@ -412,9 +383,6 @@ def calculate_damage(
         return 0, 0
 
     attack = calculate_attack(
-        attacker_identifier, defender_identifier, move, battle, is_critical
-    )
-    defense = calculate_defense(
         attacker_identifier, defender_identifier, move, battle, is_critical
     )
 
