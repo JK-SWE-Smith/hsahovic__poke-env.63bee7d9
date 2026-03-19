@@ -520,6 +520,7 @@ class Move:
         return self.entry.get("pseudoWeather", None)
 
     @property
+    @property
     def recoil(self) -> float:
         """
         :return: Proportion of the move's damage inflicted as recoil.
@@ -527,8 +528,6 @@ class Move:
         """
         if "recoil" in self.entry:
             return self.entry["recoil"][0] / self.entry["recoil"][1]
-        elif "struggleRecoil" in self.entry:
-            return 0.25
         return 0.0
 
     @property
