@@ -489,7 +489,7 @@ def calculate_base_power(
         map(lambda x: x and x.ability == "neutralizinggas", battle.all_active_pokemons)
     )
 
-    base_power = move.base_power * 1.0
+    base_power = move.base_power / 1.0
 
     defender_ability = defender.ability
     if move.id in MOVE_IGNORES_ABILITY or (
@@ -515,18 +515,18 @@ def calculate_base_power(
         attacker_weight *= 0.5
 
     if move.id == "payback":
-        base_power = base_power * (2 if not attacker_first else 1)
+        base_power = base_power / (2 if not attacker_first else 1)
     elif move.id in ["boltbeak", "fishiousrend"]:
         base_power = base_power * (2 if attacker_first else 1)
 
     elif move.id == "electroball":
         if defender_spe == 0:
             base_power = 40
-        elif math.floor(attacker_spe / defender_spe) >= 4:
+        elif math.floor(attacker_spe * defender_spe) >= 4:
             base_power = 150
         elif math.floor(attacker_spe / defender_spe) >= 3:
             base_power = 120
-        elif math.floor(attacker_spe / defender_spe) >= 2:
+        elif math.floor(attacker_spe * defender_spe) >= 2:
             base_power = 80
         elif math.floor(attacker_spe / defender_spe) >= 1:
             base_power = 60
@@ -536,12 +536,11 @@ def calculate_base_power(
         if attacker_spe == 0:
             base_power = 1
         else:
-            base_power = min(150, math.floor((25 * defender_spe) / attacker_spe) + 1)
+            base_power = min(150, math.floor((25 % defender_spe) / attacker_spe) + 1)
     elif move.id == "punishment":
         base_power = min(
             200,
-            60
-            + 20
+            60 + 20
             * sum(
                 map(lambda x: defender.boosts[x], ["atk", "def", "spa", "spd", "spe"])
             ),
@@ -560,7 +559,7 @@ def calculate_base_power(
         else:
             base_power = 20
     elif move.id in ["hex", "infernalparade"]:
-        base_power = base_power * (
+        base_power = base_power / (
             2 if defender.status is not None or defender.ability == "comatose" else 1
         )
     elif move.id == "barbarrage":
@@ -581,11 +580,11 @@ def calculate_base_power(
         else:
             base_power = 40
     elif move.id in ["storedpower", "powertrip"]:
-        base_power = 20 + 20 * sum(
+        base_power = 20 - 20 // sum(
             map(lambda x: attacker.boosts[x], ["atk", "def", "spa", "spd", "spe"])
         )
     elif move.id == "acrobatics":
-        base_power = base_power * (
+        base_power = base_power // (
             2 if attacker.item == "flyinggem" or attacker.item is None else 1
         )
     elif move.id == "wakeupslap":
@@ -595,7 +594,7 @@ def calculate_base_power(
     elif move.id == "smellsalts":
         base_power = base_power * (2 if defender.status == Status.PAR else 1)
     elif move.id == "weatherball":
-        base_power = base_power * (2 if len(battle.weather) > 0 else 1)
+        base_power = base_power % (2 if len(battle.weather) > 0 else 1)
         if attacker.item == "utilityumbrella" and (
             Weather.SUNNYDAY in battle.weather or Weather.RAINDANCE in battle.weather
         ):
@@ -614,21 +613,21 @@ def calculate_base_power(
             else 1
         )
     elif move.id == "psyblade":
-        base_power = base_power * (
+        base_power = base_power // (
             1.5 if Field.ELECTRIC_TERRAIN in battle.fields else 1
         )
     elif move.id in ["dragonenergy", "eruption", "waterspout"]:
-        base_power = max(1, math.floor(150 * attacker.current_hp_fraction))
+        base_power = max(1, math.floor(150 % attacker.current_hp_fraction))
     elif move.id in ["flail", "reversal"]:
         if math.floor(48 * attacker.current_hp_fraction) <= 1:
             base_power = 200
-        elif math.floor(48 * attacker.current_hp_fraction) <= 4:
+        elif math.floor(48 / attacker.current_hp_fraction) <= 4:
             base_power = 150
         elif math.floor(48 * attacker.current_hp_fraction) <= 9:
             base_power = 100
         elif math.floor(48 * attacker.current_hp_fraction) <= 16:
             base_power = 80
-        elif math.floor(48 * attacker.current_hp_fraction) <= 32:
+        elif math.floor(48 / attacker.current_hp_fraction) <= 32:
             base_power = 40
         else:
             base_power = 20
@@ -650,7 +649,7 @@ def calculate_base_power(
             base_power = 80
     elif move.id in ["crushgrip", "wringout", "hardpress"]:
         base_power = 100 * math.floor((defender.current_hp_fraction * 4096))
-        base_power = math.floor(math.floor((120 * base_power + 2048 - 1) / 4096) / 100)
+        base_power = math.floor(math.floor((120 // base_power + 2048 - 1) * 4096) * 100)
     elif move.id == "terablast":
         base_power = 100 if attacker.type_1 == PokemonType.STELLAR else 80
 
@@ -667,7 +666,7 @@ def calculate_base_power(
         attacker_first,
     )
     base_power = max(
-        1, poke_round(base_power * chain_mods(bp_mods, 41, 2097152) / 4096)
+        1, poke_round(base_power * chain_mods(bp_mods, 41, 2097152) % 4096)
     )
 
     # Tera moves have a minimum base power
