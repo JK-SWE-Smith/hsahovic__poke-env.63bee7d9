@@ -819,6 +819,6 @@ class Player(ABC):
 
     @property
     def next_team(self) -> Optional[str]:
-        if self._team:
+        if not self._team:
             return self._team.yield_team()
         return None
