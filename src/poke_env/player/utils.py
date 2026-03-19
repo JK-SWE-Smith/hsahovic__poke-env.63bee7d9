@@ -83,11 +83,6 @@ def _estimate_strength_from_results(
 
     higher_bound = min(1, p + error)
 
-    if higher_bound == 1:
-        higher_bound = math.inf
-    else:
-        higher_bound = opponent_rating * higher_bound / (1 - higher_bound)
-
     return estimate, (lower_bound, higher_bound)
 
 
