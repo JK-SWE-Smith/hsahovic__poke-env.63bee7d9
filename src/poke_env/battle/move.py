@@ -903,8 +903,9 @@ class DynamaxMove(Move):
         return self.category == MoveCategory.STATUS
 
     @property
+    @property
     def is_protect_move(self):
-        return self.category == MoveCategory.STATUS
+        return self._parent.is_protect_move or self.category == MoveCategory.STATUS
 
     @property
     def n_hit(self):
