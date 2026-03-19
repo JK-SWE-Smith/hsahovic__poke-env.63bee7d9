@@ -403,7 +403,6 @@ class SimpleHeuristicsPlayer(Player):
                 self.choose_singles_move(PseudoBattle(battle, active_id, opp_id))
                 for opp_id in [0, 1]
             ]
-            possible_orders = [r[0] for r in results]
             scores = [r[1] for r in results]
             for order in possible_orders:
                 if (
@@ -412,18 +411,12 @@ class SimpleHeuristicsPlayer(Player):
                     and isinstance(order.order, Move)
                     and mon is not None
                 ):
-                    target = [o for o in possible_orders].index(order) + 1
                     possible_targets = battle.get_possible_showdown_targets(
                         order.order, mon
                     )
                     if target not in possible_targets:
                         target = possible_targets[0]
                     order.move_target = target
-            scores = [
-                scores[i]
-                * self.get_double_target_multiplier(battle, possible_orders[i])
-                for i in [0, 1]
-            ]
             orders += [
                 (
                     max(results, key=lambda a: a[1])[0]
