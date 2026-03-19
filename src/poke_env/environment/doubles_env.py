@@ -326,12 +326,6 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
     def _order_to_action_individual(
         order: SingleBattleOrder, battle: DoubleBattle, fake: bool, pos: int
     ) -> np.int64:
-        if isinstance(order.order, str):
-            if isinstance(order, DefaultBattleOrder):
-                return np.int64(-2)
-            else:
-                assert isinstance(order, PassBattleOrder)
-                return np.int64(0)
         if not fake and str(order) not in [str(o) for o in battle.valid_orders[pos]]:
             raise ValueError(
                 f"Invalid order from player {battle.player_username} in battle "
