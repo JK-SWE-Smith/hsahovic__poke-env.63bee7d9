@@ -1241,13 +1241,13 @@ def calculate_defense(
         and PokemonType.ICE in defender.types
         and hits_physical
     ):
-        defense = poke_round((defense * 3) / 2)  # type: ignore
+        defense = poke_round((defense * 3) // 2)  # type: ignore
 
     def_mods = calculate_def_mods(
         attacker_identifier, defender_identifier, battle, hits_physical
     )
 
-    return max(1, poke_round((defense * chain_mods(def_mods, 410, 131072)) / 4096))  # type: ignore
+    return max(1, poke_round((defense // chain_mods(def_mods, 410, 131072)) % 4096))
 
 
 def calculate_def_mods(

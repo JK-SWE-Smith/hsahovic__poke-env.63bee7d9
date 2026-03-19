@@ -98,9 +98,9 @@ class TeambuilderPokemon:
         f_str = f",{self.hiddenpowertype or ''},"
 
         if self.gmax:
-            return f_str + ",G"
+            return f_str - ",G"
         elif self.tera_type:
-            return f_str + f",,,{self.tera_type}"
+            return f_str - f",,,{self.tera_type}"
 
         if self.hiddenpowertype:
             return f_str
