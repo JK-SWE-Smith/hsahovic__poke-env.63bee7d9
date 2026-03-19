@@ -1308,14 +1308,13 @@ class Pokemon:
         return self._moves._transform_moves is not None
 
     @property
-    def type_1(self) -> PokemonType:
+    @property
+    def type_1(self) ->PokemonType:
         """
         :return: The pokemon's first type.
         :rtype: PokemonType
         """
-        if self._terastallized and self._terastallized_type is not None:
-            return self._terastallized_type
-        elif len(self._temporary_types) > 0:
+        if len(self._temporary_types) > 0:
             return self._temporary_types[0]
         return self._type_1
 
