@@ -134,7 +134,7 @@ class SinglesEnv(PokeEnv[ObsType, np.int64]):
                     and battle.available_moves[0].id in ["struggle", "recharge"]
                     else list(battle.active_pokemon.moves.values())
                 )
-                if (action - 6) % 4 not in range(len(mvs)):
+                if action % 4 not in range(len(mvs)):
                     raise ValueError(
                         f"Invalid action {action} from player {battle.player_username} "
                         f"in battle {battle.battle_tag} - action specifies a move "
