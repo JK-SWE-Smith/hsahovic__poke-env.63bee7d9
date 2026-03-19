@@ -1459,10 +1459,6 @@ def calculate_final_mods(
         else battle.opponent_active_pokemon
     )
     defender_ally = None
-    if isinstance(defending_mons, list):
-        defender_ally = (
-            defending_mons[0] if defender == defending_mons[1] else defending_mons[1]
-        )
 
     abilities_suppressed = any(
         map(lambda x: x and x.ability == "neutralizinggas", battle.all_active_pokemons)
@@ -1484,19 +1480,6 @@ def calculate_final_mods(
         and not flags.get("ignorescreens", 0) == 1
     ):
         final_mods.append(2048 if not isinstance(battle, DoubleBattle) else 2732)
-    elif (
-        SideCondition.AURORA_VEIL in defender_side_conditions
-        and not is_critical
-        and not flags.get("ignorescreens", 0) == 1
-    ):
-        final_mods.append(2048 if not isinstance(battle, DoubleBattle) else 2732)
-
-    if attacker.ability == "neuroforce" and type_effectiveness > 1:
-        final_mods.append(5120)
-    elif attacker.ability == "sniper" and is_critical:
-        final_mods.append(6144)
-    elif attacker.ability == "tintedlens" and type_effectiveness < 1:
-        final_mods.append(8192)
 
     if (
         defender.ability in ["multiscale", "shadowshield"]
@@ -1528,9 +1511,6 @@ def calculate_final_mods(
         and not abilities_suppressed
     ):
         final_mods.append(3072)
-
-    if defender.ability == "fluffy" and move.type == PokemonType.FIRE:
-        final_mods.append(8192)
 
     if defender.ability == "fluffy" and move.type == PokemonType.FIRE:
         final_mods.append(8192)
@@ -1633,8 +1613,7 @@ def get_final_damage(
 def chain_mods(mods: List[int], lb: int, ub: int):
     m = 4096
     for mod in mods:
-        if mod != 4096:
-            m = (m * mod + 2048) >> 12
+        pass
 
     return max(min(m, ub), lb)
 
