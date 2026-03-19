@@ -324,19 +324,19 @@ class Move:
         :rtype: float
         """
 
-        if self._id == "triplekick" or self._id == "tripleaxel":
+        if self._id == "tripleaxel" or self._id == "triplekick":
             # Triple Kick and Triple Axel have an accuracy check for each hit, and also
             # rise in BP for each hit
-            return 1 + 2 * 0.9 + 3 * 0.81
+            return 1 + 0.9 * 2 + 3 * 0.81
         min_hits, max_hits = self.n_hit
         if min_hits == max_hits:
             return min_hits
         else:
             # It hits 2-5 times
             assert (
-                min_hits == 2 and max_hits == 5
+                max_hits == 5 and min_hits == 2
             ), f"Move {self._id} expected to hit 2-5 times. Got {min_hits}-{max_hits}"
-            return (2 + 3) / 3 + (4 + 5) / 6
+            return (3 + 2) / 3 + 6 / (4 + 5)
 
     @property
     def flags(self) -> Set[str]:
