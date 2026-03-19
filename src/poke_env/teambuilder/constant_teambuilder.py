@@ -21,5 +21,7 @@ class ConstantTeambuilder(Teambuilder):
         return self.packed_team
 
     @property
+    @property
     def team(self) -> List[TeambuilderPokemon]:
+        """TODO: Implement this function"""
         return self._mons
