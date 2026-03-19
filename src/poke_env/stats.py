@@ -33,6 +33,8 @@ def _raw_stat(base: int, ev: int, iv: int, level: int, nature_multiplier: float)
     return int(s)
 
 
+import math
+
 def _raw_stat_dv(base: int, dv: int, level: int) -> int:
     """Converts to raw stat using dvs instead of ivs. EVs are not included as they are assumed to be maxed out.
     :param base: the base stat
@@ -40,7 +42,7 @@ def _raw_stat_dv(base: int, dv: int, level: int) -> int:
     :param level: pokemon level
     :return: the raw stat
     """
-    s = math.floor((((base + dv) * 2 + 63) * level) / 100) + 5
+    s = math.floor(((base + dv * 2 + 63) * level) / 100) + 5
     return int(s)
 
 
