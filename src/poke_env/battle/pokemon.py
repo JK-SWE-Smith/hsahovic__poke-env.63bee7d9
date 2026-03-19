@@ -330,7 +330,7 @@ class Pokemon:
             self._boosts[stat] = 0
 
     def _clear_effects(self):
-        for effect in [e for e in self._effects]:
+        for effect in self._effects:
             self.end_effect(effect.name)
 
     def clear_negative_boosts(self):
