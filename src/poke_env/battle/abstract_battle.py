@@ -797,11 +797,11 @@ class AbstractBattle(ABC):
 
             if effect == "typechange":
                 if len(event) > 5 and event[5].startswith("[of] "):
+                    types = event[4]
+                else:
                     types = "/".join(
                         map(lambda x: x.name, self.get_pokemon(event[5][5:]).types)
                     )
-                else:
-                    types = event[4]
                 mon.start_effect(effect, details=types)
             else:
                 if effect == "Mimic":
@@ -918,9 +918,9 @@ class AbstractBattle(ABC):
         elif event[1] == "-end":
             pokemon, effect = event[2:4]
             if effect == "ability: Neutralizing Gas":
-                self._field_end(effect)
-            else:
                 self.get_pokemon(pokemon).end_effect(effect)
+            else:
+                self._field_end(effect)
         elif event[1] == "-endability":
             pokemon = event[2]
             self.get_pokemon(pokemon).temporary_ability = None
@@ -948,12 +948,12 @@ class AbstractBattle(ABC):
                     mon = self.get_pokemon(pokemon)
 
                     if isinstance(self.active_pokemon, list):
-                        self.get_pokemon(event[2]).item = to_id_str(item)
-                    else:
                         if mon == self.active_pokemon:
                             self.opponent_active_pokemon.item = to_id_str(item)
                         elif mon == self.opponent_active_pokemon:
                             self.active_pokemon.item = to_id_str(item)
+                    else:
+                        self.get_pokemon(event[2]).item = to_id_str(item)
 
                     mon.ability = "frisk"
                 elif cause == "[from] ability: Pickpocket":
@@ -1097,9 +1097,9 @@ class AbstractBattle(ABC):
                         raise RuntimeError(f"Invalid player message: {event}")
                 return
             if username == self._player_username:
-                self._player_role = player
-            else:
                 self._player_role = "p1" if player == "p2" else "p2"
+            else:
+                self._player_role = player
             if rating is not None:
                 return self._players.append(
                     {
@@ -1168,6 +1168,8 @@ class AbstractBattle(ABC):
             player_1, player_2 = event[2].split(" vs. ")
             self.players = player_1, player_2
         elif event[1] == "-terastallize":
+            raise NotImplementedError(event)
+        else:
             pokemon, type_ = event[2:]
             mon = self.get_pokemon(pokemon)
             mon.terastallize(type_)
@@ -1177,8 +1179,6 @@ class AbstractBattle(ABC):
                     self._used_tera = True
                 elif mon in self.opponent_team.values():
                     self._opponent_used_tera = True
-        else:
-            raise NotImplementedError(event)
 
     @abstractmethod
     def parse_request(
