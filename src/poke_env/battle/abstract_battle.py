@@ -357,25 +357,31 @@ class AbstractBattle(ABC):
     def end_illusion(self, pokemon_name: str, details: str):
         pass
 
-    def _end_illusion_on(
-        self, illusionist: Optional[str], illusioned: Optional[Pokemon], details: str
-    ):
-        if illusionist is None:
-            raise ValueError("Cannot end illusion without an active pokemon.")
-        if illusioned is None:
-            raise ValueError("Cannot end illusion without an illusioned pokemon.")
-        illusionist_mon = self.get_pokemon(illusionist, details=details)
-
-        if illusionist_mon is illusioned:
-            return illusionist_mon
-
-        illusionist_mon.switch_in(details=details)
-        illusionist_mon.status = illusioned.status
-        illusionist_mon.set_hp(f"{illusioned.current_hp}/{illusioned.max_hp}")
-
-        illusioned.was_illusioned(self.fields)
-
-        return illusionist_mon
+    def _end_illusion_on(self, illusionist: Optional[str], illusioned: Optional[Pokemon], details: str):
+        """Called when an illusion ends, revealing the true pokemon.
+    
+        :param illusionist: The identifier of the pokemon that was under illusion.
+        :type illusionist: str, optional
+        :param illusioned: The Pokemon object representing the true pokemon.
+        :type illusioned: Pokemon, optional
+        :param details: Details about the true pokemon.
+        :type details: str
+        """
+        if illusionist is None or illusioned is None:
+            return
+    
+        # Get the pokemon that was under illusion
+        pokemon = self.get_pokemon(illusionist)
+    
+        # Update the pokemon to reflect its true identity
+        # The illusioned pokemon contains the true species and details
+        pokemon._species = illusioned.species
+        pokemon._name = illusioned.name
+        pokemon._base_species = illusioned.base_species
+    
+        # Update the details if provided
+        if details:
+            pokemon._details = details
 
     def _field_end(self, field_str: str):
         field = Field.from_showdown_message(field_str)
