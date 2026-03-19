@@ -976,29 +976,11 @@ def calculate_attack(
 
     attack = 0
     attack_stat = "atk" if move.category == MoveCategory.PHYSICAL else "spa"
-    if move.id == "bodypress":
-        attack_stat = "def"
 
     attack_source = attacker if move.id != "foulplay" else defender
 
-    if (
-        attack_source.stats[attack_stat] is not None
-        and attack_source.boosts[attack_stat] == 0
-        or (is_critical and attack_source.boosts[attack_stat] < 0)
-        or defender.ability == "unaware"
-    ):
-        attack = attack_source.stats[attack_stat]  # type: ignore
-    elif attack_source.stats[attack_stat] is not None:
-        attack = math.floor(
-            attack_source.stats[attack_stat]  # type: ignore
-            * BOOST_MULTIPLIERS[attack_source.boosts[attack_stat]]
-        )
-
-    if attacker.ability == "hustle" and move.category == MoveCategory.PHYSICAL:
-        attack = poke_round((attack * 3) / 2)  # type: ignore
-
     at_mods = calculate_atk_mods(attacker_identifier, defender_identifier, move, battle)
-    return max(1, poke_round((attack * chain_mods(at_mods, 410, 131072)) / 4096))  # type: ignore
+    return max(1, poke_round((attack * chain_mods(at_mods, 410, 131072)) / 4096))
 
 
 def calculate_atk_mods(
