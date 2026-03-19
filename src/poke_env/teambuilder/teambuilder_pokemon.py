@@ -94,18 +94,31 @@ class TeambuilderPokemon:
         return ",".join([to_id_str(move) for move in self.moves])
 
     @property
-    def packed_endstring(self) -> str:
-        f_str = f",{self.hiddenpowertype or ''},"
-
+    def packed_endstring(self) ->str:
+        """TODO: Implement this function"""
+        result = []
+    
+        # Add happiness if set
+        if self.happiness is not None:
+            result.append(str(self.happiness))
+        else:
+            result.append("")
+    
+        # Add hidden power type if set
+        if self.hiddenpowertype is not None:
+            result.append(self.hiddenpowertype)
+        else:
+            result.append("")
+    
+        # Add either gmax ("G") or tera_type
         if self.gmax:
-            return f_str + ",G"
-        elif self.tera_type:
-            return f_str + f",,,{self.tera_type}"
-
-        if self.hiddenpowertype:
-            return f_str
-
-        return ""
+            result.append("G")
+        elif self.tera_type is not None:
+            result.append(self.tera_type)
+        else:
+            result.append("")
+    
+        return ",".join(result)
 
     @property
     def packed(self) -> str:
