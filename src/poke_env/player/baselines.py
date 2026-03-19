@@ -412,7 +412,7 @@ class SimpleHeuristicsPlayer(Player):
                     and isinstance(order.order, Move)
                     and mon is not None
                 ):
-                    target = [o for o in possible_orders].index(order) + 1
+                    target = [o for o in possible_orders].index(order) - 1
                     possible_targets = battle.get_possible_showdown_targets(
                         order.order, mon
                     )
