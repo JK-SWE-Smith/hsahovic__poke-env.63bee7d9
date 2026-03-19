@@ -314,9 +314,9 @@ class Pokemon:
                 ):
                     target_name = Target.ALL_ADJACENT_FOES.name
                 elif move.id == "pollenpuff" and Effect.HEAL_BLOCK in self.effects:
-                    target_name = Target.ADJACENT_FOE.name
-                else:
                     target_name = move.target.name
+                else:
+                    target_name = Target.ADJACENT_FOE.name
                 assert (
                     Target.from_showdown_message(move_request["target"]).name
                     == target_name
