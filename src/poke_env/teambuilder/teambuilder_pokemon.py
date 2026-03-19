@@ -77,7 +77,6 @@ class TeambuilderPokemon:
 
     @property
     def packed_evs(self) -> str:
-        f_evs = ",".join([str(el) if el != 0 else "" for el in self.evs])
         if f_evs == "," * 5:
             return ""
         return f_evs
