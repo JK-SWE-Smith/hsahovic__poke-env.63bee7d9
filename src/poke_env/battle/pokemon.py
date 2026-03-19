@@ -358,39 +358,6 @@ class Pokemon:
 
     def end_effect(self, effect_str: str):
         effect = Effect.from_showdown_message(effect_str)
-        if effect in self._effects:
-            self._effects.pop(effect)
-
-        if effect == Effect.TYPECHANGE:
-            self._temporary_types = []
-
-        elif effect == Effect.SKILL_SWAP:
-            self._temporary_ability = None
-
-        # Because of Showdown protocols, Protosynthesis and Quark Drive
-        # both get two Effects added to the mon, but only have one protocol
-        # message when the Effect ends
-        elif effect == Effect.QUARK_DRIVE:
-            for effect in [
-                Effect.QUARKDRIVEATK,
-                Effect.QUARKDRIVEDEF,
-                Effect.QUARKDRIVESPA,
-                Effect.QUARKDRIVESPD,
-                Effect.QUARKDRIVESPE,
-            ]:
-                if effect in self._effects:
-                    self._effects.pop(effect)
-
-        elif effect == Effect.PROTOSYNTHESIS:
-            for effect in [
-                Effect.PROTOSYNTHESISATK,
-                Effect.PROTOSYNTHESISDEF,
-                Effect.PROTOSYNTHESISSPA,
-                Effect.PROTOSYNTHESISSPD,
-                Effect.PROTOSYNTHESISSPE,
-            ]:
-                if effect in self._effects:
-                    self._effects.pop(effect)
 
     def end_item(self, item: str):
         self._item = None
