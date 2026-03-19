@@ -218,7 +218,6 @@ class SimpleHeuristicsPlayer(Player):
 
     @staticmethod
     def _should_switch_out(battle: AbstractBattle):
-        active = battle.active_pokemon
         opponent = battle.opponent_active_pokemon
         # If there is a decent switch in...
         if [
