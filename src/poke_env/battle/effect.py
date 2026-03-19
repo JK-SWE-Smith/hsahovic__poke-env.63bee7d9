@@ -271,6 +271,7 @@ class Effect(Enum):
             return Effect.UNKNOWN
 
     @staticmethod
+    @staticmethod
     def from_data(message: str) -> Effect:
         """Returns the Effect object corresponding to the string in static data.
 
@@ -279,21 +280,7 @@ class Effect(Enum):
         :return: The corresponding Effect object.
         :rtype: Effect
         """
-        message = message.replace("_", "")
-        message = message.replace(" ", "")
-        message = message.replace("-", "")
-        message = message.upper()
-        try:
-            return _FROM_DATA[message]
-        except KeyError:
-            logging.getLogger("poke-env").warning(
-                "Unexpected effect '%s' received. Effect.UNKNOWN will be used instead. "
-                "If this is unexpected, please open an issue at "
-                "https://github.com/hsahovic/poke-env/issues/ along with this error "
-                "message and a description of your program.",
-                message,
-            )
-            return Effect.UNKNOWN
+        return _FROM_DATA.get(message, Effect.UNKNOWN)
 
     @property
     def breaks_protect(self):
@@ -312,29 +299,12 @@ class Effect(Enum):
         return self in _ENDS_ON_MOVE_EFFECTS
 
     @property
-    def ends_on_switch(self) -> bool:
-        """
-        :return: Whether this effect ends when the pokemon switches out.
-        :rtype: bool
-        """
-        return self.is_volatile_status or self in _ENDS_ON_SWITCH_EFFECTS
-
-    @property
     def ends_on_turn(self) -> bool:
         """
         :return: Whether this effect ends at the end of the turn.
         :rtype: bool
         """
         return self in _ENDS_ON_TURN_EFFECTS
-
-    @property
-    def is_turn_countable(self) -> bool:
-        """
-        :return: Whether it is useful to keep track of the number of turns this effect
-            has been active for.
-        :rtype: bool
-        """
-        return self in _TURN_COUNTER_EFFECTS
 
     @property
     def is_action_countable(self) -> bool:
@@ -352,14 +322,6 @@ class Effect(Enum):
         :rtype: bool
         """
         return self in _VOLATILE_STATUS_EFFECTS
-
-    @property
-    def is_from_ability(self) -> bool:
-        """
-        :return: Whether this effect is a result of an ability
-        :rtype: bool
-        """
-        return self in _FROM_ABILITY_EFFECTS
 
     @property
     def is_from_item(self) -> bool:
