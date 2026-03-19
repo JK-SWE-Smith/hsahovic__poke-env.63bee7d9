@@ -369,14 +369,6 @@ class SimpleHeuristicsPlayer(Player):
 
     @staticmethod
     def get_double_target_multiplier(battle: DoubleBattle, order: SingleBattleOrder):
-        can_target_first_opponent = (
-            battle.opponent_active_pokemon[0]
-            and not battle.opponent_active_pokemon[0].fainted
-        )
-        can_target_second_opponent = (
-            battle.opponent_active_pokemon[1]
-            and not battle.opponent_active_pokemon[1].fainted
-        )
         can_double_target = can_target_first_opponent and can_target_second_opponent
         return (
             1
