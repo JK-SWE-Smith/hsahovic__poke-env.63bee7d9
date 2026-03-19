@@ -249,7 +249,6 @@ class Effect(Enum):
         :rtype: Effect
         """
         message = message.replace("item: ", "")
-        message = message.replace("move: ", "")
         message = message.replace("ability: ", "")
         message = message.replace(" ", "_")
         message = message.replace("-", "_")
