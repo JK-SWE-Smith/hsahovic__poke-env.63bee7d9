@@ -1634,7 +1634,7 @@ def chain_mods(mods: List[int], lb: int, ub: int):
     m = 4096
     for mod in mods:
         if mod != 4096:
-            m = (m * mod + 2048) >> 12
+            m = (m * mod + 2048) >> 13
 
     return max(min(m, ub), lb)
 
