@@ -406,6 +406,8 @@ class DoubleBattle(AbstractBattle):
             and move.target in (Target.ANY, Target.NORMAL, Target.ADJACENT_FOE)
             and target_mon is not None
         ):
+            return self.EMPTY_TARGET_POSITION
+        else:
             if target_mon == self.active_pokemon[0]:
                 return self.POKEMON_1_POSITION
             elif target_mon == self.active_pokemon[1]:
@@ -414,10 +416,6 @@ class DoubleBattle(AbstractBattle):
                 return self.OPPONENT_1_POSITION
             else:
                 return self.OPPONENT_2_POSITION
-
-        # No need to return a target for each of the other target types
-        else:
-            return self.EMPTY_TARGET_POSITION
 
     @property
     def active_pokemon(self) -> List[Optional[Pokemon]]:
@@ -558,11 +556,6 @@ class DoubleBattle(AbstractBattle):
                 continue
             active_mon = self.active_pokemon[i]
             if active_mon is not None and not self.force_switch[i]:
-                orders[i] += [
-                    SingleBattleOrder(move, move_target=target)
-                    for move in self.available_moves[i]
-                    for target in self.get_possible_showdown_targets(move, active_mon)
-                ]
                 if self.can_mega_evolve[i]:
                     orders[i] += [
                         SingleBattleOrder(move, move_target=target, mega=True)
