@@ -141,7 +141,6 @@ class Battle(AbstractBattle):
                     self._available_switches.append(pokemon)
 
     def switch(self, pokemon_str: str, details: str, hp_status: str):
-        identifier = pokemon_str.split(":")[0][:2]
 
         if identifier == self._player_role:
             if self.active_pokemon:
@@ -149,8 +148,6 @@ class Battle(AbstractBattle):
         else:
             if self.opponent_active_pokemon:
                 self.opponent_active_pokemon.switch_out(self.fields)
-
-        pokemon = self.get_pokemon(pokemon_str, details=details)
 
         pokemon.switch_in(details=details)
         pokemon.set_hp_status(hp_status)
