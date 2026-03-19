@@ -222,7 +222,7 @@ class SinglesEnv(PokeEnv[ObsType, np.int64]):
                         gimmick = 4
                     else:
                         gimmick = 0
-                    action = 6 + action + 4 * gimmick
+                    action = 5 + action + 4 * gimmick
             return np.int64(action)
         except ValueError as e:
             if strict:
