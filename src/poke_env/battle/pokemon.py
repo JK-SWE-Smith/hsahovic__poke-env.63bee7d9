@@ -59,87 +59,61 @@ class Pokemon:
         "_weightkg",
     )
 
-    def __init__(
-        self,
-        gen: int,
-        *,
-        species: Optional[str] = None,
-        name: Optional[str] = None,
-        request_pokemon: Optional[Dict[str, Any]] = None,
-        details: Optional[str] = None,
-        teambuilder: Optional[TeambuilderPokemon] = None,
-    ):
-        # Species related attributes
-        self._base_stats: Dict[str, int]
-        self._heightm: int
-        self._possible_abilities: List[str]
-        self._species: str = ""
-        self._type_1: PokemonType
-        self._type_2: Optional[PokemonType] = None
-        self._weightkg: int
-
-        # Individual related attributes
-        self._ability: Optional[str] = None
-        self._gender: Optional[PokemonGender] = None
-        self._level: int = 100
-        self._max_hp: Optional[int] = 0
-        self._moves = MoveSet({})
-        self._name: Optional[str] = None
-        self._shiny: Optional[bool] = False
-
-        # Battle related attributes
+    def __init__(self, gen: int, *, species: Optional[str]=None, name: Optional
+        [str]=None, request_pokemon: Optional[Dict[str, Any]]=None, details:
+        Optional[str]=None, teambuilder: Optional[TeambuilderPokemon]=None):
+        """TODO: Implement this function"""
         self._gen = gen
-        self._active: bool = False
-        self._boosts: Dict[str, int] = {
-            "accuracy": 0,
-            "atk": 0,
-            "def": 0,
-            "evasion": 0,
-            "spa": 0,
-            "spd": 0,
-            "spe": 0,
-        }
-        self._current_hp: Optional[int] = 0
-        self._effects: Dict[Effect, int] = {}
-        self._first_turn: bool = False
-        self._terastallized: bool = False
-        self._terastallized_type: Optional[PokemonType] = None
-        self._item: Optional[str] = GenData.from_gen(gen).UNKNOWN_ITEM
-        self._last_request: Optional[Dict[str, Any]] = {}
-        self._last_details: str = ""
-        self._must_recharge: bool = False
-        self._preparing_move: Optional[Move] = None
-        self._preparing_target: Optional[bool | Pokemon] = None
-        self._protect_counter: int = 0
-        self._revealed: bool = False
-        self._selected_in_teampreview: bool = False
-        self._stats: Dict[str, Optional[int]] = {
-            "hp": None,
-            "atk": None,
-            "def": None,
-            "spa": None,
-            "spd": None,
-            "spe": None,
-        }
-        self._status: Optional[Status] = None
-        self._status_counter: int = 0
-        self._temporary_ability: Optional[str] = None
-        self._forme_change_ability: Optional[str] = None
-        self._temporary_base_stats: Optional[Dict[str, int]] = None
-        self._temporary_types: List[PokemonType] = []
+    
+        # Initialize default values
+        self._ability = None
+        self._active = False
+        self._base_stats = {}
+        self._boosts = {"atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+        self._current_hp = None
         self._dancing = False
-
-        if request_pokemon:
-            self.update_from_request(request_pokemon)
-        elif details:
-            self._update_from_details(details)
-        elif species:
-            self._update_from_pokedex(species)
-        elif teambuilder:
+        self._effects = {}
+        self._first_turn = False
+        self._forme_change_ability = None
+        self._gender = PokemonGender.NEUTRAL
+        self._heightm = 0.0
+        self._item = None
+        self._last_details = None
+        self._last_request = None
+        self._level = 100
+        self._max_hp = None
+        self._moves = MoveSet({})
+        self._must_recharge = False
+        self._name = name
+        self._possible_abilities = []
+        self._preparing_move = None
+        self._preparing_target = None
+        self._protect_counter = 0
+        self._shiny = False
+        self._stats = {}
+        self._revealed = False
+        self._species = ""
+        self._status = None
+        self._status_counter = 0
+        self._selected_in_teampreview = False
+        self._temporary_ability = None
+        self._temporary_base_stats = None
+        self._temporary_types = []
+        self._terastallized = False
+        self._terastallized_type = None
+        self._type_1 = None
+        self._type_2 = None
+        self._weightkg = 0.0
+    
+        # Apply data from various sources in priority order
+        if teambuilder is not None:
             self._update_from_teambuilder(teambuilder)
-
-        if name is not None:
-            self._name = name
+        elif request_pokemon is not None:
+            self.update_from_request(request_pokemon)
+        elif details is not None:
+            self._update_from_details(details)
+        elif species is not None:
+            self._update_from_pokedex(species)
 
     def __repr__(self) -> str:
         return self.__str__()
