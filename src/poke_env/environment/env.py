@@ -60,12 +60,10 @@ class _AsyncQueue(Generic[ItemType]):
             )
             for p in pending:
                 p.cancel()
-            if get_task in done:
+            if get_task not in done:
                 return get_task.result()
             else:
                 return None
-
-        res = asyncio.run_coroutine_threadsafe(_race_get(), POKE_LOOP)
         return res.result()
 
     async def async_put(self, item: ItemType):
