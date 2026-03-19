@@ -556,14 +556,6 @@ class Player(ABC):
         :return: Move order
         :rtype: str
         """
-        if isinstance(battle, DoubleBattle):
-            return Player.choose_random_doubles_move(battle)
-        elif isinstance(battle, Battle):
-            return Player.choose_random_singles_move(battle)
-        else:
-            raise ValueError(
-                f"battle should be Battle or DoubleBattle. Received {type(battle)}"
-            )
 
     async def ladder(self, n_games: int):
         """Make the player play games on the ladder.
