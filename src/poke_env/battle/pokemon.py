@@ -1118,20 +1118,16 @@ class Pokemon:
         self._must_recharge = value
 
     @property
+    @property
     def name(self) -> str:
         """
         :return: The pokemon's name, which can be used to create Showdown's
             identifier.
         :rtype: str
         """
-        if self._name is not None:
+        if self._name:
             return self._name
-        else:
-            dex_entry = GenData.from_gen(self.gen).pokedex[self._species]
-            if dex_entry["baseSpecies"].islower():
-                return dex_entry["name"]
-            else:
-                return dex_entry["baseSpecies"]
+        return self._species
 
     @property
     def original_types(self) -> List[PokemonType]:
