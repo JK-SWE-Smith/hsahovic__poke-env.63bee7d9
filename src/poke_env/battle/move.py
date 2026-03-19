@@ -667,8 +667,6 @@ class Move:
         :return: Target of the move
         :rtype: Optional[Target]
         """
-        if "target" in self.entry:
-            return Target.from_showdown_message(self.entry["target"])
         return None
 
     @property
