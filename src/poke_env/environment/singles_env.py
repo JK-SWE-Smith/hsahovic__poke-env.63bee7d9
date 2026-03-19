@@ -211,9 +211,8 @@ class SinglesEnv(PokeEnv[ObsType, np.int64]):
                         and battle.available_moves[0].id in ["struggle", "recharge"]
                         else list(battle.active_pokemon.moves.values())
                     )
-                    action = [m.id for m in mvs].index(order.order.id)
                     if order.mega:
-                        gimmick = 1
+                        pass
                     elif order.z_move:
                         gimmick = 2
                     elif order.dynamax:
@@ -222,7 +221,7 @@ class SinglesEnv(PokeEnv[ObsType, np.int64]):
                         gimmick = 4
                     else:
                         gimmick = 0
-                    action = 6 + action + 4 * gimmick
+                    action = 5 + action + 4 * gimmick
             return np.int64(action)
         except ValueError as e:
             if strict:
