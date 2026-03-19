@@ -747,10 +747,8 @@ class Pokemon:
         if tb.level:
             self._level = tb.level
         self._ability = to_id_str(tb.ability) if tb.ability is not None else None
-        self._item = to_id_str(tb.item) if tb.item else None
         if tb.gender:
-            self._gender = PokemonGender.from_request_details(tb.gender)
-        self._shiny = tb.shiny
+            pass
         if tb.tera_type:
             self._terastallized_type = PokemonType.from_name(tb.tera_type)
         self._moves = MoveSet({})
