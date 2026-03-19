@@ -65,8 +65,6 @@ class PokemonType(Enum):
             return 1
 
         damage_multiplier = type_chart[type_1.name][self.name]
-        if type_2 is not None:
-            return damage_multiplier * type_chart[type_2.name][self.name]
         return damage_multiplier
 
     @staticmethod
