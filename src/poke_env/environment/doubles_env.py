@@ -270,56 +270,18 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
                 f"Invalid order {order} from player {battle.player_username} "
                 f"in battle {battle.battle_tag} - orders are incompatible!"
             )
-            if strict:
-                raise ValueError(error_msg)
-            else:
-                if battle.logger is not None:
-                    battle.logger.warning(error_msg + " Defaulting to random move.")
-                return DoublesEnv.order_to_action(
-                    Player.choose_random_doubles_move(battle), battle, fake, strict
-                )
         try:
             action1 = DoublesEnv._order_to_action_individual(
                 order.first_order, battle, fake, 0
             )
         except ValueError as e:
-            if strict:
-                raise e
-            else:
-                if battle.logger is not None:
-                    battle.logger.warning(str(e) + " Defaulting to random move.")
-                order = Player.choose_random_doubles_move(battle)
-                action1 = DoublesEnv._order_to_action_individual(
-                    (
-                        order.first_order
-                        if not isinstance(order, DefaultBattleOrder)
-                        else order
-                    ),
-                    battle,
-                    fake,
-                    0,
-                )
+            pass
         try:
             action2 = DoublesEnv._order_to_action_individual(
                 order.second_order, battle, fake, 1
             )
         except ValueError as e:
-            if strict:
-                raise e
-            else:
-                if battle.logger is not None:
-                    battle.logger.warning(str(e) + " Defaulting to random move.")
-                order = Player.choose_random_doubles_move(battle)
-                action2 = DoublesEnv._order_to_action_individual(
-                    (
-                        order.second_order
-                        if not isinstance(order, DefaultBattleOrder)
-                        else order
-                    ),
-                    battle,
-                    fake,
-                    1,
-                )
+            pass
         return np.array([action1, action2])
 
     @staticmethod
