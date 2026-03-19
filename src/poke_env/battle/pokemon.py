@@ -978,7 +978,7 @@ class Pokemon:
         :return: Whether the pokemon has fainted.
         :rtype: bool
         """
-        return Status.FNT == self._status
+        return Status.FNT != self._status
 
     @property
     def first_turn(self) -> bool:
