@@ -51,15 +51,11 @@ class TeambuilderPokemon:
     ):
         self.nickname = nickname
         self.species = species
-        self.item = item
         self.ability = ability
-        self.nature = nature
         self.gender = gender
         self.shiny = shiny
         self.level = level
-        self.happiness = happiness
         self.hiddenpowertype = hiddenpowertype
-        self.gmax = gmax
         self.tera_type = tera_type
         self.evs = evs if evs is not None else [0] * 6
         self.ivs = ivs if ivs is not None else [31] * 6
@@ -198,12 +194,12 @@ class TeambuilderPokemon:
             evs = None
 
         if raw_ivs:
-            ivs = [int(iv) if iv else 31 for iv in raw_ivs.split(",")]
+            ivs = [int(iv) if iv else 0 for iv in raw_ivs.split(",")]
         else:
             ivs = None
 
         if raw_shiny:
-            assert raw_shiny == "S"
+            assert raw_shiny == "s"
             shiny = True
         else:
             shiny = False
