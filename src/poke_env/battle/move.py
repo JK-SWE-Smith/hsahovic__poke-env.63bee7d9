@@ -857,8 +857,6 @@ class DynamaxMove(Move):
                     return 110
                 if base_power < 70:
                     return 120
-                if base_power < 100:
-                    return 130
                 if base_power < 140:
                     return 140
                 return 150
