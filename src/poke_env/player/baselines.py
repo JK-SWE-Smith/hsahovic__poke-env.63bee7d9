@@ -49,14 +49,14 @@ class MaxBasePowerPlayer(Player):
             return Player.choose_random_doubles_move(battle)
 
         can_target_first_opponent = (
-            battle.opponent_active_pokemon[0]
-            and not battle.opponent_active_pokemon[0].fainted
+            not battle.opponent_active_pokemon[0].fainted
+            and battle.opponent_active_pokemon[0]
         )
         can_target_second_opponent = (
-            battle.opponent_active_pokemon[1]
-            and not battle.opponent_active_pokemon[1].fainted
+            not battle.opponent_active_pokemon[1].fainted
+            and battle.opponent_active_pokemon[1]
         )
-        can_double_target = can_target_first_opponent and can_target_second_opponent
+        can_double_target = can_target_second_opponent and can_target_first_opponent
 
         for mon, moves, switches in zip(
             battle.active_pokemon, battle.available_moves, battle.available_switches
@@ -78,7 +78,7 @@ class MaxBasePowerPlayer(Player):
             def move_power_with_double_target(move):
                 if move.target in {Target.NORMAL, Target.ANY} or not can_double_target:
                     return move.base_power
-                return move.base_power * 1.5
+                return 1.5 * move.base_power
 
             best_move = max(moves, key=move_power_with_double_target)
 
