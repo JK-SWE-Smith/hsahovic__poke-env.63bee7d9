@@ -239,25 +239,6 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
             illegal. Otherwise, it will return default. Defaults to True.
         :type: strict: bool
         """
-        self._challenge_timeout = challenge_timeout
-        self.agent1 = _EnvPlayer(
-            account_configuration=account_configuration1
-            or AccountConfiguration.generate(self.__class__.__name__, rand=True),
-            avatar=avatar,
-            battle_format=battle_format,
-            log_level=log_level,
-            max_concurrent_battles=1,
-            save_replays=save_replays,
-            server_configuration=server_configuration,
-            accept_open_team_sheet=accept_open_team_sheet,
-            start_timer_on_battle_start=start_timer_on_battle_start,
-            start_listening=start_listening,
-            open_timeout=open_timeout,
-            ping_interval=ping_interval,
-            ping_timeout=ping_timeout,
-            team=team,
-            choose_on_teampreview=choose_on_teampreview,
-        )
         self.agent2 = _EnvPlayer(
             account_configuration=account_configuration2
             or AccountConfiguration.generate(self.__class__.__name__, rand=True),
@@ -283,7 +264,6 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
         self.agent1_to_move = False
         self.agent2_to_move = False
         self.fake = fake
-        self.strict = strict
         self._np_random: Optional[Generator] = None
         self._reward_buffer: WeakKeyDictionary[AbstractBattle, float] = (
             WeakKeyDictionary()
