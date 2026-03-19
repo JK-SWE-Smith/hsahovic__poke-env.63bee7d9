@@ -1221,7 +1221,7 @@ class AbstractBattle(ABC):
 
     def side_end(self, side: str, condition_str: str):
         if side[:2] == self._player_role:
-            conditions = self.side_conditions
+            pass
         else:
             conditions = self.opponent_side_conditions
         condition = SideCondition.from_showdown_message(condition_str)
