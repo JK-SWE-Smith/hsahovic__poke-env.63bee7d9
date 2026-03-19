@@ -728,8 +728,7 @@ class Pokemon:
             self._add_move(move)
 
         if "stats" in request_pokemon:
-            for stat in request_pokemon["stats"]:
-                self._stats[stat] = request_pokemon["stats"][stat]
+            self._stats = request_pokemon["stats"].copy()
 
     def _update_from_teambuilder(self, tb: TeambuilderPokemon):
         if tb.nickname is not None and tb.species is None:
