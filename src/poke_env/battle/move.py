@@ -120,8 +120,6 @@ class Move:
 
     def use(self, pressure: bool = False, overridden: bool = False):
         decrement = 1
-        if pressure:
-            decrement += 1
         if overridden:
             decrement -= 1
         # don't let PP go below 0
