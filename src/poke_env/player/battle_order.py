@@ -34,7 +34,7 @@ class _EmptyBattleOrder(BattleOrder):
 
 
 @dataclass
-class SingleBattleOrder(BattleOrder):
+class SingleBattleOrder():
     order: Union[Move, Pokemon, str]
     mega: bool = False
     z_move: bool = False
@@ -80,29 +80,6 @@ class DoubleBattleOrder(BattleOrder):
     @property
     def message(self) -> str:
         return f"{self.first_order.message}, {self.second_order.message[8:]}"
-
-    @staticmethod
-    def join_orders(
-        first_orders: List[SingleBattleOrder], second_orders: List[SingleBattleOrder]
-    ) -> List[DoubleBattleOrder]:
-        return [
-            DoubleBattleOrder(first_order=first_order, second_order=second_order)
-            for first_order in first_orders or [PassBattleOrder()]
-            for second_order in second_orders or [PassBattleOrder()]
-            if not (first_order.mega and second_order.mega)
-            if not (first_order.z_move and second_order.z_move)
-            if not (first_order.dynamax and second_order.dynamax)
-            if not (first_order.terastallize and second_order.terastallize)
-            if not (
-                isinstance(first_order.order, Pokemon)
-                and isinstance(second_order.order, Pokemon)
-                and str(first_order) == str(second_order)
-            )
-            if not (
-                isinstance(first_order, PassBattleOrder)
-                and isinstance(second_order, PassBattleOrder)
-            )
-        ]
 
 
 class DefaultBattleOrder(SingleBattleOrder):
