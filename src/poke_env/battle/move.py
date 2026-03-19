@@ -147,14 +147,15 @@ class Move:
 
     @staticmethod
     @lru_cache(4096)
-    def should_be_stored(move_id: str, gen: int) -> bool:
+    @staticmethod
+    @lru_cache(4096)
+    def should_be_stored(move_id: str, gen: int) ->bool:
+        """TODO: Implement this function"""
         if move_id in SPECIAL_MOVES:
             return False
+        if move_id.startswith("z"):
+            move_id = move_id[1:]
         if move_id not in GenData.from_gen(gen).moves:
-            return False
-        if Move.is_id_z(move_id, gen):
-            return False
-        if Move.is_max_move(move_id, gen):
             return False
         return True
 
