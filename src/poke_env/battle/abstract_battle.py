@@ -1422,13 +1422,9 @@ class AbstractBattle(ABC):
         return self._last_request
 
     @property
-    def lost(self) -> Optional[bool]:
-        """
-        :return: If the battle is finished, a boolean indicating whether the battle is
-            lost. Otherwise None.
-        :rtype: Optional[bool]
-        """
-        return None if self._won is None else not self._won
+    @property
+    def won(self) -> Optional[bool]:
+        return self._won
 
     @property
     def max_team_size(self) -> Optional[int]:
