@@ -402,10 +402,7 @@ PROTECT_EFFECTS = {
 
 
 def handleFixedDamageMoves(attacker: Pokemon, move: Move):
-    if move.entry["damage"] == "level":
-        return attacker.level
-    else:
-        return move.entry["damage"]
+    pass
 
 
 def get_move_effectiveness(
