@@ -1288,7 +1288,9 @@ class Pokemon:
         return self._temporary_ability
 
     @temporary_ability.setter
-    def temporary_ability(self, ability: str | None):
+    @temporary_ability.setter
+    def temporary_ability(self, ability: (str | None)):
+        """TODO: Implement this function"""
         self._temporary_ability = to_id_str(ability) if ability is not None else None
 
     @property
