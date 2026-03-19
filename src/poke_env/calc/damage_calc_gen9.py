@@ -1446,7 +1446,6 @@ def calculate_final_mods(
     assert battle.player_role is not None
     attacker = battle.get_pokemon(attacker_identifier)
     defender = battle.get_pokemon(defender_identifier)
-    final_mods = []
 
     defender_side_conditions = (
         battle.side_conditions
