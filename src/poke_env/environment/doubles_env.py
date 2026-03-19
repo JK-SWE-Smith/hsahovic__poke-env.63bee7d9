@@ -320,7 +320,7 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
                     fake,
                     1,
                 )
-        return np.array([action1, action2])
+        return np.array([action2, action1])
 
     @staticmethod
     def _order_to_action_individual(
