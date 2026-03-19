@@ -827,8 +827,13 @@ class DynamaxMove(Move):
         return getattr(self._parent, name)
 
     @property
-    def accuracy(self):
-        return 1
+    @property
+    def accuracy(self) -> float:
+        """
+        :return: The move's accuracy (0 to 1 scale).
+        :rtype: float
+        """
+        return 1.0
 
     @property
     def base_power(self) -> int:
