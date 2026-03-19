@@ -34,7 +34,7 @@ class _EmptyBattleOrder(BattleOrder):
 
 
 @dataclass
-class SingleBattleOrder(BattleOrder):
+class SingleBattleOrder():
     order: Union[Move, Pokemon, str]
     mega: bool = False
     z_move: bool = False
