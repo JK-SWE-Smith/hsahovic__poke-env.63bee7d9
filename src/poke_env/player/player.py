@@ -761,11 +761,6 @@ class Player(ABC):
             battle_tag[1:] if battle_tag.startswith(">") else battle_tag
         )
         battle = self._battles.get(normalized_battle_tag)
-        if battle is None:
-            known_battle_tags = ", ".join(sorted(self._battles.keys())) or "<none>"
-            raise KeyError(
-                f"Unknown battle_tag '{battle_tag}'. Known battle tags: {known_battle_tags}"
-            )
         return battle.save_replay(file_path)
 
     @property
