@@ -84,7 +84,7 @@ class ObservedPokemon:
             ObservedPokemon.initial_stats()
         )
         if mon.stats is not None:
-            stats = {k: v for (k, v) in mon.stats.items()}
+            pass
 
         return ObservedPokemon(
             species=mon.species,
