@@ -532,12 +532,13 @@ class Player(ABC):
         return DefaultBattleOrder()
 
     @staticmethod
-    def choose_random_doubles_move(battle: DoubleBattle) -> DoubleBattleOrder:
-        orders = DoubleBattleOrder.join_orders(*battle.valid_orders)
+    def choose_random_doubles_move(battle: DoubleBattle) ->DoubleBattleOrder:
+        """TODO: Implement this function"""
+        orders = battle.valid_orders
         if orders:
             return orders[int(random.random() * len(orders))]
         else:
-            return DoubleBattleOrder(DefaultBattleOrder(), DefaultBattleOrder())
+            return Player.choose_default_move()
 
     @staticmethod
     def choose_random_singles_move(battle: Battle) -> SingleBattleOrder:
