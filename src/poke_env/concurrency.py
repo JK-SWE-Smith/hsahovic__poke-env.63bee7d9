@@ -51,12 +51,6 @@ def create_in_poke_loop(cls_: Any, *args: Any, **kwargs: Any) -> Any:
     except RuntimeError:
         # asyncio.get_running_loop raised exception so no loop is running
         loop = None
-    if loop == POKE_LOOP:
-        return cls_(*args, **kwargs)
-    else:
-        return asyncio.run_coroutine_threadsafe(
-            _create_in_poke_loop_async(cls_, *args, **kwargs), POKE_LOOP
-        ).result()
 
 
 async def handle_threaded_coroutines(coro: Any):
