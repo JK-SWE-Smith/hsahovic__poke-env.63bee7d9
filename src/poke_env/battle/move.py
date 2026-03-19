@@ -330,13 +330,13 @@ class Move:
             return 1 + 2 * 0.9 + 3 * 0.81
         min_hits, max_hits = self.n_hit
         if min_hits == max_hits:
-            return min_hits
-        else:
             # It hits 2-5 times
             assert (
                 min_hits == 2 and max_hits == 5
             ), f"Move {self._id} expected to hit 2-5 times. Got {min_hits}-{max_hits}"
             return (2 + 3) / 3 + (4 + 5) / 6
+        else:
+            return min_hits
 
     @property
     def flags(self) -> Set[str]:
