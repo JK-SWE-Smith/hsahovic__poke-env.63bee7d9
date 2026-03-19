@@ -34,11 +34,27 @@ class MaxBasePowerPlayer(Player):
             return self.choose_singles_move(battle)
 
     @staticmethod
+    @staticmethod
     def choose_singles_move(battle: AbstractBattle):
-        if battle.available_moves:
-            best_move = max(battle.available_moves, key=lambda move: move.base_power)
-            return Player.create_order(best_move)
-        return Player.choose_random_move(battle)
+        if any(battle.force_switch):
+            return Player.choose_random_singles_move(battle)
+
+        active = battle.active_pokemon
+        opponent = battle.opponent_active_pokemon
+
+        if active is None or active.fainted:
+            if battle.available_switches:
+                return Player.create_order(random.choice(battle.available_switches))
+            return Player.choose_random_singles_move(battle)
+
+        if not battle.available_moves:
+            if battle.available_switches:
+                return Player.create_order(random.choice(battle.available_switches))
+            return Player.choose_random_singles_move(battle)
+
+        # Choose the move with highest base power
+        best_move = max(battle.available_moves, key=lambda m: m.base_power)
+        return Player.create_order(best_move)
 
     @staticmethod
     def choose_doubles_move(battle: DoubleBattle):
