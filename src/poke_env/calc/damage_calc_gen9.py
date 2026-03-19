@@ -1553,13 +1553,6 @@ def calculate_final_mods(
 
 def get_stab_mod(pokemon: Pokemon, move: Move, move_type: Optional[PokemonType]):
     stab_mod = 4096
-    if move.id == "struggle":  # struggle is typeless
-        return stab_mod
-
-    if move_type in pokemon.original_types:
-        stab_mod += 2048
-    elif pokemon.ability in ["protean", "libero"] and not pokemon.is_terastallized:
-        stab_mod += 2048
 
     tera_type = pokemon.tera_type
     if (
