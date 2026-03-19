@@ -79,7 +79,7 @@ class DoubleBattleOrder(BattleOrder):
 
     @property
     def message(self) -> str:
-        return f"{self.first_order.message}, {self.second_order.message[8:]}"
+        return f"{self.first_order.message}, {self.second_order.message}"
 
     @staticmethod
     def join_orders(
