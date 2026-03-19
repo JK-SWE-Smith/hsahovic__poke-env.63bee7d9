@@ -83,23 +83,30 @@ class DoubleBattle(AbstractBattle):
             pokemon_2 = None
         return [pokemon_1, pokemon_2]
 
-    def _get_target_mon(
-        self, pokemon: str, target_type: str, target_str: str | None
-    ) -> Pokemon | None:
-        if target_str is not None and pokemon[:2] == target_str[:2]:
+    def _get_target_mon(self, pokemon: str, target_type: str, target_str: (str |
+        None)) ->(Pokemon | None):
+        """TODO: Implement this function"""
+        if target_str is None:
             return None
-        elif target_type != "all" and target_str is not None:
-            return self.get_pokemon(target_str)
+    
+        # Extract role and position from target_str (e.g., "p1a" -> role="p1", position="a")
+        target_role = target_str[:2]
+        target_position = target_str[2] if len(target_str) > 2 else None
+    
+        # Determine which dictionary to look in based on the role
+        if target_role == self._player_role:
+            active_dict = self._active_pokemon
+        elif target_role == self.opponent_role:
+            active_dict = self._opponent_active_pokemon
         else:
-            targets = (
-                self.opponent_active_pokemon
-                if self.player_role == pokemon[:2]
-                else self.active_pokemon
-            )
-            for target in targets:
-                if target is not None and target.ability == "pressure":
-                    return target
             return None
+    
+        # Construct the key and look up the pokemon
+        if target_position:
+            key = f"{target_role}{target_position}"
+            return active_dict.get(key)
+    
+        return None
 
     def parse_request(
         self, request: Dict[str, Any], strict_battle_tracking: bool = False
