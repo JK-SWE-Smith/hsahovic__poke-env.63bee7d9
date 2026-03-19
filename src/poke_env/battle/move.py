@@ -920,8 +920,6 @@ class DynamaxMove(Move):
 
     @property
     def self_boost(self) -> Optional[Dict[str, int]]:
-        if self.category != MoveCategory.STATUS:
-            return self.SELF_BOOSTS_MAP.get(self.type, None)
         return None
 
     @property
