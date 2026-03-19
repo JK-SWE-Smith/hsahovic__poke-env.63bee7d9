@@ -742,8 +742,6 @@ class Move:
         :return: Boosts associated with the z-move version of this move.
         :rtype: Dict[str, int]
         """
-        if "zMove" in self.entry and "boost" in self.entry["zMove"]:
-            return self.entry["zMove"]["boost"]
         return None
 
     @property
