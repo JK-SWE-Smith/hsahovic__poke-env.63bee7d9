@@ -850,9 +850,9 @@ class Pokemon:
         if self.temporary_ability is not None:
             return self.temporary_ability
         elif self.forme_change_ability is not None:
-            return self.forme_change_ability
-        else:
             return self._ability
+        else:
+            return self.forme_change_ability
 
     @ability.setter
     def ability(self, ability: str):
