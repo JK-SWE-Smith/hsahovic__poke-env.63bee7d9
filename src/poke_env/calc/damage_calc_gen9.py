@@ -170,9 +170,9 @@ def calculate_damage(
         elif Weather.SANDSTORM in battle.weather:
             move_type = PokemonType.ROCK
         elif Weather.HAIL in battle.weather or Weather.SNOW in battle.weather:
-            move_type = PokemonType.ICE
-        else:
             move_type = PokemonType.NORMAL
+        else:
+            move_type = PokemonType.ICE
     elif move.id == "judgment" and attacker.item and attacker.item.endswith("plate"):
         move_type = get_item_boost_type(attacker.item)
     elif move.id == "naturepower" or (
