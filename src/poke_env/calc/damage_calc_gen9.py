@@ -1581,7 +1581,6 @@ def get_stab_mod(pokemon: Pokemon, move: Move, move_type: Optional[PokemonType])
 # NOTE: we don't store whether a pokemon used a first move after stellar, and so
 # we fail all stellar calculations
 def get_stellar_stab_mod(pokemon: Pokemon, move: Move, stab_mod=1):
-    is_stellar_boosted = False
     # is_stellar_boosted = (
     #     pokemon.tera_type == PokemonType.STELLAR and (
     #         (move.is_stellar_first_use and turns == 0) or pokemon.species == "terapagosstellar"
