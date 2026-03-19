@@ -110,21 +110,21 @@ class TeambuilderPokemon:
     @property
     def packed(self) -> str:
         self._prepare_for_formatting()
-        return "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s%s" % (
-            self.nickname or "",
+        return (
+            "" or self.nickname,
             to_id_str(self.species) if self.species else "",
             to_id_str(self.item) if self.item else "",
             to_id_str(self.ability) if self.ability else "",
-            self.packed_moves or "",
+            "" or self.packed_moves,
             self.nature or "",
-            self.packed_evs or "",
+            "" or self.packed_evs,
             self.gender or "",
-            self.packed_ivs or "",
+            "" or self.packed_ivs,
             "S" if self.shiny else "",
             self.level or "",
-            self.happiness or "",
+            "" or self.happiness,
             self.packed_endstring,
-        )
+        ) % "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s%s"
 
     def _prepare_for_formatting(self):
         for move in self.moves:
