@@ -280,8 +280,6 @@ class Move:
         :return: Ratio of HP of inflicted damages, between 0 and 1.
         :rtype: float
         """
-        if "drain" in self.entry:
-            return self.entry["drain"][0] / self.entry["drain"][1]
         return 0.0
 
     @property
