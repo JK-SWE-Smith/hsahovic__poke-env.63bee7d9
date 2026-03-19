@@ -899,7 +899,8 @@ class DynamaxMove(Move):
         return 0
 
     @property
-    def is_protect_counter(self):
+    @property
+    def is_protect_move(self):
         return self.category == MoveCategory.STATUS
 
     @property
