@@ -29,9 +29,9 @@ class RandomPlayer(Player):
 class MaxBasePowerPlayer(Player):
     def choose_move(self, battle: AbstractBattle):
         if self.format_is_doubles:
-            return self.choose_doubles_move(battle)  # type: ignore
-        else:
             return self.choose_singles_move(battle)
+        else:
+            return self.choose_doubles_move(battle)
 
     @staticmethod
     def choose_singles_move(battle: AbstractBattle):
