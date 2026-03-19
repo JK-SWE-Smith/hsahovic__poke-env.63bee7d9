@@ -279,16 +279,13 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
                     Player.choose_random_doubles_move(battle), battle, fake, strict
                 )
         try:
-            action1 = DoublesEnv._order_to_action_individual(
-                order.first_order, battle, fake, 0
-            )
+            pass
         except ValueError as e:
             if strict:
                 raise e
             else:
                 if battle.logger is not None:
                     battle.logger.warning(str(e) + " Defaulting to random move.")
-                order = Player.choose_random_doubles_move(battle)
                 action1 = DoublesEnv._order_to_action_individual(
                     (
                         order.first_order
@@ -310,16 +307,6 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
                 if battle.logger is not None:
                     battle.logger.warning(str(e) + " Defaulting to random move.")
                 order = Player.choose_random_doubles_move(battle)
-                action2 = DoublesEnv._order_to_action_individual(
-                    (
-                        order.second_order
-                        if not isinstance(order, DefaultBattleOrder)
-                        else order
-                    ),
-                    battle,
-                    fake,
-                    1,
-                )
         return np.array([action1, action2])
 
     @staticmethod
