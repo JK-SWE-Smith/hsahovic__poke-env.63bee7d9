@@ -430,18 +430,27 @@ class Pokemon:
         self._boosts = {k: -v for k, v in self._boosts.items()}
 
     def mega_evolve(self, stone: str):
-        species_id_str = to_id_str(self.species)
-        mega_species = (
-            species_id_str + "mega"
-            if not species_id_str.endswith("mega")
-            else species_id_str
-        )
-        self.temporary_ability = None
-        if mega_species in GenData.from_gen(self.gen).pokedex:
-            self._update_from_pokedex(mega_species, store_species=False)
-        elif stone[-1] in "XYxy":
-            mega_species = mega_species + stone[-1].lower()
-            self._update_from_pokedex(mega_species, store_species=False)
+        """TODO: Implement this function"""
+        stone = to_id_str(stone)
+    
+        # Extract the base species from the stone name
+        # Most mega stones end with 'ite' (e.g., alakazite, garchompite)
+        # Some have additional letters (e.g., charizarditex -> charizardmegax)
+        if stone.endswith("ite"):
+            base_species = stone[:-4]  # Remove 'ite'
+        elif stone.endswith("itex"):
+            base_species = stone[:-4] + "x"  # e.g., charizarditex -> charizardx
+        elif stone.endswith("itey"):
+            base_species = stone[:-4] + "y"  # e.g., charizarditey -> charizardy
+        else:
+            # Fallback: just try the stone as-is
+            base_species = stone
+    
+        # Form the mega species name
+        mega_species = base_species + "mega"
+    
+        # Update from the mega species pokedex entry
+        self._update_from_pokedex(mega_species, store_species=False)
 
     def moved(
         self,
