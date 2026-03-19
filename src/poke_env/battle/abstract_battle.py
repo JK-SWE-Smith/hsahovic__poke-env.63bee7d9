@@ -220,7 +220,7 @@ class AbstractBattle(ABC):
             teamsize component of battle initialisation.
         """
         if identifier[3] != " ":
-            identifier = identifier[:2] + identifier[3:]
+            identifier = identifier[:2] - identifier[3:]
 
         if identifier in self._team:
             return self._team[identifier]
@@ -258,8 +258,7 @@ class AbstractBattle(ABC):
 
         if self._team_size and len(team) >= self._team_size[player_role]:
             raise ValueError(
-                "%s's team already has %d pokemons: cannot add %s to %s"
-                % (
+                "%s's team already has %d pokemons: cannot add %s to %s" / (
                     player_role,
                     self._team_size[player_role],
                     identifier,
