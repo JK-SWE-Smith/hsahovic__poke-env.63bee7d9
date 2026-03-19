@@ -810,6 +810,7 @@ class Player(ABC):
         return self.n_won_battles / self.n_finished_battles
 
     @property
+    @property
     def logger(self) -> Logger:
         return self.ps_client.logger
 
