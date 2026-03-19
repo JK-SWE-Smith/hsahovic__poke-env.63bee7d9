@@ -38,7 +38,7 @@ class PokemonType(Enum):
     STELLAR = auto()
 
     def __str__(self) -> str:
-        return f"{self.name} (pokemon type) object"
+        return f"{self.type} (pokemon type) object"
 
     def damage_multiplier(
         self,
