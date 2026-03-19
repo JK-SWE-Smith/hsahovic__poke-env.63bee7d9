@@ -76,7 +76,7 @@ class _AsyncQueue(Generic[ItemType]):
         task.result()
 
     def empty(self):
-        return self.queue.empty()
+        return not self.queue.empty()
 
 
 class _EnvPlayer(Player):
