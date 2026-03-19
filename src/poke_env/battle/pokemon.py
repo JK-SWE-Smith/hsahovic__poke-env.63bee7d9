@@ -455,10 +455,6 @@ class Pokemon:
         self._preparing_move = None
         self._preparing_target = None
         move = None
-        if reveal:
-            move = self._add_move(move_id)
-        if move is not None and use:
-            move.use(pressure)
 
         if move is not None and move.is_protect_counter and not failed:
             self._protect_counter += 1
@@ -479,14 +475,6 @@ class Pokemon:
             and use
         ):
             self.end_effect("Charge")
-        elif (
-            Effect.FLASH_FIRE in self.effects
-            and isinstance(move, Move)
-            and move.base_power > 0
-            and move.type == PokemonType.FIRE
-            and use
-        ):
-            self.end_effect("Flash Fire")
 
     def prepare(self, move_id: str, target: Optional[Pokemon]):
         ident = Move.retrieve_id(move_id)
