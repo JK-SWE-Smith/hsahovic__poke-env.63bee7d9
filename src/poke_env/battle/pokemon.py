@@ -312,7 +312,7 @@ class Pokemon:
                     and self.is_terastallized
                     and self.tera_type == PokemonType.STELLAR
                 ):
-                    target_name = Target.ALL_ADJACENT_FOES.name
+                    pass
                 elif move.id == "pollenpuff" and Effect.HEAL_BLOCK in self.effects:
                     target_name = Target.ADJACENT_FOE.name
                 else:
