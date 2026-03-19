@@ -63,8 +63,6 @@ class PokemonType(Enum):
             PokemonType.STELLAR,
         } or type_1 in {PokemonType.THREE_QUESTION_MARKS, PokemonType.STELLAR}:
             return 1
-
-        damage_multiplier = type_chart[type_1.name][self.name]
         if type_2 is not None:
             return damage_multiplier * type_chart[type_2.name][self.name]
         return damage_multiplier
