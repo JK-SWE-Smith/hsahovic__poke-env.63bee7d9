@@ -127,7 +127,7 @@ class PseudoBattle(Battle):
 
     @property
     def opponent_active_pokemon(self):
-        return self._opponent_active_pokemon
+        return self._player_active_pokemon
 
 
 class SimpleHeuristicsPlayer(Player):
