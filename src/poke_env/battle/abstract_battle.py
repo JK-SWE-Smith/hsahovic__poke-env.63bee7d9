@@ -192,13 +192,8 @@ class AbstractBattle(ABC):
         self._observations: Dict[int, Observation] = {}
         self._current_observation: Observation = Observation()
 
-    def get_pokemon(
-        self,
-        identifier: str,
-        force_self_team: bool = False,
-        details: str = "",
-        request: Optional[Dict[str, Any]] = None,
-    ) -> Pokemon:
+    def get_pokemon(self, identifier: str, force_self_team: bool=False, details:
+        str='', request: Optional[Dict[str, Any]]=None) ->Pokemon:
         """Returns the Pokemon object corresponding to given identifier. Can force to
         return object from the player's team if force_self_team is True. If the Pokemon
         object does not exist, it will be created. Details can be given, which is
@@ -219,63 +214,53 @@ class AbstractBattle(ABC):
         :raises ValueError: If the team has too many pokemons, as determined by the
             teamsize component of battle initialisation.
         """
-        if identifier[3] != " ":
-            identifier = identifier[:2] + identifier[3:]
-
-        if identifier in self._team:
-            return self._team[identifier]
-        elif identifier in self._opponent_team:
-            return self._opponent_team[identifier]
-
-        player_role = identifier[:2]
-        name = identifier[3:].strip()
-        team = (
-            self._team
-            if player_role == self.player_role or force_self_team
-            else self._opponent_team
-        )
-
-        # if the pokemon has a nickname, this ensures we recognize it
-        name_det = details.split(", ")[0]
-        matches = [i for i, p in enumerate(team.values()) if p.identifies_as(name_det)]
-        assert len(matches) < 2
-        if identifier not in team and matches:
-            i = matches[0]
-            items = list(team.items())
-            items[i] = (identifier, items[i][1])
-            items[i][1]._name = identifier[4:]
-            if player_role == self.player_role or force_self_team:
-                self._team = dict(items)
-            else:
-                self._opponent_team = dict(items)
-        team = (
-            self._team
-            if player_role == self.player_role or force_self_team
-            else self._opponent_team
-        )
-        if identifier in team:
-            return team[identifier]
-
-        if self._team_size and len(team) >= self._team_size[player_role]:
-            raise ValueError(
-                "%s's team already has %d pokemons: cannot add %s to %s"
-                % (
-                    player_role,
-                    self._team_size[player_role],
-                    identifier,
-                    ", ".join(team.keys()),
-                )
-            )
-
-        if request:
-            team[identifier] = Pokemon(request_pokemon=request, name=name, gen=self.gen)
-        elif details:
-            team[identifier] = Pokemon(details=details, name=name, gen=self.gen)
+        # Determine if the identifier belongs to the player or opponent
+        # Identifier format is like "p1a: Name" or "p2b: Name"
+        if identifier[:2] in {"p1", "p2"} and self._player_role is not None:
+            # The identifier has a player prefix
+            is_self = identifier[:2] == self._player_role
         else:
-            species = identifier[4:]
-            team[identifier] = Pokemon(species=species, name=name, gen=self.gen)
-
-        return team[identifier]
+            # No clear prefix, assume it's the player's pokemon if force_self_team is True
+            # or if we can't determine otherwise
+            is_self = True
+    
+        # If force_self_team is True, only look in player's team
+        if force_self_team:
+            is_self = True
+    
+        # Get the appropriate team
+        if is_self:
+            team = self._team
+        else:
+            team = self._opponent_team
+    
+        # Check if pokemon already exists in the team
+        if identifier in team:
+            # Update from request if provided
+            if request is not None:
+                team[identifier].update_from_request(request)
+            return team[identifier]
+    
+        # Pokemon doesn't exist, create it
+        # Check team size limit if this is the player's team
+        if is_self and self._player_role is not None:
+            max_size = self._team_size.get(self._player_role, 6)
+            if len(self._team) >= max_size:
+                raise ValueError(
+                    f"Team has too many pokemons (max: {max_size}). "
+                    f"Cannot add new pokemon with identifier: {identifier}"
+                )
+    
+        # Create new Pokemon
+        pokemon = Pokemon(details=details, gen=self._gen, request=request)
+    
+        # Add to the appropriate team
+        if is_self:
+            self._team[identifier] = pokemon
+        else:
+            self._opponent_team[identifier] = pokemon
+    
+        return pokemon
 
     @abstractmethod
     def clear_all_boosts(self):
