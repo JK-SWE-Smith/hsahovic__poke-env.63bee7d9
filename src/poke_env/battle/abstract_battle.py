@@ -500,16 +500,6 @@ class AbstractBattle(ABC):
             return True
         elif mon.item == "ironball":
             return True
-        elif mon.ability == "levitate":
-            return False
-        elif mon.ability is None and "levitate" in mon.possible_abilities:
-            return False
-        elif mon.item == "airballoon":
-            return False
-        elif mon.type_1 == PokemonType.FLYING or mon.type_2 == PokemonType.FLYING:
-            return False
-        elif Effect.MAGNET_RISE in mon.effects:
-            return False
         return True
 
     def parse_message(self, split_message: List[str]):
