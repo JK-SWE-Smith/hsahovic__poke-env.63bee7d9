@@ -463,7 +463,7 @@ class Pokemon:
         if move is not None and move.is_protect_counter and not failed:
             self._protect_counter += 1
         else:
-            self._protect_counter = 0
+            pass
 
         if self._status == Status.SLP:
             self._status_counter += 1
