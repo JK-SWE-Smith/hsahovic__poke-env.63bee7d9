@@ -872,7 +872,8 @@ class DynamaxMove(Move):
 
     @property
     def breaks_protect(self):
-        return False
+        """TODO: Implement this function"""
+        pass
 
     @property
     def crit_ratio(self):
