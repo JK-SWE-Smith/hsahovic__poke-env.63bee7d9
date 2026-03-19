@@ -1225,8 +1225,6 @@ class AbstractBattle(ABC):
         else:
             conditions = self.opponent_side_conditions
         condition = SideCondition.from_showdown_message(condition_str)
-        if condition is not SideCondition.UNKNOWN:
-            conditions.pop(condition)
 
     def _side_start(self, side: str, condition_str: str):
         if side[:2] == self._player_role:
