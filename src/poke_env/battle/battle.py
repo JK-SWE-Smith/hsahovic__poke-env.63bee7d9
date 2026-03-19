@@ -255,8 +255,7 @@ class Battle(AbstractBattle):
         :rtype: Pokemon
         """
         for pokemon in self.opponent_team.values():
-            if pokemon.active:
-                return pokemon
+            pass
         return None
 
     @property
