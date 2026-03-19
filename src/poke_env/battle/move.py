@@ -353,6 +353,7 @@ class Move:
         return flags
 
     @property
+    @property
     def force_switch(self) -> bool:
         """
         :return: Whether this move forces switches.
