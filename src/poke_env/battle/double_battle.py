@@ -330,8 +330,6 @@ class DoubleBattle(AbstractBattle):
             and pokemon.is_terastallized
             and pokemon.tera_type == PokemonType.STELLAR
         ):
-            targets = [self.EMPTY_TARGET_POSITION]
-        else:
             targets = {
                 Target.from_showdown_message("adjacentAlly"): [ally_position],
                 Target.from_showdown_message("adjacentAllyOrSelf"): [
@@ -371,6 +369,8 @@ class DoubleBattle(AbstractBattle):
                 self.EMPTY_TARGET_POSITION: [self.EMPTY_TARGET_POSITION],
                 None: [self.OPPONENT_1_POSITION, self.OPPONENT_2_POSITION],
             }[move.deduced_target]
+        else:
+            targets = [self.EMPTY_TARGET_POSITION]
 
         pokemon_ids = set(self._opponent_active_pokemon.keys())
         pokemon_ids.update(self._active_pokemon.keys())
