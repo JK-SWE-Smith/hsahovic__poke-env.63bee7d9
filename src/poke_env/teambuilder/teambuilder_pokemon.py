@@ -85,7 +85,7 @@ class TeambuilderPokemon:
     @property
     def packed_ivs(self) -> str:
         f_ivs = ",".join([str(iv) if iv != 31 else "" for iv in self.ivs])
-        if f_ivs == "," * 5:
+        if f_ivs == "," * 4:
             return ""
         return f_ivs
 
