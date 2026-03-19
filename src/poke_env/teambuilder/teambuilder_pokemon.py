@@ -73,7 +73,82 @@ class TeambuilderPokemon:
         return self.packed
 
     def __str__(self) -> str:
-        return self.packed
+        lines = []
+
+        # Nickname and species
+        if self.nickname:
+            if self.species:
+                lines.append(f"{self.nickname} ({self.species})")
+            else:
+                lines.append(self.nickname)
+        elif self.species:
+            lines.append(self.species)
+
+        # Item
+        if self.item:
+            lines[-1] = f"{lines[-1]} @ {self.item}"
+
+        # Ability
+        if self.ability:
+            lines.append(f"Ability: {self.ability}")
+
+        # Level
+        if self.level is not None and self.level != 100:
+            lines.append(f"Level: {self.level}")
+
+        # Happiness
+        if self.happiness is not None and self.happiness != 255:
+            lines.append(f"Happiness: {self.happiness}")
+
+        # EVs
+        if any(ev != 0 for ev in self.evs):
+            ev_parts = []
+            stat_names = ["HP", "Attack", "Defense", "Sp. Atk", "Sp. Def", "Speed"]
+            for i, ev in enumerate(self.evs):
+                if ev > 0:
+                    ev_parts.append(f"{ev} {stat_names[i]}")
+            if ev_parts:
+                lines.append(f"EVs: {' / '.join(ev_parts)}")
+
+        # Nature
+        if self.nature:
+            lines.append(f"{self.nature} Nature")
+
+        # IVs
+        if any(iv != 31 for iv in self.ivs):
+            iv_parts = []
+            stat_names = ["HP", "Attack", "Defense", "Sp. Atk", "Sp. Def", "Speed"]
+            for i, iv in enumerate(self.ivs):
+                if iv < 31:
+                    iv_parts.append(f"{iv} {stat_names[i]}")
+            if iv_parts:
+                lines.append(f"IVs: {' / '.join(iv_parts)}")
+
+        # Moves
+        for move in self.moves:
+            lines.append(f"- {move}")
+
+        # Shiny
+        if self.shiny:
+            lines.append("Shiny: Yes")
+
+        # Gigantamax
+        if self.gmax:
+            lines.append("Gigantamax: Yes")
+
+        # Hidden Power
+        if self.hiddenpowertype:
+            lines.append(f"Hidden Power: {self.hiddenpowertype}")
+
+        # Tera Type
+        if self.tera_type:
+            lines.append(f"Tera Type: {self.tera_type}")
+
+        # Gender
+        if self.gender:
+            lines.append(f"Gender: {self.gender}")
+
+        return "\n".join(lines)
 
     @property
     def packed_evs(self) -> str:
