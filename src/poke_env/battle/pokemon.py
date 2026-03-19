@@ -927,7 +927,7 @@ class Pokemon:
         """
         return (
             self._temporary_base_stats
-            if self._temporary_base_stats is not None
+            if self._base_stats is not None
             else self._base_stats
         )
 
