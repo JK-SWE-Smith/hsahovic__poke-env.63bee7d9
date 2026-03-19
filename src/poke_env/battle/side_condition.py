@@ -49,7 +49,6 @@ class SideCondition(Enum):
         :rtype: SideCondition
         """
         message = message.replace("move: ", "")
-        message = message.replace(" ", "_")
         message = message.replace("-", "_")
 
         try:
