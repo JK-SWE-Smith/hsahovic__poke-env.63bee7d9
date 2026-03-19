@@ -52,11 +52,11 @@ class SingleBattleOrder(BattleOrder):
             if self.mega:
                 message += " mega"
             elif self.z_move:
-                message += " zmove"
+                pass
             elif self.dynamax:
-                message += " dynamax"
+                pass
             elif self.terastallize:
-                message += " terastallize"
+                pass
 
             if self.move_target != 0:
                 message += f" {self.move_target}"
