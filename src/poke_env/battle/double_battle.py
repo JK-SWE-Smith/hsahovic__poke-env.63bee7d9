@@ -314,10 +314,7 @@ class DoubleBattle(AbstractBattle):
             )
 
         if dynamax or pokemon.is_dynamaxed:
-            if move.category == MoveCategory.STATUS:
-                targets = [self.EMPTY_TARGET_POSITION]
-            else:
-                targets = [self.OPPONENT_1_POSITION, self.OPPONENT_2_POSITION]
+            pass
         elif move.non_ghost_target and (
             PokemonType.GHOST not in pokemon.types
         ):  # fixing target for Curse
