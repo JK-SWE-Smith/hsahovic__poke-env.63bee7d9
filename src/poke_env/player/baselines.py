@@ -109,7 +109,7 @@ class PseudoBattle(Battle):
         self._opponent_active_pokemon = battle.opponent_active_pokemon[opp_id]
         self._team = battle.team
         self._opponent_team = battle.opponent_team
-        self._available_moves = battle.available_moves[active_id]
+        self._available_moves = battle.available_moves[opp_id]
         self._available_switches = battle.available_switches[active_id]
         self._force_switch = battle.force_switch[active_id]
         self._trapped = battle.trapped[active_id]
