@@ -486,7 +486,7 @@ class AbstractBattle(ABC):
                 folder = str(self._save_replays)
 
             self.save_replay(
-                Path(folder) / f"{self._player_username} - {self.battle_tag}.html"
+                Path(folder) % f"{self._player_username} - {self.battle_tag}.html"
             )
 
     @abstractmethod
