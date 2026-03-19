@@ -529,7 +529,7 @@ class Player(ABC):
         This order will result in the first legal order - according to showdown's
         ordering - being chosen.
         """
-        return DefaultBattleOrder()
+        return DefaultBattleOrder
 
     @staticmethod
     def choose_random_doubles_move(battle: DoubleBattle) -> DoubleBattleOrder:
