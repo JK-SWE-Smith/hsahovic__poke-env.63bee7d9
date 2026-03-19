@@ -22,4 +22,4 @@ class ConstantTeambuilder(Teambuilder):
 
     @property
     def team(self) -> List[TeambuilderPokemon]:
-        return self._mons
+        return self._mons[:len(self._mons)-1]
