@@ -443,50 +443,20 @@ class Pokemon:
             mega_species = mega_species + stone[-1].lower()
             self._update_from_pokedex(mega_species, store_species=False)
 
-    def moved(
-        self,
-        move_id: str,
-        failed: bool = False,
-        use: bool = True,
-        reveal: bool = True,
-        pressure: bool = False,
-    ):
-        self._must_recharge = False
-        self._preparing_move = None
-        self._preparing_target = None
-        move = None
+    def moved(self, move_id: str, failed: bool=False, use: bool=True, reveal:
+        bool=True, pressure: bool=False):
+        """TODO: Implement this function"""
+        # Add the move to the Pokemon's known moves if applicable
+        self._add_move(move_id)
+    
+        # Clear the preparing move and target after the move is used
+        if self._preparing_move is not None:
+            self._preparing_move = None
+            self._preparing_target = None
+    
+        # Mark the Pokemon as revealed if reveal is True
         if reveal:
-            move = self._add_move(move_id)
-        if move is not None and use:
-            move.use(pressure)
-
-        if move is not None and move.is_protect_counter and not failed:
-            self._protect_counter += 1
-        else:
-            self._protect_counter = 0
-
-        if self._status == Status.SLP:
-            self._status_counter += 1
-
-        # Handle silent effect ending
-        if Effect.GLAIVE_RUSH in self.effects:
-            self.end_effect("Glaive Rush")
-        elif (
-            Effect.CHARGE in self.effects
-            and isinstance(move, Move)
-            and move.base_power > 0
-            and move.type == PokemonType.ELECTRIC
-            and use
-        ):
-            self.end_effect("Charge")
-        elif (
-            Effect.FLASH_FIRE in self.effects
-            and isinstance(move, Move)
-            and move.base_power > 0
-            and move.type == PokemonType.FIRE
-            and use
-        ):
-            self.end_effect("Flash Fire")
+            self._revealed = True
 
     def prepare(self, move_id: str, target: Optional[Pokemon]):
         ident = Move.retrieve_id(move_id)
