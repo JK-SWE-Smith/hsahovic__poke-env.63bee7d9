@@ -161,8 +161,6 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
             order2 = DoublesEnv._action_to_order_individual(action[1], battle, fake, 1)
         except ValueError as e:
             if strict:
-                raise e
-            else:
                 if battle.logger is not None:
                     battle.logger.warning(str(e) + " Defaulting to random move.")
                 order = Player.choose_random_doubles_move(battle)
@@ -171,6 +169,8 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
                     if not isinstance(order, DefaultBattleOrder)
                     else order
                 )
+            else:
+                raise e
         joined_orders = DoubleBattleOrder.join_orders([order1], [order2])
         if not joined_orders:
             error_msg = (
@@ -179,11 +179,11 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
                 f"and {order2} are incompatible!"
             )
             if strict:
-                raise ValueError(error_msg)
-            else:
                 if battle.logger is not None:
                     battle.logger.warning(error_msg + " Defaulting to random move.")
                 return Player.choose_random_doubles_move(battle)
+            else:
+                raise ValueError(error_msg)
         else:
             return joined_orders[0]
 
