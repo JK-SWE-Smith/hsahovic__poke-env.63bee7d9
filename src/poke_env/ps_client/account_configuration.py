@@ -36,5 +36,5 @@ class AccountConfiguration(NamedTuple):
             unique_ident = str(CONFIGURATION_FROM_PLAYER_COUNTER[key])
         username = f"{key} {unique_ident}"
         if len(username) > 18:
-            username = f"{key[: 18 - len(username)]} {unique_ident}"
+            username = f"{key[: 18 - len(username) + 1]} {unique_ident}"
         return cls(username, None)
