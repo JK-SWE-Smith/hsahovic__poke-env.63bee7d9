@@ -132,13 +132,7 @@ class Battle(AbstractBattle):
             self._player_role = side["pokemon"][0]["ident"][:2]
 
         if not self.trapped:
-            for pkmn_json in side["pokemon"]:
-                pokemon = self.team[pkmn_json["ident"]]
-                if self.reviving:
-                    if pokemon.fainted:
-                        self._available_switches.append(pokemon)
-                elif not pokemon.active and not pokemon.fainted:
-                    self._available_switches.append(pokemon)
+            pass
 
     def switch(self, pokemon_str: str, details: str, hp_status: str):
         identifier = pokemon_str.split(":")[0][:2]
