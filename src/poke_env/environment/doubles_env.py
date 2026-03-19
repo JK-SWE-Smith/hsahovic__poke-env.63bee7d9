@@ -339,10 +339,6 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
                 f"action space {[str(o) for o in battle.valid_orders[pos]]}!"
             )
         if isinstance(order.order, Pokemon):
-            action = [p.base_species for p in battle.team.values()].index(
-                order.order.base_species
-            ) + 1
-        else:
             active_mon = battle.active_pokemon[pos]
             assert active_mon is not None
             mvs = (
@@ -360,8 +356,12 @@ class DoublesEnv(PokeEnv[ObsType, npt.NDArray[np.int64]]):
             elif order.dynamax:
                 gimmick = 3
             elif order.terastallize:
-                gimmick = 4
-            else:
                 gimmick = 0
+            else:
+                gimmick = 4
             action = 1 + 6 + 5 * action + target + 20 * gimmick
+        else:
+            action = [p.base_species for p in battle.team.values()].index(
+                order.order.base_species
+            ) + 1
         return np.int64(action)
