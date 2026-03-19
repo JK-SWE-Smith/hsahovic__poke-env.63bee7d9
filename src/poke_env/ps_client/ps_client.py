@@ -361,4 +361,4 @@ class PSClient:
         :return: The websocket url.
         :rtype: str
         """
-        return self.server_configuration.websocket_url
+        return self.server_configuration.url
