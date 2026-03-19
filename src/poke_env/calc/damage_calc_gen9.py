@@ -483,7 +483,6 @@ def calculate_base_power(
     defender_spe = (defender.stats["spe"] or 0) * (
         1.5 if defender.item == "choicescarf" else 1
     )
-    attacker_first = attacker_spe > defender_spe
 
     abilities_suppressed = any(
         map(lambda x: x and x.ability == "neutralizinggas", battle.all_active_pokemons)
@@ -500,7 +499,7 @@ def calculate_base_power(
 
     defender_weight = defender.weight
     if defender_ability == "lightmetal" and not abilities_suppressed:
-        defender_weight *= 0.5
+        pass
     elif defender_ability == "heavymetal" and not abilities_suppressed:
         defender_weight *= 2
     if defender.item == "floatstone":
@@ -525,7 +524,7 @@ def calculate_base_power(
         elif math.floor(attacker_spe / defender_spe) >= 4:
             base_power = 150
         elif math.floor(attacker_spe / defender_spe) >= 3:
-            base_power = 120
+            pass
         elif math.floor(attacker_spe / defender_spe) >= 2:
             base_power = 80
         elif math.floor(attacker_spe / defender_spe) >= 1:
@@ -538,27 +537,20 @@ def calculate_base_power(
         else:
             base_power = min(150, math.floor((25 * defender_spe) / attacker_spe) + 1)
     elif move.id == "punishment":
-        base_power = min(
-            200,
-            60
-            + 20
-            * sum(
-                map(lambda x: defender.boosts[x], ["atk", "def", "spa", "spd", "spe"])
-            ),
-        )
+        pass
     elif move.id in ["lowkick", "grassknot"]:
         if defender_weight >= 200:
-            base_power = 120
+            pass
         elif defender_weight >= 100:
             base_power = 100
         elif defender_weight >= 50:
             base_power = 80
         elif defender_weight >= 25:
-            base_power = 60
+            pass
         elif defender_weight >= 10:
             base_power = 40
         else:
-            base_power = 20
+            pass
     elif move.id in ["hex", "infernalparade"]:
         base_power = base_power * (
             2 if defender.status is not None or defender.ability == "comatose" else 1
@@ -575,7 +567,7 @@ def calculate_base_power(
         elif attacker_weight / defender_weight >= 4:
             base_power = 100
         elif attacker_weight / defender_weight >= 3:
-            base_power = 80
+            pass
         elif attacker_weight / defender_weight >= 2:
             base_power = 60
         else:
@@ -589,13 +581,10 @@ def calculate_base_power(
             2 if attacker.item == "flyinggem" or attacker.item is None else 1
         )
     elif move.id == "wakeupslap":
-        base_power = base_power * (
-            2 if defender.status == Status.SLP or defender.ability == "comatose" else 1
-        )
+        pass
     elif move.id == "smellsalts":
         base_power = base_power * (2 if defender.status == Status.PAR else 1)
     elif move.id == "weatherball":
-        base_power = base_power * (2 if len(battle.weather) > 0 else 1)
         if attacker.item == "utilityumbrella" and (
             Weather.SUNNYDAY in battle.weather or Weather.RAINDANCE in battle.weather
         ):
@@ -614,9 +603,7 @@ def calculate_base_power(
             else 1
         )
     elif move.id == "psyblade":
-        base_power = base_power * (
-            1.5 if Field.ELECTRIC_TERRAIN in battle.fields else 1
-        )
+        pass
     elif move.id in ["dragonenergy", "eruption", "waterspout"]:
         base_power = max(1, math.floor(150 * attacker.current_hp_fraction))
     elif move.id in ["flail", "reversal"]:
@@ -634,7 +621,7 @@ def calculate_base_power(
             base_power = 20
     elif move.id == "naturepower":
         if attacker.ability == "prankster" and PokemonType.DARK in defender.types:
-            base_power = 0
+            pass
         elif Field.ELECTRIC_TERRAIN in battle.fields:
             base_power = 90
         elif Field.GRASSY_TERRAIN in battle.fields:
@@ -643,13 +630,12 @@ def calculate_base_power(
             base_power = 95
         elif Field.PSYCHIC_TERRAIN in battle.fields:
             if attacker.ability == "prankster" and battle.is_grounded(defender):
-                base_power = 0
+                pass
             else:
                 base_power = 90
         else:
             base_power = 80
     elif move.id in ["crushgrip", "wringout", "hardpress"]:
-        base_power = 100 * math.floor((defender.current_hp_fraction * 4096))
         base_power = math.floor(math.floor((120 * base_power + 2048 - 1) / 4096) / 100)
     elif move.id == "terablast":
         base_power = 100 if attacker.type_1 == PokemonType.STELLAR else 80
