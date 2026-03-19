@@ -46,9 +46,8 @@ async def cross_evaluate(
     return results
 
 
-def _estimate_strength_from_results(
-    number_of_games: int, number_of_wins: int, opponent_rating: float
-) -> Tuple[float, Tuple[float, float]]:
+def _estimate_strength_from_results(number_of_games: int, number_of_wins:
+    int, opponent_rating: float) ->Tuple[float, Tuple[float, float]]:
     """Estimate player strength based on game results and opponent rating.
 
     :param number_of_games: Number of performance games for evaluation.
@@ -62,33 +61,41 @@ def _estimate_strength_from_results(
         interval
     :rtype: tuple of float and tuple of floats
     """
-    n, p = number_of_games, number_of_wins / number_of_games
-    q = 1 - p
+    if number_of_games == 0:
+        raise ValueError("Cannot estimate strength from zero games")
 
-    if n * p * q < 9:  # Cannot apply normal approximation of binomial distribution
+    win_rate = number_of_wins / number_of_games
+
+    # Handle edge cases where results are too extreme
+    if win_rate <= 0 or win_rate >= 1:
         raise ValueError(
-            "The results obtained in evaluate_player are too extreme to obtain an "
-            "accurate player evaluation. You can try to solve this issue by increasing"
-            " the total number of battles. Obtained results: %d victories out of %d"
-            " games." % (p * n, n)
+            f"Results too extreme to interpret: {number_of_wins} wins out of {number_of_games} games. "
+            "Need some wins and some losses to estimate strength."
         )
 
-    estimate = opponent_rating * p / q
-    error = (
-        math.sqrt(n * p * q) / n * 1.96
-    )  # 95% confidence interval for normal distribution
+    # Estimate strength using an Elo-like formula
+    # The expected win rate against an opponent with rating R is:
+    # E = 1 / (1 + 10^((R - S)/400))
+    # Solving for S:
+    # S = R + 400 * log10(W / (1 - W))
+    strength = opponent_rating + 400 * math.log10(win_rate / (1 - win_rate))
 
-    lower_bound = max(0, p - error)
-    lower_bound = opponent_rating * lower_bound / (1 - lower_bound)
+    # Calculate confidence interval using the delta method
+    # Standard error of win_rate (binomial distribution)
+    se_win_rate = math.sqrt(win_rate * (1 - win_rate) / number_of_games)
 
-    higher_bound = min(1, p + error)
+    # Derivative of strength with respect to win_rate
+    # dS/dW = 400 / (ln(10) * W * (1 - W))
+    derivative = 400 / (math.log(10) * win_rate * (1 - win_rate))
 
-    if higher_bound == 1:
-        higher_bound = math.inf
-    else:
-        higher_bound = opponent_rating * higher_bound / (1 - higher_bound)
+    # Standard error of strength estimate
+    se_strength = se_win_rate * abs(derivative)
 
-    return estimate, (lower_bound, higher_bound)
+    # 95% confidence interval (1.96 * SE)
+    ci_lower = strength - 1.96 * se_strength
+    ci_upper = strength + 1.96 * se_strength
+
+    return (strength, (ci_lower, ci_upper))
 
 
 def background_evaluate_player(
