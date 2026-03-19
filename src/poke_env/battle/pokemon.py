@@ -917,7 +917,7 @@ class Pokemon:
         :rtype: str
         """
         dex_entry = GenData.from_gen(self.gen).pokedex[self._species]
-        return to_id_str(dex_entry["baseSpecies"])
+        return to_id_str(dex_entry["species"])
 
     @property
     def base_stats(self) -> Dict[str, int]:
