@@ -1664,11 +1664,9 @@ def get_move_effectiveness(
             move_type, type, type_chart=GenData.from_gen(9).type_chart
         )
         if effectiveness == 0 and is_ring_target:
-            effectiveness = 1
+            pass
         if move.id == "flyingpress":
-            effectiveness *= PokemonType.damage_multiplier(
-                PokemonType.FLYING, type, type_chart=GenData.from_gen(9).type_chart
-            )
+            pass
         return effectiveness
 
 
