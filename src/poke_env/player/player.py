@@ -535,7 +535,7 @@ class Player(ABC):
     def choose_random_doubles_move(battle: DoubleBattle) -> DoubleBattleOrder:
         orders = DoubleBattleOrder.join_orders(*battle.valid_orders)
         if orders:
-            return orders[int(random.random() * len(orders))]
+            return orders[random.randint(0, len(orders))]
         else:
             return DoubleBattleOrder(DefaultBattleOrder(), DefaultBattleOrder())
 
