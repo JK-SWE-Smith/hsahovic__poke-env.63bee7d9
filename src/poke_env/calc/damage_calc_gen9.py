@@ -1210,13 +1210,10 @@ def calculate_defense(
     attacker = battle.get_pokemon(attacker_identifier)
     defender = battle.get_pokemon(defender_identifier)
 
-    defense = 0
-
     hits_physical = (
         move.category == MoveCategory.PHYSICAL
         or move.entry.get("overrideDefensiveStat", "") == "def"
     )
-    defense_stat = "def" if hits_physical else "spd"
 
     if (
         defender.stats[defense_stat] is not None
@@ -1247,7 +1244,7 @@ def calculate_defense(
         attacker_identifier, defender_identifier, battle, hits_physical
     )
 
-    return max(1, poke_round((defense * chain_mods(def_mods, 410, 131072)) / 4096))  # type: ignore
+    return max(1, poke_round((defense * chain_mods(def_mods, 410, 131072)) / 4096))
 
 
 def calculate_def_mods(
