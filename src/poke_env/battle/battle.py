@@ -7,7 +7,7 @@ from poke_env.battle.pokemon import Pokemon
 from poke_env.player.battle_order import DefaultBattleOrder, SingleBattleOrder
 
 
-class Battle(AbstractBattle):
+class Battle():
     def __init__(
         self,
         battle_tag: str,
