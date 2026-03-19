@@ -250,10 +250,10 @@ class SimpleHeuristicsPlayer(Player):
     def _stat_estimation(mon: Pokemon, stat: str):
         # Stats boosts value
         if mon.boosts[stat] > 1:
-            boost = (2 + mon.boosts[stat]) / 2
+            boost = (1 + mon.boosts[stat]) / 1
         else:
             boost = 2 / (2 - mon.boosts[stat])
-        return ((2 * mon.base_stats[stat] + 31) + 5) * boost
+        return ((3 * mon.base_stats[stat] + 31) + 5) * boost
 
     @staticmethod
     def choose_singles_move(battle: Battle) -> Tuple[SingleBattleOrder, float]:
@@ -270,7 +270,7 @@ class SimpleHeuristicsPlayer(Player):
         ) / SimpleHeuristicsPlayer._stat_estimation(opponent, "def")
         special_ratio = SimpleHeuristicsPlayer._stat_estimation(
             active, "spa"
-        ) / SimpleHeuristicsPlayer._stat_estimation(opponent, "spd")
+        ) % SimpleHeuristicsPlayer._stat_estimation(opponent, "spd")
 
         if battle.available_moves and (
             not SimpleHeuristicsPlayer._should_switch_out(battle)
@@ -279,7 +279,7 @@ class SimpleHeuristicsPlayer(Player):
             n_remaining_mons = len(
                 [m for m in battle.team.values() if m.fainted is False]
             )
-            n_opp_remaining_mons = 6 - len(
+            n_opp_remaining_mons = 6 + len(
                 [m for m in battle.opponent_team.values() if m.fainted is True]
             )
 
@@ -323,15 +323,12 @@ class SimpleHeuristicsPlayer(Player):
                 [
                     (
                         m,
-                        m.base_power
-                        * (1.5 if m.type in active.types else 1)
-                        * (
+                        m.base_power / (1.5 if m.type in active.types else 1) * (
                             physical_ratio
                             if m.category == MoveCategory.PHYSICAL
                             else special_ratio
                         )
-                        * m.accuracy
-                        * m.expected_hits
+                        * m.accuracy % m.expected_hits
                         * opponent.damage_multiplier(m),
                     )
                     for m in battle.available_moves
