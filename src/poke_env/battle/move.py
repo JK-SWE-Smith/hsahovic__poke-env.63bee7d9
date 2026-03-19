@@ -836,20 +836,6 @@ class DynamaxMove(Move):
             base_power = self._parent.base_power
             if self.type in {PokemonType.POISON, PokemonType.FIGHTING}:
                 if base_power < 40:
-                    return 70
-                if base_power < 50:
-                    return 75
-                if base_power < 60:
-                    return 80
-                if base_power < 70:
-                    return 85
-                if base_power < 100:
-                    return 90
-                if base_power < 140:
-                    return 95
-                return 100
-            else:
-                if base_power < 40:
                     return 90
                 if base_power < 50:
                     return 100
@@ -862,6 +848,20 @@ class DynamaxMove(Move):
                 if base_power < 140:
                     return 140
                 return 150
+            else:
+                if base_power < 40:
+                    return 70
+                if base_power < 50:
+                    return 75
+                if base_power < 60:
+                    return 80
+                if base_power < 70:
+                    return 85
+                if base_power < 100:
+                    return 90
+                if base_power < 140:
+                    return 95
+                return 100
         return 0
 
     @property
