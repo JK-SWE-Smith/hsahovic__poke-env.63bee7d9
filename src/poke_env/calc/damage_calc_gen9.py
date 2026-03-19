@@ -1433,121 +1433,145 @@ def calculate_base_damage(
 
 
 # NOTE: do not calculate metronome
-def calculate_final_mods(
-    attacker_identifier: str,
-    defender_identifier: str,
-    move: Move,
-    battle: Union[Battle, DoubleBattle],
-    type_effectiveness: float,
-    flags: Dict[str, int],
-    is_critical: bool = False,
-    hit_count: int = 0,
-):
-    assert battle.player_role is not None
+def calculate_final_mods(attacker_identifier: str, defender_identifier: str,
+    move: Move, battle: Union[Battle, DoubleBattle], type_effectiveness:
+    float, flags: Dict[str, int], is_critical: bool=False, hit_count: int=0):
+    """Calculate final damage modifiers.
+    
+    :param attacker_identifier: Identifier of the attacking Pokémon.
+    :param defender_identifier: Identifier of the defending Pokémon.
+    :param move: Move being used.
+    :param battle: Current battle object containing both Pokémon.
+    :param type_effectiveness: Type effectiveness multiplier.
+    :param flags: Dictionary of move flags.
+    :param is_critical: Whether the hit is a critical hit.
+    :param hit_count: Number of hits (for multihit moves).
+    :return: List of modifiers to chain together.
+    """
     attacker = battle.get_pokemon(attacker_identifier)
     defender = battle.get_pokemon(defender_identifier)
+    
     final_mods = []
-
-    defender_side_conditions = (
-        battle.side_conditions
-        if defender_identifier.startswith(battle.player_role)
-        else battle.opponent_side_conditions
-    )
-    defending_mons = (
-        battle.active_pokemon
-        if defender_identifier.startswith(battle.player_role)
-        else battle.opponent_active_pokemon
-    )
-    defender_ally = None
-    if isinstance(defending_mons, list):
-        defender_ally = (
-            defending_mons[0] if defender == defending_mons[1] else defending_mons[1]
-        )
-
+    
+    # Check for abilities suppression
     abilities_suppressed = any(
         map(lambda x: x and x.ability == "neutralizinggas", battle.all_active_pokemons)
     )
-
-    if (
-        SideCondition.REFLECT in defender_side_conditions
-        and move.category == MoveCategory.PHYSICAL
-        and not is_critical
-        and SideCondition.AURORA_VEIL not in defender_side_conditions
-        and not flags.get("ignorescreens", 0) == 1
+    
+    attacker_ability = "" if abilities_suppressed else attacker.ability
+    defender_ability = "" if abilities_suppressed else defender.ability
+    
+    # Check if defender's ability is suppressed
+    if move.id in MOVE_IGNORES_ABILITY or (
+        attacker.ability in ATTACKER_IGNORES_ABILITY
+        and not defender.item == "abilityshield"
     ):
-        final_mods.append(2048 if not isinstance(battle, DoubleBattle) else 2732)
-    elif (
-        SideCondition.LIGHT_SCREEN in defender_side_conditions
-        and move.category == MoveCategory.SPECIAL
-        and not is_critical
-        and SideCondition.AURORA_VEIL not in defender_side_conditions
-        and not flags.get("ignorescreens", 0) == 1
-    ):
-        final_mods.append(2048 if not isinstance(battle, DoubleBattle) else 2732)
-    elif (
-        SideCondition.AURORA_VEIL in defender_side_conditions
-        and not is_critical
-        and not flags.get("ignorescreens", 0) == 1
-    ):
-        final_mods.append(2048 if not isinstance(battle, DoubleBattle) else 2732)
-
-    if attacker.ability == "neuroforce" and type_effectiveness > 1:
-        final_mods.append(5120)
-    elif attacker.ability == "sniper" and is_critical:
-        final_mods.append(6144)
-    elif attacker.ability == "tintedlens" and type_effectiveness < 1:
-        final_mods.append(8192)
-
-    if (
-        defender.ability in ["multiscale", "shadowshield"]
-        and defender.current_hp_fraction == 1
-        and hit_count <= 1
-    ):
-        final_mods.append(2048)
-
-    if (
-        defender.ability == "fluffy"
-        and "contact" in flags
-        and not attacker.ability == "longreach"
-    ):
-        final_mods.append(2048)
-    elif (defender.ability == "punkrock" and "sound" in flags) or (
-        defender.ability == "icescales" and move.category == MoveCategory.SPECIAL
-    ):
-        final_mods.append(2048)
-
-    if (
-        defender.ability in ["solidrock", "filter", "prismarmor"]
-        and type_effectiveness > 1
-    ):
-        final_mods.append(3072)
-
-    if (
-        defender_ally
-        and defender_ally.ability == "friendguard"
-        and not abilities_suppressed
-    ):
-        final_mods.append(3072)
-
-    if defender.ability == "fluffy" and move.type == PokemonType.FIRE:
-        final_mods.append(8192)
-
-    if defender.ability == "fluffy" and move.type == PokemonType.FIRE:
-        final_mods.append(8192)
-
+        defender_ability = ""
+    
+    # ####################### Critical Hit Modifiers ########################
+    if is_critical:
+        # Sniper increases critical hit damage
+        if attacker_ability == "sniper":
+            final_mods.append(5734)  # 1.75x
+        else:
+            final_mods.append(4915)  # 1.5x
+    
+    # ####################### Item Effects ########################
+    # Life Orb
+    if attacker.item == "lifeorb" and move.category != MoveCategory.STATUS:
+        final_mods.append(5324)  # 1.3x
+    
+    # Expert Belt - if move is super effective
     if attacker.item == "expertbelt" and type_effectiveness > 1:
-        final_mods.append(4915)
-    elif attacker.item == "lifeorb":
-        final_mods.append(5324)
-
-    if (
-        (defender.item and get_berry_resist_type(defender.item) == move.type)
-        and (type_effectiveness > 1 or PokemonType.NORMAL)
-        and hit_count == 0
-        and attacker.ability not in ["unnerve", "asone"]
-    ):
-        final_mods.append(1024 if defender.ability == "ripen" else 2048)
-
+        final_mods.append(4915)  # 1.2x
+    
+    # Metronome - TODO: not fully implemented (need historical move usage)
+    # Ignoring as per notes
+    
+    # ####################### Ability Effects ########################
+    if not abilities_suppressed:
+        # Sheer Force - moves with secondary effects get 1.3x boost
+        if attacker_ability == "sheerforce" and (move.secondary or move.id == "orderup"):
+            final_mods.append(5325)  # 1.3x
+        
+        # Tinted Lens - not very effective moves deal 2x
+        if attacker_ability == "tintedlens" and type_effectiveness < 1:
+            final_mods.append(6144)  # 1.5x
+        
+        # Sniper is already handled above in critical section
+        
+        # Parental Bond - not handling (not legal in gen9)
+        
+        # Beast Boost - not a damage modifier
+    
+    # ####################### Field Effects - Screens ########################
+    # Check if move breaks screens
+    move_breaks_screens = flags.get("ignorescreens", 0) == 1
+    
+    # Check for Reflect (physical) or Light Screen (special)
+    has_reflect = Effect.REFLECT in defender.effects
+    has_light_screen = Effect.LIGHT_SCREEN in defender.effects
+    has_aurora_veil = Effect.AURORA_VEIL in defender.effects
+    
+    # Determine if the move is physical or special
+    is_physical = move.category == MoveCategory.PHYSICAL
+    
+    # Apply screen modifiers if applicable
+    if has_aurora_veil and not move_breaks_screens and not is_critical:
+        final_mods.append(2048)  # 0.5x
+    elif is_physical and has_reflect and not move_breaks_screens and not is_critical:
+        final_mods.append(2048)  # 0.5x
+    elif not is_physical and has_light_screen and not move_breaks_screens and not is_critical:
+        final_mods.append(2048)  # 0.5x
+    
+    # ####################### Other Modifiers ########################
+    # Friend Guard reduces damage taken
+    if not abilities_suppressed:
+        # Check if any ally has Friend Guard
+        attacker_mons = (
+            battle.active_pokemon
+            if attacker_identifier.startswith(battle.player_role)
+            else battle.opponent_active_pokemon
+        )
+        
+        if isinstance(battle, DoubleBattle) and isinstance(attacker_mons, list):
+            for mon in attacker_mons:
+                if mon is not None and mon != attacker and mon.ability == "friendguard":
+                    final_mods.append(3072)  # 0.75x
+                    break
+    
+    # ####################### Target Modifiers ########################
+    # Check target's abilities that reduce damage
+    if not abilities_suppressed:
+        # Fluffy reduces contact move damage but increases fire damage
+        if defender_ability == "fluffy" and flags.get("contact", 0) == 1:
+            final_mods.append(2048)  # 0.5x
+        elif defender_ability == "fluffy" and move.type == PokemonType.FIRE:
+            final_mods.append(6144)  # 1.5x
+        
+        # Thick Fat reduces Fire and Ice damage
+        if defender_ability == "thickfat" and move.type in [PokemonType.FIRE, PokemonType.ICE]:
+            final_mods.append(2048)  # 0.5x
+        
+        # Filter reduces super effective damage
+        if defender_ability == "filter" and type_effectiveness > 1:
+            final_mods.append(3072)  # 0.75x
+        
+        # Solid Rock reduces super effective damage
+        if defender_ability == "solidrock" and type_effectiveness > 1:
+            final_mods.append(3072)  # 0.75x
+        
+        # Prism Armor reduces super effective damage
+        if defender_ability == "prismarmor" and type_effectiveness > 1:
+            final_mods.append(3072)  # 0.75x
+        
+        # Ice Scales reduces special damage
+        if defender_ability == "icescales" and not is_physical:
+            final_mods.append(2048)  # 0.5x
+    
+    # ####################### Terrain Effects ########################
+    # Terrain pulse doesn't get terrain boost in damage calculation (handled in base power)
+    
     return final_mods
 
 
