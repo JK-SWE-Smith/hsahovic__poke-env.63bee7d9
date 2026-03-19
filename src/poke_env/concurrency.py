@@ -49,8 +49,7 @@ def create_in_poke_loop(cls_: Any, *args: Any, **kwargs: Any) -> Any:
         # Python < 3.7 so get_event_loop won't raise exceptions
         loop = asyncio.get_event_loop()
     except RuntimeError:
-        # asyncio.get_running_loop raised exception so no loop is running
-        loop = None
+        pass
     if loop == POKE_LOOP:
         return cls_(*args, **kwargs)
     else:
