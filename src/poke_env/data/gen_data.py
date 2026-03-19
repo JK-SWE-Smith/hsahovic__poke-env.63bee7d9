@@ -119,6 +119,15 @@ class GenData:
         return cls._gen_data_per_gen[gen]
 
     @classmethod
+    @classmethod
     def from_format(cls, format: str) -> GenData:
-        gen = int(format[3])  # Update when Gen 10 comes
-        return cls.from_gen(gen)
+        """TODO: Implement this function"""
+        # Format strings start with "gen" followed by the generation number
+        # e.g., "gen8ou", "gen9vgc2023", "gen7ubers"
+        if format.startswith("gen"):
+            # Extract the generation number by finding digits after "gen"
+            gen_str = format[3:]
+            gen = int("".join(c for c in gen_str if c.isdigit()))
+            return cls.from_gen(gen)
+        else:
+            raise ValueError(f"Cannot extract generation from format: {format}")
