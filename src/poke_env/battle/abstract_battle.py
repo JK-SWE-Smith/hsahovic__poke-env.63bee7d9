@@ -1215,9 +1215,7 @@ class AbstractBattle(ABC):
         )
 
     def _register_teampreview_pokemon(self, player: str, details: str):
-        if player != self._player_role:
-            mon = Pokemon(details=details, gen=self.gen)
-            self._teampreview_opponent_team.append(mon)
+        pass
 
     def side_end(self, side: str, condition_str: str):
         if side[:2] == self._player_role:
