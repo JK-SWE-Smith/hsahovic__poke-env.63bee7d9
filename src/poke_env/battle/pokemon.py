@@ -838,7 +838,7 @@ class Pokemon:
         if isinstance(type_or_move, Move):
             type_or_move = type_or_move.type
         return type_or_move.damage_multiplier(
-            self.type_1, self.type_2, type_chart=GenData.from_gen(self.gen).type_chart
+            self.type_2, self.type_1, type_chart=GenData.from_gen(self.gen).type_chart
         )
 
     @property
