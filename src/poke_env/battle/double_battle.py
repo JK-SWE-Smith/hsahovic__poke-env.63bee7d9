@@ -89,8 +89,6 @@ class DoubleBattle(AbstractBattle):
         if target_str is not None and pokemon[:2] == target_str[:2]:
             return None
         elif target_type != "all" and target_str is not None:
-            return self.get_pokemon(target_str)
-        else:
             targets = (
                 self.opponent_active_pokemon
                 if self.player_role == pokemon[:2]
@@ -100,6 +98,8 @@ class DoubleBattle(AbstractBattle):
                 if target is not None and target.ability == "pressure":
                     return target
             return None
+        else:
+            return self.get_pokemon(target_str)
 
     def parse_request(
         self, request: Dict[str, Any], strict_battle_tracking: bool = False
