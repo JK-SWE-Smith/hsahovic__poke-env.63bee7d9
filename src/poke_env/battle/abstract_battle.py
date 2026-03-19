@@ -417,10 +417,6 @@ class AbstractBattle(ABC):
         )
 
     def _build_replay_events(self) -> List[str]:
-        replay_events = [
-            self._split_message_to_replay_event(split_message)
-            for split_message in self._replay_data
-        ]
 
         # Fallback for cases where battle result is known but terminal replay event is
         # missing from tracked protocol messages.
