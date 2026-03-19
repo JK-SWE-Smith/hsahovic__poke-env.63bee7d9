@@ -368,24 +368,10 @@ class SimpleHeuristicsPlayer(Player):
         return Player.choose_random_singles_move(battle), 0
 
     @staticmethod
-    def get_double_target_multiplier(battle: DoubleBattle, order: SingleBattleOrder):
-        can_target_first_opponent = (
-            battle.opponent_active_pokemon[0]
-            and not battle.opponent_active_pokemon[0].fainted
-        )
-        can_target_second_opponent = (
-            battle.opponent_active_pokemon[1]
-            and not battle.opponent_active_pokemon[1].fainted
-        )
-        can_double_target = can_target_first_opponent and can_target_second_opponent
-        return (
-            1
-            if not hasattr(order, "order")
-            or not isinstance(order.order, Move)
-            or order.order.target in {Target.NORMAL, Target.ANY}
-            or not can_double_target
-            else 1.5
-        )
+    def move_power_with_double_target(move):
+        if move.target in {Target.NORMAL, Target.ANY} or not can_double_target:
+            return move.base_power
+        return move.base_power * 1.5
 
     def choose_move(self, battle: AbstractBattle):
         if not isinstance(battle, DoubleBattle):
