@@ -537,9 +537,6 @@ class Pokemon:
         self._current_hp = int(current_hp)
         self._max_hp = int(max_hp)
 
-        if store:
-            self._stats["hp"] = self._max_hp
-
     def start_effect(self, effect_str: str, details: Optional[Any] = None):
         effect = Effect.from_showdown_message(effect_str)
         if effect not in self._effects:
