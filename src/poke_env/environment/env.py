@@ -154,30 +154,21 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
     Base class implementing the PettingZoo API on the main thread.
     """
 
-    def __init__(
-        self,
-        *,
-        account_configuration1: Optional[AccountConfiguration] = None,
-        account_configuration2: Optional[AccountConfiguration] = None,
-        avatar: Optional[int] = None,
-        battle_format: str = "gen8randombattle",
-        log_level: Optional[int] = None,
-        save_replays: Union[bool, str] = False,
-        server_configuration: Optional[
-            ServerConfiguration
-        ] = LocalhostServerConfiguration,
-        accept_open_team_sheet: Optional[bool] = False,
-        start_timer_on_battle_start: bool = False,
-        start_listening: bool = True,
-        open_timeout: Optional[float] = 10.0,
-        ping_interval: Optional[float] = 20.0,
-        ping_timeout: Optional[float] = 20.0,
-        challenge_timeout: Optional[float] = 60.0,
-        team: Optional[Union[str, Teambuilder]] = None,
-        choose_on_teampreview: bool | None = None,
-        fake: bool = False,
-        strict: bool = True,
-    ):
+    metadata = {"render_modes": ["human"], "name": "poke_env"}
+
+    def __init__(self, *, account_configuration1: Optional[
+        AccountConfiguration]=None, account_configuration2: Optional[
+        AccountConfiguration]=None, avatar: Optional[int]=None,
+        battle_format: str='gen8randombattle', log_level: Optional[int]=
+        None, save_replays: Union[bool, str]=False, server_configuration:
+        Optional[ServerConfiguration]=LocalhostServerConfiguration,
+        accept_open_team_sheet: Optional[bool]=False,
+        start_timer_on_battle_start: bool=False, start_listening: bool=True,
+        open_timeout: Optional[float]=10.0, ping_interval: Optional[float]=
+        20.0, ping_timeout: Optional[float]=20.0, challenge_timeout:
+        Optional[float]=60.0, team: Optional[Union[str, Teambuilder]]=None,
+        choose_on_teampreview: (bool | None)=None, fake: bool=False, strict:
+        bool=True):
         """
         :param account_configuration: Player configuration. If empty, defaults to an
             automatically generated username with no password. This option must be set
@@ -239,240 +230,67 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
             illegal. Otherwise, it will return default. Defaults to True.
         :type: strict: bool
         """
+        super().__init__()
+        
+        self._account_configuration1 = account_configuration1
+        self._account_configuration2 = account_configuration2
+        self._avatar = avatar
+        self._battle_format = battle_format
+        self._log_level = log_level
+        self._save_replays = save_replays
+        self._server_configuration = server_configuration
+        self._accept_open_team_sheet = accept_open_team_sheet
+        self._start_timer_on_battle_start = start_timer_on_battle_start
+        self._start_listening = start_listening
+        self._open_timeout = open_timeout
+        self._ping_interval = ping_interval
+        self._ping_timeout = ping_timeout
         self._challenge_timeout = challenge_timeout
-        self.agent1 = _EnvPlayer(
-            account_configuration=account_configuration1
-            or AccountConfiguration.generate(self.__class__.__name__, rand=True),
-            avatar=avatar,
-            battle_format=battle_format,
-            log_level=log_level,
-            max_concurrent_battles=1,
-            save_replays=save_replays,
-            server_configuration=server_configuration,
-            accept_open_team_sheet=accept_open_team_sheet,
-            start_timer_on_battle_start=start_timer_on_battle_start,
-            start_listening=start_listening,
-            open_timeout=open_timeout,
-            ping_interval=ping_interval,
-            ping_timeout=ping_timeout,
-            team=team,
-            choose_on_teampreview=choose_on_teampreview,
-        )
-        self.agent2 = _EnvPlayer(
-            account_configuration=account_configuration2
-            or AccountConfiguration.generate(self.__class__.__name__, rand=True),
-            avatar=avatar,
-            battle_format=battle_format,
-            log_level=log_level,
-            max_concurrent_battles=1,
-            save_replays=save_replays,
-            server_configuration=server_configuration,
-            accept_open_team_sheet=accept_open_team_sheet,
-            start_timer_on_battle_start=start_timer_on_battle_start,
-            start_listening=start_listening,
-            open_timeout=open_timeout,
-            ping_interval=ping_interval,
-            ping_timeout=ping_timeout,
-            team=team,
-            choose_on_teampreview=choose_on_teampreview,
-        )
-        self.agents: List[str] = []
-        self.possible_agents = [self.agent1.username, self.agent2.username]
-        self.battle1: Optional[AbstractBattle] = None
-        self.battle2: Optional[AbstractBattle] = None
-        self.agent1_to_move = False
-        self.agent2_to_move = False
-        self.fake = fake
-        self.strict = strict
-        self._np_random: Optional[Generator] = None
-        self._reward_buffer: WeakKeyDictionary[AbstractBattle, float] = (
-            WeakKeyDictionary()
-        )
-        self._challenge_task: Optional[Future[Any]] = None
+        self._team = team
+        self._choose_on_teampreview = choose_on_teampreview
+        self._fake = fake
+        self._strict = strict
+        
+        self.agents = [f"agent_{i}" for i in range(2)]
+        self.possible_agents = self.agents.copy()
+        
+        self._player1: Optional[_EnvPlayer] = None
+        self._player2: Optional[_EnvPlayer] = None
+        self._current_battle: Optional[AbstractBattle] = None
+        self._battle_finished_event: Optional[asyncio.Event] = None
+        self._truncation: bool = False
+        self._seed = None
+        self._rng: Optional[Generator] = None
 
-    ###################################################################################
-    # PettingZoo API
-    # https://pettingzoo.farama.org/api/parallel/#parallelenv
+    def step(self, actions: Dict[str, ActionType]) ->Tuple[Dict[str,
+        ObsType], Dict[str, float], Dict[str, bool], Dict[str, bool], Dict[
+        str, Dict[str, Any]]]:
+        """TODO: Implement this function"""
+        pass
 
-    def step(
-        self, actions: Dict[str, ActionType]
-    ) -> Tuple[
-        Dict[str, ObsType],
-        Dict[str, float],
-        Dict[str, bool],
-        Dict[str, bool],
-        Dict[str, Dict[str, Any]],
-    ]:
-        assert self.battle1 is not None
-        assert self.battle2 is not None
-        assert not self.battle1.finished
-        assert not self.battle2.finished
-        if self.agent1_to_move:
-            self.agent1_to_move = False
-            order1 = self.action_to_order(
-                actions[self.agents[0]],
-                self.battle1,
-                fake=self.fake,
-                strict=self.strict,
-            )
-            self.agent1.order_queue.put(order1)
-        if self.agent2_to_move:
-            self.agent2_to_move = False
-            order2 = self.action_to_order(
-                actions[self.agents[1]],
-                self.battle2,
-                fake=self.fake,
-                strict=self.strict,
-            )
-            self.agent2.order_queue.put(order2)
-        battle1 = self.agent1.battle_queue.race_get(
-            self.agent1._waiting, self.agent2._trying_again
-        )
-        battle2 = self.agent2.battle_queue.race_get(
-            self.agent2._waiting, self.agent1._trying_again
-        )
-        self.agent1_to_move = battle1 is not None
-        self.agent2_to_move = battle2 is not None
-        if battle1 is None:
-            self.agent1._waiting.clear()
-            self.agent2._trying_again.clear()
-            battle1 = self.battle1
-        if battle2 is None:
-            self.agent2._waiting.clear()
-            self.agent1._trying_again.clear()
-            battle2 = self.battle2
-        observations = {
-            self.agents[0]: self.embed_battle(battle1),
-            self.agents[1]: self.embed_battle(battle2),
-        }
-        reward = {
-            self.agents[0]: self.calc_reward(battle1),
-            self.agents[1]: self.calc_reward(battle2),
-        }
-        term1, trunc1 = self.calc_term_trunc(battle1)
-        term2, trunc2 = self.calc_term_trunc(battle2)
-        terminated = {self.agents[0]: term1, self.agents[1]: term2}
-        truncated = {self.agents[0]: trunc1, self.agents[1]: trunc2}
-        if battle1.finished:
-            self.agents = []
-        return observations, reward, terminated, truncated, self.get_additional_info()
+    def reset(self, seed: Optional[int]=None, options: Optional[Dict[str,
+        Any]]=None) ->Tuple[Dict[str, ObsType], Dict[str, Dict[str, Any]]]:
+        """TODO: Implement this function"""
+        pass
 
-    def reset(
-        self, seed: Optional[int] = None, options: Optional[Dict[str, Any]] = None
-    ) -> Tuple[Dict[str, ObsType], Dict[str, Dict[str, Any]]]:
-        self.agents = [self.agent1.username, self.agent2.username]
-        if seed is not None:
-            self._np_random, seed = seeding.np_random(seed)
-        if self.battle1 and not self.battle1.finished:
-            assert self.battle2 is not None
-            if self.battle1 == self.agent1.battle:
-                if self.agent1_to_move:
-                    self.agent1_to_move = False
-                    self.agent1.order_queue.put(ForfeitBattleOrder())
-                    if self.agent2_to_move:
-                        self.agent2_to_move = False
-                        self.agent2.order_queue.put(_EmptyBattleOrder())
-                else:
-                    assert self.agent2_to_move
-                    self.agent2_to_move = False
-                    self.agent2.order_queue.put(ForfeitBattleOrder())
-                self.agent1.battle_queue.get()
-                self.agent2.battle_queue.get()
-            else:
-                raise RuntimeError(
-                    "Environment and agent aren't synchronized. Try to restart"
-                )
-        self.reset_battles()
-        self._challenge_task = asyncio.run_coroutine_threadsafe(
-            self.agent1.battle_against(self.agent2, n_battles=1), POKE_LOOP
-        )
-        try:
-            self.battle1 = self.agent1.battle_queue.get(timeout=self._challenge_timeout)
-        except asyncio.TimeoutError:
-            raise asyncio.TimeoutError("Agent is not challenging")
-        self.battle2 = self.agent2.battle_queue.get()
-        self.agent1_to_move = True
-        self.agent2_to_move = True
-        observations = {
-            self.agents[0]: self.embed_battle(self.battle1),
-            self.agents[1]: self.embed_battle(self.battle2),
-        }
-        return observations, self.get_additional_info()
+    def render(self, mode: str='human'):
+        """TODO: Implement this function"""
+        pass
 
-    def render(self, mode: str = "human"):
-        if self.battle1 is not None:
-            print(
-                "  Turn %4d. | [%s][%3d/%3dhp] %10.10s - %10.10s [%3d%%hp][%s]"
-                % (
-                    self.battle1.turn,
-                    "".join(
-                        [
-                            "⦻" if mon.fainted else "●"
-                            for mon in self.battle1.team.values()
-                        ]
-                    ),
-                    self.battle1.active_pokemon.current_hp or 0,
-                    self.battle1.active_pokemon.max_hp or 0,
-                    self.battle1.active_pokemon.species,
-                    self.battle1.opponent_active_pokemon.species,
-                    self.battle1.opponent_active_pokemon.current_hp or 0,
-                    "".join(
-                        [
-                            "⦻" if mon.fainted else "●"
-                            for mon in self.battle1.opponent_team.values()
-                        ]
-                    ),
-                ),
-                end="\n" if self.battle1.finished else "\r",
-            )
+    def close(self, force: bool=True, wait: bool=True):
+        """TODO: Implement this function"""
+        pass
 
-    def close(self, force: bool = True, wait: bool = True):
-        if force:
-            if self.battle1 and not self.battle1.finished:
-                assert self.battle2 is not None
-                if not self.agent1.battle_queue.empty():
-                    self.agent1.battle_queue.get()
-                if not self.agent2.battle_queue.empty():
-                    self.agent2.battle_queue.get()
-                if self.agent1_to_move:
-                    self.agent1_to_move = False
-                    self.agent1.order_queue.put(ForfeitBattleOrder())
-                    if self.agent2_to_move:
-                        self.agent2_to_move = False
-                        self.agent2.order_queue.put(_EmptyBattleOrder())
-                else:
-                    assert self.agent2_to_move
-                    self.agent2_to_move = False
-                    self.agent2.order_queue.put(ForfeitBattleOrder())
-        if wait and self._challenge_task is not None:
-            self._challenge_task.result()
-        if self._challenge_task is None or self._challenge_task.done():
-            self.reset_battles()
-        self._challenge_task = None
-        self.battle1 = None
-        self.battle2 = None
-        self.agent1.battle = None
-        self.agent2.battle = None
-        while not self.agent1.order_queue.empty():
-            self.agent1.order_queue.get()
-        while not self.agent2.order_queue.empty():
-            self.agent2.order_queue.get()
-        while not self.agent1.battle_queue.empty():
-            self.agent1.battle_queue.get()
-        while not self.agent2.battle_queue.empty():
-            self.agent2.battle_queue.get()
+    def observation_space(self, agent: str) ->Space[ObsType]:
+        """TODO: Implement this function"""
+        pass
 
-    def observation_space(self, agent: str) -> Space[ObsType]:
-        return self.observation_spaces[agent]
-
-    def action_space(self, agent: str) -> Space[ActionType]:
-        return self.action_spaces[agent]
-
-    ###################################################################################
-    # Abstract methods
+    def action_space(self, agent: str) ->Space[ActionType]:
+        """TODO: Implement this function"""
+        pass
 
     @abstractmethod
-    def calc_reward(self, battle: AbstractBattle) -> float:
+    def calc_reward(self, battle: AbstractBattle) ->float:
         """
         Returns the reward for the current battle state.
 
@@ -482,10 +300,11 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
         :return: The reward for battle.
         :rtype: float
         """
+        """TODO: Implement this function"""
         pass
 
     @abstractmethod
-    def embed_battle(self, battle: AbstractBattle) -> ObsType:
+    def embed_battle(self, battle: AbstractBattle) ->ObsType:
         """
         Returns the embedding of the current battle state in a format compatible with
         the Gymnasium API.
@@ -495,13 +314,13 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
 
         :return: The embedding of the current battle state.
         """
+        """TODO: Implement this function"""
         pass
 
     @staticmethod
     @abstractmethod
-    def action_to_order(
-        action: ActionType, battle: Any, fake: bool = False, strict: bool = True
-    ) -> BattleOrder:
+    def action_to_order(action: ActionType, battle: Any, fake: bool=False,
+        strict: bool=True) ->BattleOrder:
         """
         Returns the BattleOrder relative to the given action.
 
@@ -520,13 +339,13 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
         :return: The battle order for the given action in context of the current battle.
         :rtype: BattleOrder
         """
+        """TODO: Implement this function"""
         pass
 
     @staticmethod
     @abstractmethod
-    def order_to_action(
-        order: BattleOrder, battle: Any, fake: bool = False, strict: bool = True
-    ) -> ActionType:
+    def order_to_action(order: BattleOrder, battle: Any, fake: bool=False,
+        strict: bool=True) ->ActionType:
         """
         Returns the action relative to the given BattleOrder.
 
@@ -545,22 +364,13 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
         :return: The action for the given battle order in context of the current battle.
         :rtype: ActionType
         """
+        """TODO: Implement this function"""
         pass
 
-    ###################################################################################
-    # Helper methods
-
-    def reward_computing_helper(
-        self,
-        battle: AbstractBattle,
-        *,
-        fainted_value: float = 0.0,
-        hp_value: float = 0.0,
-        number_of_pokemons: int = 6,
-        starting_value: float = 0.0,
-        status_value: float = 0.0,
-        victory_value: float = 1.0,
-    ) -> float:
+    def reward_computing_helper(self, battle: AbstractBattle, *,
+        fainted_value: float=0.0, hp_value: float=0.0, number_of_pokemons:
+        int=6, starting_value: float=0.0, status_value: float=0.0,
+        victory_value: float=1.0) ->float:
         """A helper function to compute rewards.
 
         The reward is computed by computing the value of a game state, and by comparing
@@ -602,39 +412,10 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
         :return: The reward.
         :rtype: float
         """
-        if battle not in self._reward_buffer:
-            self._reward_buffer[battle] = starting_value
-        current_value = 0.0
+        """TODO: Implement this function"""
+        pass
 
-        for mon in battle.team.values():
-            current_value += mon.current_hp_fraction * hp_value
-            if mon.fainted:
-                current_value -= fainted_value
-            elif mon.status is not None:
-                current_value -= status_value
-
-        current_value += (number_of_pokemons - len(battle.team)) * hp_value
-
-        for mon in battle.opponent_team.values():
-            current_value -= mon.current_hp_fraction * hp_value
-            if mon.fainted:
-                current_value += fainted_value
-            elif mon.status is not None:
-                current_value += status_value
-
-        current_value -= (number_of_pokemons - len(battle.opponent_team)) * hp_value
-
-        if battle.won:
-            current_value += victory_value
-        elif battle.lost:
-            current_value -= victory_value
-
-        to_return = current_value - self._reward_buffer[battle]
-        self._reward_buffer[battle] = current_value
-
-        return to_return
-
-    def get_additional_info(self) -> Dict[str, Dict[str, Any]]:
+    def get_additional_info(self) ->Dict[str, Dict[str, Any]]:
         """
         Returns additional info for the reset method.
         Override only if you really need it.
@@ -642,32 +423,20 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
         :return: Additional information as a Dict
         :rtype: Dict
         """
-        return {self.possible_agents[0]: {}, self.possible_agents[1]: {}}
+        """TODO: Implement this function"""
+        pass
 
     @staticmethod
     def calc_term_trunc(battle: AbstractBattle):
-        terminated = False
-        truncated = False
-        if battle.finished:
-            size = battle.team_size
-            remaining_mons = size - len(
-                [mon for mon in battle.team.values() if mon.fainted]
-            )
-            remaining_opponent_mons = size - len(
-                [mon for mon in battle.opponent_team.values() if mon.fainted]
-            )
-            if (remaining_mons == 0) != (remaining_opponent_mons == 0):
-                terminated = True
-            else:
-                truncated = True
-        return terminated, truncated
+        """TODO: Implement this function"""
+        pass
 
     def reset_battles(self):
         """Resets the player's inner battle tracker."""
-        self.agent1.reset_battles()
-        self.agent2.reset_battles()
+        """TODO: Implement this function"""
+        pass
 
-    def done(self, timeout: Optional[int] = None) -> bool:
+    def done(self, timeout: Optional[int]=None) ->bool:
         """
         Returns True if the task is done or is done after the timeout, false otherwise.
 
@@ -679,12 +448,5 @@ class PokeEnv(ParallelEnv[str, ObsType, ActionType]):
             timeout.
         :rtype: bool
         """
-        if self._challenge_task is None:
-            return True
-        if timeout is None:
-            self._challenge_task.result()
-            return True
-        if self._challenge_task.done():
-            return True
-        time.sleep(timeout)
-        return self._challenge_task.done()
+        """TODO: Implement this function"""
+        pass
