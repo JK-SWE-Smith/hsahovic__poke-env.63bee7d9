@@ -32,18 +32,11 @@ class PSClient:
     handling.
     """
 
-    def __init__(
-        self,
-        account_configuration: AccountConfiguration,
-        *,
-        avatar: Optional[str] = None,
-        log_level: Optional[int] = None,
-        server_configuration: ServerConfiguration,
-        start_listening: bool = True,
-        open_timeout: Optional[float] = 10.0,
-        ping_interval: Optional[float] = 20.0,
-        ping_timeout: Optional[float] = 20.0,
-    ):
+    def __init__(self, account_configuration: AccountConfiguration, *, avatar:
+        Optional[str]=None, log_level: Optional[int]=None, server_configuration:
+        ServerConfiguration, start_listening: bool=True, open_timeout: Optional
+        [float]=10.0, ping_interval: Optional[float]=20.0, ping_timeout:
+        Optional[float]=20.0):
         """
         :param account_configuration: Account configuration.
         :type account_configuration: AccountConfiguration
@@ -70,26 +63,23 @@ class PSClient:
             If None pings will never time out.
         :type ping_timeout: float, optional
         """
-        self._active_tasks: Set[Any] = set()
+        self._account_configuration = account_configuration
+        self._server_configuration = server_configuration
+
+        self._avatar = avatar
+
+        self._logged_in = Event()
+        self._logger = self._create_logger(log_level)
+
         self._open_timeout = open_timeout
         self._ping_interval = ping_interval
         self._ping_timeout = ping_timeout
 
-        self._server_configuration = server_configuration
-        self._account_configuration = account_configuration
-
-        self._avatar = avatar
-
-        self._logged_in: Event = create_in_poke_loop(Event)
-        self._sending_lock = create_in_poke_loop(Lock)
-
-        self.websocket: ClientConnection
-        self._logger: Logger = self._create_logger(log_level)
+        self.websocket = None
+        self._active_tasks: Set[asyncio.Task] = set()
 
         if start_listening:
-            self._listening_coroutine = asyncio.run_coroutine_threadsafe(
-                self.listen(), POKE_LOOP
-            )
+            create_in_poke_loop(self.listen())
 
     async def accept_challenge(self, username: str, packed_team: Optional[str]):
         assert self.logged_in.is_set(), f"Expected {self.username} to be logged in."
