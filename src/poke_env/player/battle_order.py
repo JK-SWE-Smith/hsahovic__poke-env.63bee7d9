@@ -69,7 +69,7 @@ class SingleBattleOrder(BattleOrder):
 
 class PassBattleOrder(SingleBattleOrder):
     def __init__(self):
-        super().__init__("/choose pass")
+        super().__init__("/choose-pass")
 
 
 @dataclass
