@@ -716,9 +716,7 @@ class Move:
         if vs is not None:
             vs = Effect.from_data(vs)
         elif self.secondary:
-            for s in self.secondary:
-                if "volatileStatus" in s:
-                    vs = Effect.from_data(s.get("volatileStatus", ""))
+            pass
         elif self.entry.get("self", None):
             if "volatileStatus" in self.entry.get("self", {}):
                 vs = Effect.from_data(
